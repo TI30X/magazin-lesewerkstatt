@@ -392,6 +392,13 @@ body.dragging{user-select:none}
 .pact{position:absolute;top:2px;right:2px;display:none;gap:1px}.post:hover .pact,.post:focus-within .pact{display:flex}
 .pact button{border:0;background:rgba(255,255,255,.6);color:#2b2622;border-radius:4px;padding:.15rem;line-height:0;font-size:.7rem}
 #nav.col .posts,#nav.col .nvpin{display:none}
+
+/* Chat-Menüeintrag + sauberes Einklappen */
+#chatwin.min{width:auto!important;height:auto!important}
+.nvct{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.nvct small{font-size:.72rem;color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav.col .nvct{display:none}
+#chatwin{transition:opacity .15s}
 </style>
 </head>
 <body>
@@ -421,7 +428,7 @@ body.dragging{user-select:none}
       <div class="nvsec">Arbeiten</div>
       <button class="nvi" data-v="read" title="Buch & Notizen"><sl-icon name="book"></sl-icon><span>Buch &amp; Notizen</span></button>
       <button class="nvi" data-v="prog" title="Arbeitsbereich"><sl-icon name="kanban"></sl-icon><span>Arbeitsbereich</span></button>
-      <button class="nvi" data-v="chat" title="Gruppenchat"><sl-icon name="chat-dots"></sl-icon><span>Gruppenchat</span><i class="nvbadge hidden" id="nvbadge"></i></button>
+      <button class="nvi nvchat" data-v="chat" title="Gruppenchat öffnen oder schliessen"><sl-icon name="chat-dots"></sl-icon><span class="nvct"><span id="nvchatl">Gruppenchat öffnen</span><small id="nvlast"></small></span><i class="nvbadge hidden" id="nvbadge"></i></button>
       <button class="nvi" data-v="ki" title="KI fragen"><sl-icon name="stars"></sl-icon><span>KI fragen</span></button>
       <div class="nvsec">Gruppe</div>
       <div class="ogrp" id="online"></div>
@@ -1136,7 +1143,13 @@ function badge(){
   if(!user) return; if(chatOpen&&document.visibilityState==="visible"){ localStorage.setItem(seenKey(),Date.now()); const last=Math.max(0,...chat.map(m=>m.at)); if(last>(badge.sent||0)){ badge.sent=last; fs.setDoc(fs.doc(db,"online",user),{seen:Date.now()},{merge:true}).catch(()=>{}); } }
   const seen=+localStorage.getItem(seenKey())||0, n=chat.filter(m=>m.by!==user&&m.at>seen).length;
   for(const id of ["#cbadge","#nvbadge","#tbbadge"]){ $(id).textContent=n; $(id).classList.toggle("hidden",!n); }
+  chatNav();
 }
+// Menüeintrag zeigt, ob der Chat offen ist, und die letzte Nachricht
+function chatNav(){ const b=document.querySelector(".nvchat"); if(!b) return; b.classList.toggle("on",chatOpen&&innerWidth>700);
+  $("#nvchatl").textContent=chatOpen?"Gruppenchat schliessen":"Gruppenchat öffnen";
+  const last=[...chat].filter(m=>m.text||m.kind).sort((a,b)=>a.at-b.at).pop();
+  $("#nvlast").textContent=last?`${last.by}: ${last.kind==="poll"?"📊 Umfrage":last.kind==="ev"?"📅 Termin":String(last.text).replace(/\[\[n:[^\]]+\]\]/g,"📝 Notiz")}`:"Noch keine Nachrichten"; }
 $("#chatwin").classList.toggle("min",!chatOpen);
 
 // ---------- Wer ist online? ----------
@@ -1378,7 +1391,7 @@ setupSplit(); let rsT; addEventListener("resize",()=>{ clearTimeout(rsT); rsT=se
 let view="read";
 function show(v){
   view=v; $("#v-read").classList.toggle("hidden",v!=="read"); $("#v-prog").classList.toggle("hidden",v!=="prog");
-  document.querySelectorAll("#dmenu .nvi").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  document.querySelectorAll("#dmenu .nvi").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); chatNav();
   tabs();
   if(v==="prog"){ $("#v-prog").scrollTop=0; setWhere("im Arbeitsbereich"); initEditor(); } else setWhere($("#chap").textContent?`liest „${$("#chap").textContent.slice(0,40)}“`:"liest im Buch");
 }
