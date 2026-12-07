@@ -771,7 +771,7 @@ body.dragging{user-select:none}
 <script src="config.js"></script>
 <script type="module">
 // Neue Version? Alte offene Tabs merken das und bieten „Neu laden“ an (alte Fassungen können neue Seiten nicht anzeigen).
-const APP_V="2026-12-07-4";
+const APP_V="2026-12-07-5";
 async function checkV(){ try{ const t=await (await fetch("index.html?v="+Date.now(),{cache:"no-store"})).text(), v=(t.match(/const APP_V="([^"]+)"/)||[])[1];
   if(v&&v!==APP_V&&!document.getElementById("newv")){ const d=document.createElement("div"); d.id="newv"; d.innerHTML='<span>Es gibt eine neue Version der App.</span><button>Neu laden</button>'; d.querySelector("button").onclick=()=>location.reload(); document.body.appendChild(d); } }catch{} }
 setInterval(checkV,180000); document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"&&checkV());
@@ -851,7 +851,7 @@ function fit(){
     scale=1; w=r.clientWidth-60; h=r.clientHeight-24; }
   v.style.width=w+"px"; v.style.height=h+"px"; v.style.transform=`scale(${scale})`;
   v.style.left=Math.round((r.clientWidth-w*scale)/2)+"px"; v.style.top=Math.round((r.clientHeight-h*scale)/2)+"px";
-  if(rendition && rendition._w!==w+"x"+h){ rendition._w=w+"x"+h; fitting=true; rendition.resize(); clearTimeout(fit.t); fit.t=setTimeout(()=>{ (lastCfi?rendition.display(lastCfi):Promise.resolve()).finally(()=>setTimeout(()=>fitting=false,100)); },80); } // nach Grössenänderung an derselben Stelle bleiben (sonst evtl. leere Seite)
+  if(rendition && rendition._w!==w+"x"+h){ rendition._w=w+"x"+h; rendition.resize(); relayout(); } // nach Grössenänderung an derselben Stelle bleiben (sonst evtl. leere Seite)
 }
 new ResizeObserver(()=>fit()).observe($("#reader"));
 const isDark=()=>document.documentElement.classList.contains("dark");
@@ -861,7 +861,10 @@ function setTheme(t){
   document.querySelectorAll("emoji-picker").forEach(e=>e.className=t==="dunkel"?"dark":"light"); readerTheme(); themeBtn();
 }
 function themeBtn(){ const b=document.querySelector('.nvi[data-v="theme"]'); if(!b) return; b.querySelector("sl-icon").name=isDark()?"sun":"moon-stars"; b.querySelector("span").textContent=isDark()?"Heller Modus":"Dunkler Modus"; }
-function setZoom(z){ fsz=Math.max(70,Math.min(200,z)); localStorage.setItem("fsz3",fsz); $("#zval").textContent=fsz+" %"; rendition?.themes.fontSize(fsz+"%"); }
+// Nach Schriftgrösse/Grösse neu umbrechen: an derselben Stelle bleiben und die Markierungen neu setzen (sonst stehen sie am alten Platz)
+function relayout(){ if(!rendition) return; clearTimeout(relayout.t); fitting=true;
+  relayout.t=setTimeout(()=>{ (lastCfi?rendition.display(lastCfi):Promise.resolve()).finally(()=>{ syncHL(); setTimeout(()=>fitting=false,100); }); },120); }
+function setZoom(z){ fsz=Math.max(70,Math.min(200,z)); localStorage.setItem("fsz3",fsz); $("#zval").textContent=fsz+" %"; if(rendition){ rendition.themes.fontSize(fsz+"%"); relayout(); } }
 $("#zminus").onclick=()=>setZoom(fsz-10); $("#zplus").onclick=()=>setZoom(fsz+10); $("#zval").onclick=()=>setZoom(100);
 $("#zval").textContent=fsz+" %";
 // Mausrad / Trackpad blättert Seiten um
