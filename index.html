@@ -521,6 +521,8 @@ body.dragging{user-select:none}
 
 /* Tiptap-Editor */
 #editor .ProseMirror{outline:0;min-height:300px;padding-bottom:4rem}
+#newv{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:.8rem;align-items:center;background:var(--ink);color:var(--bg);padding:.55rem .6rem .55rem 1rem;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:.9rem}
+#newv button{border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;padding:.35rem .8rem;cursor:pointer}
 #blockh{position:absolute;display:flex;gap:1px;z-index:5}
 #blockh.hidden{display:none}
 #blockh .bhb{width:24px;height:28px;display:grid;place-items:center;border:0;background:none;color:var(--mut);border-radius:6px;cursor:pointer;padding:0;font-size:1.05rem}
@@ -757,6 +759,11 @@ body.dragging{user-select:none}
 <script src="https://cdn.jsdelivr.net/npm/split.js@1.6.5/dist/split.min.js"></script>
 <script src="config.js"></script>
 <script type="module">
+// Neue Version? Alte offene Tabs merken das und bieten „Neu laden“ an (alte Fassungen können neue Seiten nicht anzeigen).
+const APP_V="2026-12-07-3";
+async function checkV(){ try{ const t=await (await fetch("index.html?v="+Date.now(),{cache:"no-store"})).text(), v=(t.match(/const APP_V="([^"]+)"/)||[])[1];
+  if(v&&v!==APP_V&&!document.getElementById("newv")){ const d=document.createElement("div"); d.id="newv"; d.innerHTML='<span>Es gibt eine neue Version der App.</span><button>Neu laden</button>'; d.querySelector("button").onclick=()=>location.reload(); document.body.appendChild(d); } }catch{} }
+setInterval(checkV,180000); document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"&&checkV());
 const LEITFRAGE = "Wie erzählt Kapitelman den Krieg als Konflikt innerhalb einer Familie, und wie prägen Sprache und Humor dabei die Frage, wo man hingehört?";
 const PEOPLE = ["Timothy","Nikolai","Luca"];
 // Aufgaben für Notizen (mit Farbe)
