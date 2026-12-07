@@ -120,19 +120,30 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 body.dragging iframe{pointer-events:none}
 /* Seitenleiste Notizen */
 #side{width:400px;flex:0 0 400px;display:flex;flex-direction:column;min-height:0}
-.shead{display:flex;gap:.4rem;align-items:center;padding:.5rem .8rem;border-bottom:1px solid var(--line)}
+.shead{display:flex;gap:.4rem;align-items:center;padding:.7rem .9rem .6rem}
 .shead{flex-wrap:wrap}.shead h3{margin:0;font:700 1.05rem Fraunces,serif;margin-right:auto}
 .shead select{padding:.3rem .4rem;font-size:.85rem;max-width:170px}
 #notes{flex:1;overflow:auto;padding:.6rem .8rem 3rem}
-.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--tc);border-radius:10px;padding:.6rem .75rem;margin-bottom:.6rem}
+.note{background:var(--card);border-radius:12px;box-shadow:0 1px 3px rgba(60,40,20,.08),0 0 0 1px var(--line);padding:.9rem 1rem .5rem;margin-bottom:.75rem}
+.note .ntop{display:flex;align-items:center;gap:.5rem;margin-bottom:.55rem}
+.note .pill{font-size:.7rem;font-weight:600;color:var(--tc);background:color-mix(in srgb,var(--tc) 9%,transparent);border-radius:99px;padding:.18rem .55rem}
+html.dark .note .pill{background:color-mix(in srgb,var(--tc) 22%,transparent);color:color-mix(in srgb,var(--tc) 55%,#fff)}
+.note .npg{margin-left:auto;font-size:.75rem;color:var(--mut);background:none;border:0;padding:0;cursor:default;font-family:inherit}
+.note button.npg{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.note blockquote{margin:0;padding-left:.75rem;border-left:3px solid color-mix(in srgb,var(--tc) 40%,transparent);font:italic 1rem/1.55 Literata,serif;cursor:pointer;quotes:none}
+.note blockquote:hover{color:var(--acc)}
+.note .txt{font-size:.84rem;line-height:1.55;color:var(--mut);margin:.6rem 0 .1rem;white-space:pre-wrap}
+.note .nfoot{display:flex;align-items:center;gap:.45rem;margin-top:.65rem;padding-top:.45rem;border-top:1px solid var(--line);font-size:.78rem;color:var(--mut)}
+.note .nfoot .av{width:20px;height:20px;font-size:.62rem}
+.note .nfoot .sp{flex:1}.note .nfoot sl-icon-button{font-size:.95rem;color:var(--mut)}
+.note .kibadge{font-size:.68rem;color:var(--mut)}
+#ncount{font:500 .8rem Inter,system-ui,sans-serif;color:var(--mut);margin-left:.3rem}
+.nsearch{flex:1 0 100%;display:flex;align-items:center;gap:.45rem;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 .3rem 0 .65rem;color:var(--mut);margin-top:.35rem}
+.nsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:.85rem;color:var(--ink);padding:0}
+.nsearch select{border:0;background:transparent;font-size:.78rem;font-weight:500;color:var(--ink);max-width:150px;padding:.2rem}
+.nsearch:focus-within{border-color:var(--acc)}
 .note.flash{box-shadow:0 0 0 3px var(--acc)}
-.note .tag{font-size:.72rem;font-weight:600;color:var(--tc);text-transform:uppercase;letter-spacing:.04em}
-.note q{display:block;font:italic .97rem/1.5 Literata,serif;margin:.25rem 0;cursor:pointer}
-.note q:hover{color:var(--acc)}
-.note .txt{font-size:.9rem;white-space:pre-wrap}
-.note .row{display:flex;align-items:center;gap:.3rem;margin-top:.35rem;font-size:.8rem;color:var(--mut)}
-.note .row sl-icon-button{font-size:1rem}.note .row input{width:58px;padding:.15rem .35rem;font-size:.8rem}
-.note .row .sp{flex:1}
+
 .empty{color:var(--mut);text-align:center;padding:2rem 1rem;font-family:Literata,serif}
 
 /* Menü (KI, Mehr) */
@@ -643,10 +654,10 @@ body.dragging{user-select:none}
     </div>
     <aside id="side">
       <div class="shead">
-        <h3>Notizen</h3>
+        <h3>Notizen <span id="ncount"></span></h3>
+        <sl-tooltip content="KI-Antwort oder beliebigen Text einfügen und in Notizen umwandeln"><sl-icon-button name="clipboard-plus" id="importbtn" label="Text einfügen"></sl-icon-button></sl-tooltip>
         <sl-button size="small" variant="primary" id="addnote"><sl-icon slot="prefix" name="plus-lg"></sl-icon>Notiz</sl-button>
-        <sl-tooltip content="KI-Antwort oder beliebigen Text einfügen und in Notizen umwandeln"><sl-button size="small" id="importbtn"><sl-icon slot="prefix" name="clipboard-plus"></sl-icon>Einfügen</sl-button></sl-tooltip>
-        <select id="filter"></select>
+        <label class="nsearch"><sl-icon name="search"></sl-icon><input id="nq" type="search" placeholder="Notizen durchsuchen" aria-label="Notizen durchsuchen"><select id="filter" aria-label="Filter"></select></label>
       </div>
       <div id="notes"></div>
       <div id="aibox" class="hidden">
@@ -760,7 +771,7 @@ body.dragging{user-select:none}
 <script src="config.js"></script>
 <script type="module">
 // Neue Version? Alte offene Tabs merken das und bieten „Neu laden“ an (alte Fassungen können neue Seiten nicht anzeigen).
-const APP_V="2026-12-07-3";
+const APP_V="2026-12-07-4";
 async function checkV(){ try{ const t=await (await fetch("index.html?v="+Date.now(),{cache:"no-store"})).text(), v=(t.match(/const APP_V="([^"]+)"/)||[])[1];
   if(v&&v!==APP_V&&!document.getElementById("newv")){ const d=document.createElement("div"); d.id="newv"; d.innerHTML='<span>Es gibt eine neue Version der App.</span><button>Neu laden</button>'; d.querySelector("button").onclick=()=>location.reload(); document.body.appendChild(d); } }catch{} }
 setInterval(checkV,180000); document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"&&checkV());
@@ -892,7 +903,7 @@ async function openBook(data){
   await rendition.display(localStorage.getItem("cfi-"+user)||undefined);
   $("#gate").classList.add("hidden");
   syncHL();
-  book.ready.then(()=>book.locations.generate(1200)).then(()=>{ onMove(rendition.currentLocation()); });
+  book.ready.then(()=>book.locations.generate(1200)).then(()=>{ onMove(rendition.currentLocation()); renderNotes(); NZ.forEach(f=>f()); });
 }
 function keyNav(e){ if(e.target.closest?.("input,textarea,sl-input,sl-textarea")) return; if(e.key==="ArrowRight") rendition?.next(); if(e.key==="ArrowLeft") rendition?.prev(); }
 document.addEventListener("keydown",keyNav);
@@ -1067,35 +1078,46 @@ $("#impsave").onclick=async()=>{
 };
 
 // ---------- Notizliste ----------
-$("#filter").innerHTML=`<option value="">Alle</option><option value="me">Nur meine</option>`+CATS.map(([id,n])=>`<option value="${id}">${n}</option>`).join("");
+$("#filter").innerHTML=`<option value="">Alle Aufgaben</option><option value="me">Nur meine</option>`+CATS.map(([id,n])=>`<option value="${id}">${n}</option>`).join("");
 $("#filter").onchange=()=>renderNotes();
-const visible=()=>{ const f=$("#filter").value; return notes.filter(n=>!f||(f==="me"?n.person===user:n.task===f)).sort((a,b)=>a.cfi&&b.cfi?cfiCmp(a.cfi,b.cfi):0); };
+$("#nq").addEventListener("input",()=>renderNotes());
+const visible=()=>{ const f=$("#filter").value, q=($("#nq")?.value||"").trim().toLowerCase(); return notes.filter(n=>(!f||(f==="me"?n.person===user:n.task===f))&&(!q||(n.quote+" "+n.note+" "+n.person).toLowerCase().includes(q))).sort((a,b)=>a.cfi&&b.cfi?cfiCmp(a.cfi,b.cfi):0); };
+// Seite: selbst eingetragene Buchseite, sonst automatisch die Seite in der App (wie unten im Leser „Seite X von Y“)
+const pgOf=n=>n.page?String(n.page):(n.cfi&&typeof book!=="undefined"&&book?.locations?.length()?String(book.locations.locationFromCfi(n.cfi)+1):"");
 function renderNotes(){
-  const list=visible();
-  $("#notes").innerHTML = list.length ? list.map(n=>`
-    <div class="note" data-id="${n.id}" style="${tc(n.task)}">
-      <span class="tag">${esc(catName(n.task))}${n.ki?" · mit KI":""}</span>
-      ${n.quote?`<q title="Im Buch zeigen">${esc(n.quote)}</q>`:""}
+  const list=visible(); $("#ncount").textContent=notes.length||"";
+  $("#notes").innerHTML = list.length ? list.map(n=>{ const pg=pgOf(n), mine=n.person===user; return `
+    <article class="note" data-id="${n.id}" style="${tc(n.task)}">
+      <div class="ntop"><span class="pill">${esc(catName(n.task))}</span>${n.ki?`<span class="kibadge">mit KI</span>`:""}
+        ${pg?`<span class="npg" title="${n.page?"Seite im gedruckten Buch":"Seite in der App (automatisch)"}">S. ${esc(pg)}</span>`:`<button class="npg b-pg">Seite ergänzen</button>`}</div>
+      ${n.quote?`<blockquote title="Im Buch zeigen">${esc(n.quote)}</blockquote>`:""}
       ${n.note?`<div class="txt">${esc(n.note)}</div>`:""}
-      <div class="row"><span>${esc(n.person)}</span> · S. <input class="pg" value="${esc(n.page)}" placeholder="?">
-        <span class="sp"></span>
-        ${n.person===user?`<sl-icon-button name="pencil" label="Gedanke bearbeiten" class="b-edit"></sl-icon-button>`:""}
-        <sl-dropdown hoist><sl-button slot="trigger" size="small" variant="text" caret>KI</sl-button><sl-menu class="aimenu"><sl-menu-item value="gpt">Mit ChatGPT besprechen</sl-menu-item><sl-menu-item value="claude">Mit Claude besprechen</sl-menu-item></sl-menu></sl-dropdown>
-        ${n.person===user?`<sl-icon-button name="trash" label="Löschen" class="b-del"></sl-icon-button>`:""}
+      <div class="nfoot">${ini(n.person)}<span>${esc(n.person)}</span><span class="sp"></span>
+        ${n.cfi?`<sl-icon-button name="book" label="Im Buch zeigen" class="b-go"></sl-icon-button>`:""}
+        <sl-dropdown hoist><sl-icon-button slot="trigger" name="stars" label="Mit KI besprechen"></sl-icon-button><sl-menu class="aimenu"><sl-menu-item value="gpt">Mit ChatGPT besprechen</sl-menu-item><sl-menu-item value="claude">Mit Claude besprechen</sl-menu-item></sl-menu></sl-dropdown>
+        <sl-dropdown hoist placement="bottom-end"><sl-icon-button slot="trigger" name="three-dots" label="Mehr"></sl-icon-button><sl-menu class="nmore">
+          ${mine?`<sl-menu-item value="edit"><sl-icon slot="prefix" name="pencil"></sl-icon>Gedanke bearbeiten</sl-menu-item>`:""}
+          <sl-menu-item value="pg"><sl-icon slot="prefix" name="bookmark"></sl-icon>Buchseite eintragen</sl-menu-item>
+          ${mine?`<sl-divider></sl-divider><sl-menu-item value="del"><sl-icon slot="prefix" name="trash"></sl-icon>Löschen</sl-menu-item>`:""}
+        </sl-menu></sl-dropdown>
       </div>
-    </div>`).join("") : `<div class="empty">Noch keine Notizen.<br>Markiere eine Stelle im Buch, um zu beginnen.</div>`;
+    </article>`; }).join("") : `<div class="empty">${notes.length?"Keine Notiz passt zur Suche.":"Noch keine Notizen.<br>Markiere eine Stelle im Buch, um zu beginnen."}</div>`;
   document.querySelectorAll("#notes .note").forEach(el=>{
     const n=notes.find(x=>x.id===el.dataset.id), ref=fs.doc(db,"notes",n.id);
-    el.querySelector("q")?.addEventListener("click",()=>n.cfi&&rendition?.display(n.cfi));
-    el.querySelector(".pg").onchange=e=>fs.updateDoc(ref,{page:e.target.value.trim()});
-    el.querySelector(".b-edit")?.addEventListener("click",()=>{ const t=window.prompt("Dein Gedanke zu dieser Stelle:",n.note||""); if(t!==null) fs.updateDoc(ref,{note:t.trim()}); });
-    el.querySelector(".b-del")?.addEventListener("click",()=>{ if(confirm("Notiz löschen?")) fs.deleteDoc(ref); });
+    const go=()=>n.cfi&&rendition?.display(n.cfi);
+    const setPg=()=>{ const t=window.prompt("Seite im gedruckten Buch (leer lassen = Seite in der App):",n.page||""); if(t!==null) fs.updateDoc(ref,{page:t.trim()}); };
+    el.querySelector("blockquote")?.addEventListener("click",go); el.querySelector(".b-go")?.addEventListener("click",go);
+    el.querySelector(".b-pg")?.addEventListener("click",setPg);
     el.querySelector(".aimenu").addEventListener("sl-select",e=>ai(one(n),e.detail.item.value));
+    el.querySelector(".nmore").addEventListener("sl-select",e=>{ const v=e.detail.item.value;
+      if(v==="edit"){ const t=window.prompt("Dein Gedanke zu dieser Stelle:",n.note||""); if(t!==null) fs.updateDoc(ref,{note:t.trim()}); }
+      if(v==="pg") setPg();
+      if(v==="del"&&confirm("Notiz löschen?")) fs.deleteDoc(ref); });
   });
 }
 // ---------- KI (öffnet ChatGPT/Claude mit eigenem Konto, Fenster rechts daneben) ----------
-const one=n=>`Ich analysiere mit meiner Gruppe den Roman „Russische Spezialitäten“ von Dmitrij Kapitelman.\nLeitfrage: ${LEITFRAGE}\nAspekt: ${catName(n.task)}\n\nZitat: „${n.quote}“${n.page?` (S. ${n.page})`:""}\n${n.note?`\nMein Gedanke: ${n.note}\n`:""}\nHilf mir, die Stelle genauer zu analysieren (sprachliche und erzählerische Mittel, Bezug zur Leitfrage). Stell mir eine Rückfrage, damit ich selbst weiterdenke, und schreib keine fertigen Texte.`;
-const allText=()=>CATS.map(([id,name])=>{ const ns=visible().filter(n=>n.task===id); return ns.length?`## ${name}\n`+ns.map(n=>`- „${n.quote}“ (S. ${n.page||"?"})${n.note?` – ${n.note}`:""} [${n.person}]`).join("\n"):""; }).filter(Boolean).join("\n\n");
+const one=n=>`Ich analysiere mit meiner Gruppe den Roman „Russische Spezialitäten“ von Dmitrij Kapitelman.\nLeitfrage: ${LEITFRAGE}\nAspekt: ${catName(n.task)}\n\nZitat: „${n.quote}“${pgOf(n)?` (S. ${pgOf(n)})`:""}\n${n.note?`\nMein Gedanke: ${n.note}\n`:""}\nHilf mir, die Stelle genauer zu analysieren (sprachliche und erzählerische Mittel, Bezug zur Leitfrage). Stell mir eine Rückfrage, damit ich selbst weiterdenke, und schreib keine fertigen Texte.`;
+const allText=()=>CATS.map(([id,name])=>{ const ns=visible().filter(n=>n.task===id); return ns.length?`## ${name}\n`+ns.map(n=>`- „${n.quote}“ (S. ${pgOf(n)||"?"})${n.note?` – ${n.note}`:""} [${n.person}]`).join("\n"):""; }).filter(Boolean).join("\n\n");
 function ai(text,which){
   if(text.length>7000){ navigator.clipboard.writeText(text); alert("Text ist kopiert. Im Chat einfügen (Strg/Cmd+V)."); text=""; }
   const url=(which==="gpt"?"https://chatgpt.com/":"https://claude.ai/new")+(text?"?q="+encodeURIComponent(text):"");
@@ -1165,7 +1187,7 @@ $("#prodmenu").addEventListener("sl-select",e=>fs.setDoc(gref(),{produkt:{v:e.de
 let chat=[], refs=[], replyTo=null, editing=null, att=[];
 const QUICK=["👍","❤️","😂","😮","🎉"];
 const shortQ=n=>{ const t=(n.quote||n.note||"").replace(/\s+/g," "); return t.length>42?t.slice(0,42)+"…":t; };
-const cardHTML=(n,x="")=>`<div class="ncard" style="${tc(n.task)}"><div class="nch"><span class="ncat">${esc(catName(n.task))}</span><span class="nwho">${esc(n.person)}${n.page?" · S. "+esc(n.page):""}</span>${x}</div>${n.quote?`<q>${esc(n.quote)}</q>`:""}${n.note?`<p>${esc(n.note)}</p>`:""}</div>`;
+const cardHTML=(n,x="")=>`<div class="ncard" style="${tc(n.task)}"><div class="nch"><span class="ncat">${esc(catName(n.task))}</span><span class="nwho">${esc(n.person)}${pgOf(n)?" · S. "+esc(pgOf(n)):""}</span>${x}</div>${n.quote?`<q>${esc(n.quote)}</q>`:""}${n.note?`<p>${esc(n.note)}</p>`:""}</div>`;
 const NZ=new Set(); // offene Notiz-Karten im Arbeitsbereich (neu zeichnen, wenn Notizen ändern)
 const refHTML=id=>{ const n=notes.find(x=>x.id===id); return n?`<div class="nref ncwrap" data-id="${id}">${cardHTML(n)}<span class="nopen"><sl-icon name="book"></sl-icon>Im Buch öffnen</span></div>`:`<div class="ncard gone">Diese Notiz wurde gelöscht.</div>`; };
 const fmtMsg=t=>esc(t).replace(/\[\[n:([\w-]+)\]\]/g,(_,id)=>refHTML(id)).replace(/(^|\s)@(Timothy|Nikolai|Luca)\b/g,'$1<span class="ment">@$2</span>');
