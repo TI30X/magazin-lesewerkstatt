@@ -458,7 +458,9 @@ body.dragging{user-select:none}
 #chatwin.min .ctt small{display:none}
 #chat{background:var(--bg);padding:.4rem .8rem .8rem}
 #chat .day{display:flex;align-items:center;gap:.6rem;font-weight:600}#chat .day::before,#chat .day::after{content:"";flex:1;height:1px;background:var(--line)}
-.bub{background:var(--card);border:1px solid var(--line);box-shadow:none;padding:.45rem .75rem .35rem;font-size:.9rem}
+.bub{background:var(--card);border:1px solid var(--line);box-shadow:none;padding:.32rem .65rem .3rem;font-size:.86rem;line-height:1.35}
+.bub .mt{margin-top:.25rem;margin-left:.6rem;font-size:.62rem}
+.mcol{max-width:75%}
 .msg.me .bub{border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .bw{position:relative;display:flex;align-items:center;gap:.25rem}
 .msg.me .bw{flex-direction:row-reverse}
@@ -494,7 +496,7 @@ body.dragging{user-select:none}
 .bub .ncwrap:hover .nopen{background:var(--soft)}
 .msg.me .bub .ncard,.msg.me .bub .nopen{color:var(--ink)}
 .msg.me .bub .nopen{color:var(--acc)}
-.mtx{white-space:pre-wrap}
+.mtx{white-space:pre-wrap;display:inline}
 #catt{display:flex;flex-direction:column;gap:.35rem;padding:.5rem .7rem 0;background:var(--card);border-top:1px solid var(--n-line);max-height:180px;overflow:auto}
 .attprev .ncard{padding-right:2rem}
 .attx{position:absolute;right:.35rem;top:.35rem;border:0;background:var(--soft);color:var(--mut);border-radius:50%;width:22px;height:22px;padding:0;display:grid;place-items:center;font-size:.65rem}
