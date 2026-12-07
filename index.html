@@ -82,6 +82,10 @@ button.sm{padding:.3rem .55rem;font-size:.85rem}
 .gate{text-align:center;padding:3rem 1rem;font-family:Inter}
 .gate h2{font:700 1.6rem Fraunces,serif}
 .gate a{color:var(--acc)}
+#login{position:fixed;inset:0;background:rgba(29,36,51,.85);display:grid;place-items:center;z-index:50}
+.lcard{background:var(--card);border-radius:16px;padding:2rem;width:min(380px,92vw);display:flex;flex-direction:column;gap:.7rem;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.who3{display:flex;gap:.4rem}.who3 button{flex:1;background:#fff;color:var(--ink);border-color:var(--line)}.who3 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.who{font-size:.9rem;font-weight:600}
 .hidden{display:none!important}
 body.split main{grid-template-columns:1fr}
 body.split #reader{height:55vh}body.split #side{height:auto}
@@ -92,13 +96,22 @@ body.split #reader{height:55vh}body.split #side{height:auto}
 <body>
 <header>
   <div class="brand"><b>Магазин</b><span>Lesewerkstatt zu Kapitelmans „Russische Spezialitäten“</span></div>
-  <label>Ich bin: <select id="me"></select></label>
+  <span id="who" class="who"></span><button class="ghost sm" id="logout">Abmelden</button>
   <nav><button data-v="lesen" class="active">📖 Buch &amp; Notizen</button><button data-v="fortschritt">✓ Fortschritt</button></nav>
   <input type="file" id="file" accept=".txt" hidden>
   <button class="ghost" id="splitbtn" title="Schmales Layout für Bildschirm-Teilung">◧ Teilen</button><span id="sync" class="status">nur lokal</span>
   <div class="lf"><b>Leitfrage:</b> <span id="lftext"></span></div>
 </header>
 
+<div id="login" class="hidden"><form class="lcard" id="lform">
+  <div class="brand" style="justify-content:center;margin:0 0 .3rem"><b style="color:var(--ink)">Магазин</b></div>
+  <p class="meta" style="text-align:center;margin-top:0">Lesewerkstatt zu „Russische Spezialitäten“</p>
+  <div class="who3" id="who3"></div>
+  <input type="password" id="pw" placeholder="Passwort" autocomplete="current-password">
+  <button type="submit" style="width:100%">Anmelden</button>
+  <p id="lmsg" class="meta" style="text-align:center"></p>
+  <p class="meta" style="text-align:center">Beim allerersten Mal legst du hier dein eigenes Passwort fest (mind. 6 Zeichen). Keine E-Mail nötig.</p>
+</form></div>
 <div id="selpop"><select id="seltask"></select><button id="selhl">🖍 Markieren</button><button id="selnote" class="ghost">✏️ Mit Notiz</button></div>
 
 <main id="v-lesen">
@@ -112,11 +125,9 @@ body.split #reader{height:55vh}body.split #side{height:auto}
     </div>
     <div class="rprog"><i id="rbar"></i></div>
     <div id="reader"><div class="gate">
-      <h2>Das Buch öffnen</h2>
-      <p>Gib den Gruppen-Code ein, den du von Timo bekommen hast.</p>
-      <div class="row" style="max-width:380px;margin:auto"><input id="code" placeholder="Gruppen-Code"><button id="codego" style="flex:0 0 auto">Öffnen</button></div>
-      <p id="codemsg" class="meta"></p>
-      <p class="meta" style="margin-top:2rem">Noch kein Code? Wer das Buch als .txt hat, kann es einmal <a href="#" id="upl">für die Gruppe hochladen</a>. Danach bekommt ihr einen Code.</p>
+      <h2>Das Buch</h2>
+      <p id="gmsg">Wird geladen …</p>
+      <button id="upl" class="hidden">Buch (.txt) einmal für die Gruppe hochladen</button>
     </div></div>
   </section>
   <section class="card" id="side">
@@ -179,21 +190,46 @@ const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">"
 // ---------- Speicher (Firebase oder lokal) ----------
 let notes = [], progress = {}, db = null, fs = null;
 const LS = { get:k=>JSON.parse(localStorage.getItem(k)||"null"), set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)) };
+const EMAIL = p => p.toLowerCase()+"@magazin-lesewerkstatt.app";
+let auth=null, au=null, user=null;
 async function initStore(){
-  if (window.FIREBASE_CONFIG){
-    try{
-      const app = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-      fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-      db = fs.getFirestore(app.initializeApp(window.FIREBASE_CONFIG));
-      fs.onSnapshot(fs.collection(db,"notes"), snap=>{ notes = snap.docs.map(d=>({id:d.id,...d.data()})); renderAll(); },
-        e=>{ $("#sync").textContent="Fehler: "+e.code; });
-      fs.onSnapshot(fs.collection(db,"progress"), snap=>{ progress={}; snap.forEach(d=>progress[d.id]=d.data()); renderProg(); });
-      $("#sync").textContent="live geteilt"; $("#sync").classList.add("on");
-      if(!localStorage.getItem("book") && localStorage.getItem("code")) openCode(localStorage.getItem("code"));
-      return;
-    }catch(e){ console.error(e); $("#sync").textContent="Firebase-Fehler, nur lokal"; }
+  const app = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+  fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  au = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+  const fa = app.initializeApp(window.FIREBASE_CONFIG);
+  db = fs.getFirestore(fa); auth = au.getAuth(fa);
+  au.onAuthStateChanged(auth, u=>{
+    user = u ? PEOPLE.find(p=>EMAIL(p)===u.email) : null;
+    $("#login").classList.toggle("hidden", !!user);
+    if(!user) return;
+    $("#who").textContent = "👤 "+user; renderAll();
+    fs.onSnapshot(fs.collection(db,"notes"), snap=>{ notes = snap.docs.map(d=>({id:d.id,...d.data()})); renderAll(); },
+      e=>{ $("#sync").textContent="Fehler: "+e.code; });
+    fs.onSnapshot(fs.collection(db,"progress"), snap=>{ progress={}; snap.forEach(d=>progress[d.id]=d.data()); renderProg(); });
+    $("#sync").textContent="live geteilt"; $("#sync").classList.add("on");
+    if(!localStorage.getItem("book")) fetchBook();
+  });
+}
+let pick = null;
+$("#who3").innerHTML = PEOPLE.map(p=>`<button type="button" data-p="${p}">${p}</button>`).join("");
+$("#who3").onclick = e=>{ const b=e.target.closest("button"); if(!b) return; pick=b.dataset.p; $("#who3").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); $("#pw").focus(); };
+$("#lform").onsubmit = async e=>{
+  e.preventDefault(); const pw=$("#pw").value;
+  if(!pick) return $("#lmsg").textContent="Wähle zuerst deinen Namen.";
+  if(pw.length<6) return $("#lmsg").textContent="Passwort: mindestens 6 Zeichen.";
+  $("#lmsg").textContent="…";
+  try{ await au.signInWithEmailAndPassword(auth, EMAIL(pick), pw); }
+  catch(err){
+    try{ await au.createUserWithEmailAndPassword(auth, EMAIL(pick), pw); $("#lmsg").textContent=""; }
+    catch(err2){ $("#lmsg").textContent = err2.code==="auth/email-already-in-use" ? "Falsches Passwort." : "Fehler: "+err2.code; }
   }
-  notes = LS.get("notes")||[]; progress = LS.get("progress")||{}; renderAll();
+};
+$("#logout").onclick = ()=>{ localStorage.removeItem("book"); au.signOut(auth); location.reload(); };
+async function fetchBook(){
+  try{ const d = await fs.getDoc(fs.doc(db,"buch","main"));
+    if(d.exists()) cacheBook(d.data().text);
+    else { $("#gmsg").textContent="Das Buch ist noch nicht hochgeladen."; $("#upl").classList.remove("hidden"); }
+  }catch(e){ $("#gmsg").textContent="Fehler beim Laden: "+e.code; }
 }
 async function addNote(n){
   if (db) await fs.addDoc(fs.collection(db,"notes"), n);
@@ -217,10 +253,7 @@ async function setDone(task, val){
 
 // ---------- Person ----------
 $("#lftext").textContent = LEITFRAGE;
-$("#me").innerHTML = PEOPLE.map(p=>`<option>${p}</option>`).join("");
-$("#me").value = localStorage.getItem("me")||PEOPLE[0];
-$("#me").onchange = e=>{ localStorage.setItem("me",e.target.value); renderProg(); };
-const me = ()=>$("#me").value;
+const me = ()=>user;
 $("#seltask").innerHTML = TASKS.filter(t=>t[2]).map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("");
 $("#ntask").innerHTML = TASKS.filter(t=>t[2]).map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("");
 $("#ftask").innerHTML = `<option value="">Alle Aufgaben</option>`+TASKS.filter(t=>t[2]).map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("");
@@ -251,6 +284,7 @@ function parseBook(raw){
 }
 function loadBook(raw){ paras = parseBook(raw); renderNotes(); renderBook();
   $("#jump").innerHTML = `<option value="">Springen zu …</option>`+paras.map((p,i)=>/^Teil [IVX]+$/.test(p.t)?`<option value="${i}">${p.t}</option>`:"").join("")+`<option value="end">Schluss</option>`;
+  $("#upl").classList.add("hidden");
   const pos = +localStorage.getItem("readpos")||0; setTimeout(()=>{ $("#reader").scrollTop = pos; },50);
 }
 $("#jump").onchange = e=>{ const v=e.target.value; if(v==="end") $("#reader").scrollTop=1e9; else if(v!=="") goPara(+v); e.target.value=""; };
@@ -258,27 +292,11 @@ $("#reader").addEventListener("scroll", ()=>{ const r=$("#reader"); localStorage
 let fsz = +localStorage.getItem("fsz")||1.06; const setF=()=>{ document.documentElement.style.setProperty("--fs",fsz+"rem"); localStorage.setItem("fsz",fsz); }; setF();
 $("#fplus").onclick=()=>{fsz=Math.min(1.5,fsz+0.08);setF();}; $("#fminus").onclick=()=>{fsz=Math.max(0.85,fsz-0.08);setF();};
 function cacheBook(txt){ try{ localStorage.setItem("book", txt); }catch{} loadBook(txt); }
-async function openCode(code){
-  code = code.trim(); if(!code) return;
-  if(!db){ $("#codemsg").textContent="Keine Verbindung zur Datenbank."; return; }
-  $("#codemsg").textContent="Lade …";
-  try{ const d = await fs.getDoc(fs.doc(db,"buch",code));
-    if(!d.exists()){ $("#codemsg").textContent="Code nicht gefunden. Bitte genau so eingeben, wie Timo ihn geschickt hat."; return; }
-    localStorage.setItem("code",code); cacheBook(d.data().text);
-  }catch(e){ $("#codemsg").textContent="Code nicht gefunden ("+e.code+")."; }
-}
-$("#codego").onclick = ()=>openCode($("#code").value);
-$("#code").onkeydown = e=>{ if(e.key==="Enter") openCode($("#code").value); };
-$("#upl").onclick = e=>{ e.preventDefault(); $("#file").click(); };
+$("#upl").onclick = ()=>$("#file").click();
 $("#file").onchange = async e=>{
   const f = e.target.files[0]; if(!f) return;
   const txt = await f.text();
-  if(db){
-    const code = Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("").replace(/(...)(...)(...)/,"$1-$2-$3");
-    await fs.setDoc(fs.doc(db,"buch",code),{text:txt, by:me(), at:Date.now()});
-    localStorage.setItem("code",code);
-    window.prompt("Fertig! Das ist euer Gruppen-Code. Schick ihn nur Nikolai und Luca:", code);
-  }
+  await fs.setDoc(fs.doc(db,"buch","main"),{text:txt, by:me(), at:Date.now()});
   cacheBook(txt);
 };
 function renderBook(){
@@ -468,6 +486,7 @@ function renderProg(){
 function renderAll(){ renderNotes(); renderProg(); renderBook(); }
 function loadBookHook(){ renderAll(); }
 
+if (localStorage.getItem("book")) loadBook(localStorage.getItem("book"));
 initStore();
 </script>
 </body>
