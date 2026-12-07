@@ -409,6 +409,44 @@ body.dragging{user-select:none}
 .nvfoot{flex:0 0 auto;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent);padding:.35rem .45rem}
 .nvfoot+.nvcol{border-top:0}
 #nav.col .nvgrp.zu{display:block!important}#nav.col .nvgrp.posts.zu{display:none!important}
+
+/* Arbeitsbereich: Schreiben zuerst */
+#v-prog{display:flex;overflow:hidden;padding:0;background:var(--paper)}
+.wbmain{flex:1;min-width:0;overflow:auto;padding:0 3rem 6rem}
+.wbmain .pwrap{max-width:780px}
+.wbtabs{display:flex;align-items:center;gap:1.2rem;border-bottom:1px solid var(--line);margin:1rem 0 2.2rem;flex-wrap:wrap}
+.wbtab{position:relative;border:0;background:none;border-radius:0;padding:.6rem .1rem;color:var(--mut);font-weight:500;font-size:.92rem;border-bottom:2px solid transparent;margin-bottom:-1px}
+.wbtab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--acc)}.wbtab:hover{color:var(--ink)}
+.wbx{display:none;position:absolute;right:-.85rem;top:.45rem;font-style:normal;color:var(--mut);padding:0 .2rem;border-radius:3px}.wbtab:hover .wbx{display:block}.wbx:hover{color:#c0392b;background:var(--soft)}
+.wbnew{border:0;background:none;color:var(--mut);display:flex;align-items:center;gap:.3rem;font-size:.88rem;padding:.6rem 0}.wbnew:hover{color:var(--acc)}
+.wbtabs .sp{flex:1}
+#wbwho{display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--mut)}.wbav{display:flex}.wbav .av+.av{margin-left:-6px}
+.wbshow{display:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:.3rem .6rem;font-size:.82rem;align-items:center;gap:.35rem}
+#v-prog.noside .wbshow{display:flex}#v-prog.noside .wbside{display:none}
+.wbtitle{font:700 2.4rem/1.2 Fraunces,Georgia,serif;margin:0 0 1.2rem;outline:0;letter-spacing:-.01em}
+.wbtitle:focus{background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:6px}
+#editor{font-size:1.05rem;line-height:1.75;margin-top:0}
+.wbside{width:300px;flex:0 0 300px;border-left:1px solid var(--line);background:var(--side);overflow:auto;padding:1.2rem 1rem 5rem;display:flex;flex-direction:column;gap:.7rem}
+.wbsh{display:flex;align-items:center;gap:.5rem}.wbsh h2{margin:0;font:600 1rem Inter,sans-serif}.wbsh sl-icon-button{margin-left:auto}
+.wbadd{display:flex;align-items:center;gap:.5rem;border:1px dashed var(--line2);border-radius:8px;padding:0 .7rem;color:var(--mut);height:40px}
+.wbadd input{border:0;background:none;outline:0;flex:1;padding:0;font-size:.88rem;min-width:0}
+#tasks{display:flex;flex-direction:column;gap:.8rem}
+.wbg{display:flex;flex-direction:column;gap:.35rem}
+.wbgh{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);display:flex;gap:.4rem}.wbgh span{font-weight:500}
+.wbt{position:relative;display:flex;align-items:flex-start;gap:.55rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.5rem .4rem .5rem .6rem;font-size:.86rem}
+.wbt .ncheck{margin-top:.15rem;flex:0 0 auto}
+.wbn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.wbn [contenteditable]{outline:0;word-break:break-word}.wbn [contenteditable]:focus{background:var(--soft);border-radius:3px}
+.wbn small{font-size:.7rem;color:var(--mut)}.wbn small .late{color:#c0392b;font-weight:600}.wbn .ncnt{color:var(--mut)}
+.wbt.done .wbn [contenteditable]{color:var(--mut);text-decoration:line-through}
+.wbt .av{width:22px;height:22px;font-size:.62rem;margin-top:.05rem}
+.wbm sl-icon-button{font-size:.95rem;margin:-.25rem 0}
+.wbt .wbm{opacity:.35}.wbt:hover .wbm,.wbm[open]{opacity:1}
+.tdue{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none}
+.wbsh2{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-top:.9rem}
+.wbprod{width:100%;text-align:left;display:flex;flex-direction:column;gap:.1rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.5rem .7rem;font-size:.86rem}.wbprod small{font-size:.7rem;color:var(--mut)}
+.wbside .nfile{padding:.35rem .3rem;font-size:.84rem}.wbside .nfile .meta{display:none}
+@media(max-width:900px){#v-prog{flex-direction:column;overflow:auto}.wbmain{overflow:visible;padding:0 1rem 2rem;flex:none}.wbside{width:auto;flex:none;border-left:0;border-top:1px solid var(--line);overflow:visible}.wbtitle{font-size:1.9rem}}
 </style>
 </head>
 <body>
@@ -501,41 +539,23 @@ body.dragging{user-select:none}
     </aside>
   </section>
 
-  <section class="view hidden" id="v-prog"><div class="pwrap"><div class="ptrs" id="ptrs-prog"></div>
-    <sl-button size="small" variant="text" id="back" class="nback"><sl-icon slot="prefix" name="arrow-left"></sl-icon>Zum Buch</sl-button>
-    <div class="nicon">🗂️</div>
-    <h1 class="ntitle">Arbeitsbereich</h1>
-    <div class="nprops">
-      <div class="k"><sl-icon name="check2-circle"></sl-icon>Fortschritt</div><div class="v"><span class="nbar"><i id="pbar"></i></span><span id="pcount"></span></div>
-      <div class="k"><sl-icon name="collection-play"></sl-icon>Produkt</div>
-      <sl-dropdown id="proddd" placement="bottom-start"><div class="v click" slot="trigger" id="prodv"></div><sl-menu id="prodmenu"></sl-menu></sl-dropdown>
-      <div class="k"><sl-icon name="people"></sl-icon>Gruppe</div><div class="v" id="grp"></div>
-    </div>
-    <div class="ncallout">
-      <span><b>L4</b>Leitfrage mit Lehrperson besprechen</span>
-      <span><b>L6</b>Zwischenbesprechung</span>
-      <span><b>L10</b>Projektende / Präsentation</span>
-    </div>
-
-    <div id="editor"></div>
-
-    <h2 class="nh">Aufgaben</h2>
-    <div class="ndb">
-      <div class="nrow nhead"><span></span><span><sl-icon name="fonts"></sl-icon>Aufgabe</span><span><sl-icon name="person"></sl-icon>Zuständig</span><span><sl-icon name="calendar3"></sl-icon>Fertig bis</span><span class="cstat"><sl-icon name="circle-half"></sl-icon>Status</span><span></span></div>
+  <section class="view hidden" id="v-prog">
+    <div class="wbmain"><div class="pwrap"><div class="ptrs" id="ptrs-prog"></div>
+      <div class="wbtabs" role="tablist" aria-label="Seiten" id="wbtabs"></div>
+      <h1 class="wbtitle" id="wbtitle" contenteditable="plaintext-only" spellcheck="false"></h1>
+      <div id="editor"></div>
+    </div></div>
+    <aside class="wbside" id="wbside" aria-label="Aufgaben">
+      <div class="wbsh"><h2>Aufgaben</h2><span class="meta" id="pcount"></span><sl-icon-button name="chevron-right" id="wbhide" label="Aufgaben ausblenden"></sl-icon-button></div>
+      <label class="wbadd"><sl-icon name="plus-lg"></sl-icon><input id="tnew" placeholder="Neue Aufgabe, Enter"></label>
       <div id="tasks"></div>
-      <label class="nadd"><sl-icon name="plus-lg"></sl-icon><input id="tnew" placeholder="Neu"></label>
-    </div>
-
-
-    <h2 class="nh">Dateien <span class="meta">PDF, Word, PowerPoint, Bilder · nur für euch drei sichtbar</span></h2>
-    <div id="files"></div>
-    <div class="nfile up" id="fup"><span class="fi"><sl-icon name="plus-lg"></sl-icon></span><span>Datei hochladen</span><span class="meta" id="fprog"></span></div>
-
-    <h2 class="nh">Mitglieder</h2>
-    <div class="nppl" id="people"></div>
-
-
-  </div></section>
+      <div class="wbsh2">Produkt</div>
+      <sl-dropdown id="proddd" placement="bottom-start" hoist><button slot="trigger" class="wbprod" id="prodv"></button><sl-menu id="prodmenu"></sl-menu></sl-dropdown>
+      <div class="wbsh2">Dateien</div>
+      <div id="files"></div>
+      <div class="nfile up" id="fup"><span class="fi"><sl-icon name="plus-lg"></sl-icon></span><span>Datei hochladen</span><span class="meta" id="fprog"></span></div>
+    </aside>
+  </section>
 </main>
 <nav id="tabbar">
   <button data-tab="read"><sl-icon name="book"></sl-icon><span>Buch</span></button>
@@ -638,7 +658,8 @@ au.onAuthStateChanged(auth, u=>{
   fs.onSnapshot(fs.doc(db,"progress","gruppe"), d=>{ progress=d.data()||{}; renderProg(); });
   fs.onSnapshot(fs.query(fs.collection(db,"chat"),fs.orderBy("at","desc"),fs.limit(200)), s=>{ chat=s.docs.map(d=>({id:d.id,...d.data()})); renderChat(); }, e=>console.warn("chat",e.code));
   fs.onSnapshot(fs.collection(db,"online"), s=>{ const prevSeen=JSON.stringify(PEOPLE.map(p=>online[p]?.seen)); online={}; s.docs.forEach(d=>online[d.id]=d.data()); renderOnline(); renderPtrs(); renderTyping(); if(prevSeen!==JSON.stringify(PEOPLE.map(p=>online[p]?.seen))) renderChat(); }, e=>console.warn("online",e.code));
-  fs.onSnapshot(pref(), d=>{ page=d.data()||{}; applyRemote(); }, e=>console.warn("seite",e.code));
+  subPage();
+  fs.onSnapshot(pidx(), d=>{ const l=d.data()?.list; pages=l?.length?l:[{id:"arbeitsbereich",name:"Start"}]; if(!pages.some(p=>p.id===curPage)) switchPage(pages[0].id); renderTabs(); }, e=>console.warn("seiten",e.code));
   fs.onSnapshot(postRef(), d=>{ posts=d.data()?.items||{}; renderPosts(); }, e=>console.warn("postits",e.code));
   ping();
   fs.onSnapshot(fs.collection(db,"dateien"), s=>{ files=s.docs.map(d=>({id:d.id,...d.data()})); renderFiles(); }, e=>console.warn("dateien",e.code));
@@ -965,34 +986,35 @@ const pmenu=()=>`<sl-menu>${PEOPLE.map(p=>`<sl-menu-item value="${p}">${pchip(p)
 function renderProg(){
   if(document.activeElement?.closest?.("#tasks [contenteditable]")) return; // nicht beim Tippen neu zeichnen
   const L=taskList(), done=L.filter(t=>progress[t.id]?.done).length;
-  $("#pbar").style.width=(L.length?Math.round(100*done/L.length):0)+"%"; $("#pcount").textContent=`${done} von ${L.length} erledigt`;
-  $("#tasks").innerHTML=L.map(({id,name})=>{
-    const e=progress[id]||{}, cnt=notes.filter(n=>n.task===id).length, isCat=CATS.some(c=>c[0]===id), late=!e.done&&e.due&&e.due<today;
-    const st=e.done?`<span class="pill done" title="erledigt von ${esc(e.by||"")}">Erledigt</span>`:late?`<span class="pill late">Überfällig</span>`:`<span class="pill open">Offen</span>`;
-    return `<div class="nrow ${e.done?"done":""} ${late?"late":""}" data-t="${id}">
-      <span><button class="ncheck ${e.done?"on":""}" title="Erledigt">${e.done?"✓":""}</button></span>
-      <span class="tname"><span contenteditable="plaintext-only" spellcheck="false">${esc(name)}</span>${isCat?`<a href="#" class="ncnt" title="Notizen dazu anzeigen">${cnt} Notiz${cnt===1?"":"en"}</a>`:""}</span>
-      <sl-dropdown hoist class="cwho cellwrap"><span slot="trigger" class="cell" style="height:100%;display:flex;align-items:center;padding:0 .5rem">${e.as?pchip(e.as):`<span class="empty-v">Leer</span>`}</span>${pmenu()}</sl-dropdown>
-      <span class="cell dwrap"><span class="dtxt">${e.due?fmtDate(e.due):`<span class="empty-v">Leer</span>`}</span><input type="date" class="tdue" value="${esc(e.due||"")}"></span>
-      <span class="cstat">${st}</span>
-      <span class="more"><sl-dropdown hoist placement="bottom-end"><sl-icon-button slot="trigger" name="three-dots" label="Mehr"></sl-icon-button><sl-menu><sl-menu-item value="del"><sl-icon slot="prefix" name="trash"></sl-icon>Löschen</sl-menu-item></sl-menu></sl-dropdown></span>
-    </div>`; }).join("");
+  $("#pcount").textContent=`${done} von ${L.length}`;
+  const stOf=id=>{ const e=progress[id]||{}; return e.done?"done":e.st==="doing"?"doing":"open"; };
+  const row=({id,name})=>{ const e=progress[id]||{}, st=stOf(id), cnt=notes.filter(n=>n.task===id).length, isCat=CATS.some(c=>c[0]===id), late=!e.done&&e.due&&e.due<today;
+    const meta=[e.due?`<span class="${late?"late":""}">bis ${fmtDate(e.due)}</span>`:"", isCat?`<a href="#" class="ncnt">${cnt} Notiz${cnt===1?"":"en"}</a>`:""].filter(Boolean).join(" · ");
+    return `<div class="wbt ${st}" data-t="${id}"><button class="ncheck ${e.done?"on":""}" aria-label="Erledigt">${e.done?"✓":""}</button>
+      <span class="wbn"><span contenteditable="plaintext-only" spellcheck="false">${esc(name)}</span>${meta?`<small>${meta}</small>`:""}</span>
+      ${e.as?`<span title="${e.as}">${ini(e.as)}</span>`:""}
+      <sl-dropdown hoist placement="bottom-end" class="wbm"><sl-icon-button slot="trigger" name="three-dots" label="Mehr"></sl-icon-button><sl-menu>
+        ${st==="doing"?`<sl-menu-item value="open"><sl-icon slot="prefix" name="arrow-counterclockwise"></sl-icon>Zurück zu Offen</sl-menu-item>`:st==="open"?`<sl-menu-item value="doing"><sl-icon slot="prefix" name="play-circle"></sl-icon>In Arbeit</sl-menu-item>`:""}
+        <sl-menu-label>Zuständig</sl-menu-label>${PEOPLE.map(p=>`<sl-menu-item value="as:${p}" ${e.as===p?"checked":""} type="checkbox">${p}</sl-menu-item>`).join("")}
+        <sl-divider></sl-divider><sl-menu-item value="due"><sl-icon slot="prefix" name="calendar3"></sl-icon>Fertig bis …</sl-menu-item>
+        <sl-menu-item value="del"><sl-icon slot="prefix" name="trash"></sl-icon>Löschen</sl-menu-item></sl-menu></sl-dropdown>
+      <input type="date" class="tdue" value="${esc(e.due||"")}" tabindex="-1" aria-hidden="true"></div>`; };
+  $("#tasks").innerHTML=[["doing","In Arbeit"],["open","Offen"],["done","Erledigt"]].map(([k,t])=>{ const ts=L.filter(x=>stOf(x.id)===k); return ts.length?`<div class="wbg"><div class="wbgh">${t}<span>${ts.length}</span></div>${ts.map(row).join("")}</div>`:""; }).join("");
   const pv=PRODS.find(p=>p[0]===progress.produkt?.v);
-  $("#prodv").innerHTML=pv?`<span class="pill" style="background:color-mix(in srgb,var(--acc) 16%,transparent)">${pv[1]}</span><span class="meta">gewählt von ${esc(progress.produkt.by)}</span>`:`<span class="empty-v" style="color:var(--mut)">Leer – antippen zum Wählen</span>`;
-  $("#people").innerHTML=PEOPLE.map(p=>{ const ns=notes.filter(n=>n.person===p), last=Math.max(0,...ns.map(n=>n.created||0)), mine=L.filter(t=>progress[t.id]?.as===p&&!progress[t.id]?.done).length;
-    return `<div><b>${ini(p)}${p}</b><div class="meta">${ns.length} Notiz${ns.length===1?"":"en"} · ${mine} offene Aufgabe${mine===1?"":"n"}<br>zuletzt aktiv: ${ago(last)}</div></div>`; }).join("");
+  $("#prodv").innerHTML=pv?`${pv[1]}<small>gewählt von ${esc(progress.produkt.by)}</small>`:`<span class="empty-v">Noch nicht gewählt</span>`;
   renderChat(); renderOnline();
 }
 const saveTask=(id,patch)=>fs.setDoc(gref(),{[id]:{...(progress[id]||{}),...patch}},{merge:true});
-const rowId=e=>e.target.closest(".nrow")?.dataset.t;
+const rowId=e=>e.target.closest("[data-t]")?.dataset.t;
 $("#tasks").addEventListener("click",e=>{ const id=rowId(e); if(!id) return;
   if(e.target.closest(".ncheck")){ const d=!progress[id]?.done; saveTask(id, d?{done:true,by:user,at:Date.now()}:{done:false,by:null}); }
   if(e.target.closest(".ncnt")){ e.preventDefault(); $("#filter").value=id; renderNotes(); show("read"); }
-  if(e.target.closest(".dwrap")){ try{ e.target.closest(".dwrap").querySelector("input").showPicker(); }catch{} }
 });
 $("#tasks").addEventListener("sl-select",e=>{ const id=rowId(e); if(!id) return; const v=e.detail.item.value;
   if(v==="del"){ if(confirm("Aufgabe löschen?")) fs.setDoc(gref(),{list:taskList().filter(t=>t.id!==id)},{merge:true}); }
-  else saveTask(id,{as:v||null});
+  else if(v==="doing"||v==="open") saveTask(id,{st:v});
+  else if(v==="due"){ const i=e.target.closest("[data-t]").querySelector(".tdue"); try{ i.showPicker(); }catch{ i.focus(); } }
+  else if(v.startsWith("as:")){ const p=v.slice(3); saveTask(id,{as:progress[id]?.as===p?null:p}); }
 });
 $("#tasks").addEventListener("change",e=>{ if(e.target.classList.contains("tdue")) saveTask(rowId(e),{due:e.target.value||null}); });
 // Aufgabe direkt im Namen umbenennen (wie in Notion)
@@ -1187,7 +1209,7 @@ function renderOnline(){
   $("#online").innerHTML=`<div class="orow on">${ini(user)}<span class="otx"><b>${user} (du)</b><small>${esc(where||"online")}</small></span><i class="ost on"></i></div>`+PEOPLE.filter(p=>p!==user).map(p=>{ const on=isOn(p);
     return `<div class="orw"><button class="orow ${on?"on":"off"}" data-go="${p}" title="${on?"Zu "+p+" springen":p+" ist offline"}">${ini(p)}<span class="otx"><b>${p}</b>${on?`<small>${esc(woShort(p))}</small>`:""}</span>${st(p)}</button><button class="omsg" data-msg="${p}" title="Nachricht an ${p}" aria-label="Nachricht an ${p}"><sl-icon name="chat-dots"></sl-icon></button></div>`; }).join("");
   $("#ostack").innerHTML=PEOPLE.filter(p=>p!==user&&isOn(p)).map(p=>avw(p)).join("")||`<span class="meta">Gruppe</span>`;
-  $("#grp").innerHTML=PEOPLE.map(p=>`<span class="ostat">${avw(p)}<span>${p}${p===user?" (du)":""}</span><span class="meta">${esc(p===user?where:wo(p))}</span></span>`).join("");
+  renderWho();
 }
 $("#online").addEventListener("click",e=>{
   const m=e.target.closest("[data-msg]"); if(m){ const p=m.dataset.msg; setChat(true); const ta=$("#rnew"); ta.value=`@${p} `+ta.value; ta.focus(); return; }
@@ -1196,7 +1218,7 @@ $("#online").addEventListener("click",e=>{
 // Zu einer Person springen und ihren Zeiger zeigen
 function goTo(p){ const o=online[p]; if(!o||!isOn(p)) return;
   if(!navPinned()) $("#drawer").hide();
-  if(o.wo==="im Arbeitsbereich"){ show("prog"); const y=o.ptr?.v==="prog"?o.ptr.y:0; setTimeout(()=>{ $("#v-prog").scrollTo({top:Math.max(0,y-innerHeight/3),behavior:"smooth"}); flashPtr(p); },150); }
+  if(o.wo==="im Arbeitsbereich"){ show("prog"); const y=o.ptr?.v==="prog"?o.ptr.y:0; setTimeout(()=>{ $("#v-prog .wbmain").scrollTo({top:Math.max(0,y-innerHeight/3),behavior:"smooth"}); flashPtr(p); },150); }
   else if(o.cfi){ show("read"); $("#v-read").classList.remove("mnotes"); rendition?.display(o.cfi).then(()=>{ renderPtrs(); flashPtr(p); }); }
 }
 function flashPtr(p){ document.querySelectorAll(`.rptr[data-p="${p}"]`).forEach(el=>{ el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }); }
@@ -1247,7 +1269,33 @@ $("#padd").addEventListener("click",async()=>{ const id=Math.random().toString(3
 // Gespeichert in Firestore seiten/arbeitsbereich, pro Absatz: Wenn zwei gleichzeitig an verschiedenen Stellen schreiben, bleibt beides erhalten.
 const EJ="https://cdn.jsdelivr.net/npm/@editorjs/";
 let ed=null, edReady=null, page={}, synced={order:[],b:{}}, lastLocal=0, applying=false, saveT=null;
-const pref=()=>fs.doc(db,"seiten","arbeitsbereich");
+let pages=[{id:"arbeitsbereich",name:"Start"}], curPage=localStorage.getItem("wbPage")||"arbeitsbereich", unsubPage=null;
+const pref=()=>fs.doc(db,"seiten",curPage), pidx=()=>fs.doc(db,"seiten","_seiten");
+function subPage(){ try{ unsubPage?.(); }catch{} const pid=curPage; let first=true;
+  unsubPage=fs.onSnapshot(pref(), d=>{ if(pid!==curPage) return; page=d.data()||{}; if(first){ first=false; loadPage(); } else applyRemote(); }, e=>console.warn("seite",e.code)); }
+function loadPage(){ synced=pageData(page); if(!ed) return; applying=true; ed.render({blocks:toBlocks(synced)}).then(()=>setTimeout(()=>applying=false,200)); }
+async function switchPage(id){ if(id===curPage) return; clearTimeout(saveT); await saveEd().catch(()=>{}); curPage=id; localStorage.setItem("wbPage",id); page={}; renderTabs(); subPage(); }
+function savePages(l){ pages=l; renderTabs(); fs.setDoc(pidx(),{list:l}).catch(()=>{}); }
+function renderTabs(){ const cur=pages.find(p=>p.id===curPage)||pages[0];
+  $("#wbtabs").innerHTML=pages.map(p=>`<button role="tab" class="wbtab ${p.id===curPage?"on":""}" aria-selected="${p.id===curPage}" data-pg="${p.id}" title="Doppelklick zum Umbenennen">${esc(p.name)}${p.id!=="arbeitsbereich"?`<i class="wbx" data-del="${p.id}" title="Seite löschen">×</i>`:""}</button>`).join("")
+    +`<button class="wbnew" id="wbnew"><sl-icon name="plus-lg"></sl-icon>Seite</button><span class="sp"></span><span id="wbwho"></span><button class="wbshow" id="wbshow"><sl-icon name="check2-square"></sl-icon>Aufgaben</button>`;
+  if(document.activeElement!==$("#wbtitle")) $("#wbtitle").textContent=cur.name; renderWho(); }
+function renderWho(){ const w=$("#wbwho"); if(!w) return; const ps=PEOPLE.filter(p=>p!==user&&isOn(p)&&online[p]?.wo==="im Arbeitsbereich");
+  w.innerHTML=ps.length?`<span class="wbav">${ps.map(p=>ini(p)).join("")}</span>${ps.length>1?"schreiben":"schreibt"} gerade mit`:""; }
+$("#wbtabs").addEventListener("click",e=>{
+  const d=e.target.closest("[data-del]"); if(d){ e.stopPropagation(); const p=pages.find(x=>x.id===d.dataset.del); if(p&&confirm(`Seite „${p.name}“ löschen?`)){ if(curPage===p.id) switchPage("arbeitsbereich"); savePages(pages.filter(x=>x.id!==p.id)); fs.deleteDoc(fs.doc(db,"seiten",p.id)).catch(()=>{}); } return; }
+  const t=e.target.closest("[data-pg]"); if(t) switchPage(t.dataset.pg);
+  if(e.target.closest("#wbnew")){ const id="p"+Date.now().toString(36); savePages([...pages,{id,name:"Neue Seite"}]); switchPage(id).then(()=>editTitle()); }
+  if(e.target.closest("#wbshow")) sideTog(true);
+});
+$("#wbtabs").addEventListener("dblclick",e=>{ const t=e.target.closest("[data-pg]"); if(t) switchPage(t.dataset.pg).then(()=>editTitle()); });
+function editTitle(){ const h=$("#wbtitle"); h.focus(); const r=document.createRange(); r.selectNodeContents(h); getSelection().removeAllRanges(); getSelection().addRange(r); }
+$("#wbtitle").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); e.target.blur(); } });
+$("#wbtitle").addEventListener("focusout",()=>{ const n=$("#wbtitle").textContent.trim()||"Ohne Titel", p=pages.find(x=>x.id===curPage);
+  if(p&&n!==p.name) savePages(pages.map(x=>x.id===curPage?{...x,name:n}:x)); else renderTabs(); });
+function sideTog(o){ $("#v-prog").classList.toggle("noside",!o); localStorage.setItem("wbSide",o?"1":"0"); }
+$("#wbhide").addEventListener("click",()=>sideTog(false)); sideTog(localStorage.getItem("wbSide")!=="0");
+renderTabs();
 const pageData=p=>{ const b=p.b||{}, order=(p.order||[]).filter(id=>b[id]); Object.keys(b).forEach(id=>{ if(!order.includes(id)) order.push(id); }); return {order,b}; };
 const toBlocks=d=>d.order.map(id=>({id,...d.b[id]}));
 function initEditor(){
@@ -1256,7 +1304,7 @@ function initEditor(){
     for(const f of ["editorjs@2.31.7/dist/editorjs.umd.js","header@2.8.9/dist/header.umd.js","list@2.0.9/dist/editorjs-list.umd.js","table@2.4.6/dist/table.umd.js","quote@2.7.6/dist/quote.umd.js","delimiter@1.4.2/dist/delimiter.umd.js"]) await loadScript(EJ+f);
     synced=pageData(page);
     ed=new EditorJS({holder:"editor", minHeight:60, autofocus:false,
-      placeholder:"Schreib einfach los … „/“ für Überschrift, Liste, Checkliste oder Tabelle · „@“ erwähnt jemanden · „+“ verlinkt eine Notiz",
+      placeholder:"Schreib einfach los … „/“ für Überschrift, Liste, Checkliste, Tabelle · „@“ Person · „+“ Notiz verlinken",
       data:{blocks:toBlocks(synced)},
       tools:{
         header:{class:Header,inlineToolbar:true,config:{levels:[2,3],defaultLevel:2},toolbox:[{title:"Überschrift",data:{level:2}},{title:"Kleine Überschrift",data:{level:3}}]},
@@ -1288,8 +1336,8 @@ function applyRemote(){
   if(!ed) return; const d=pageData(page);
   if(JSON.stringify(d)===JSON.stringify(synced)) return;
   if(Date.now()-lastLocal<2500){ clearTimeout(applyRemote.t); applyRemote.t=setTimeout(applyRemote,1500); return; } // nicht beim Tippen stören
-  synced=d; applying=true; const y=$("#v-prog").scrollTop;
-  ed.render({blocks:toBlocks(d)}).then(()=>{ $("#v-prog").scrollTop=y; setTimeout(()=>applying=false,200); });
+  synced=d; applying=true; const y=$("#v-prog .wbmain").scrollTop;
+  ed.render({blocks:toBlocks(d)}).then(()=>{ $("#v-prog .wbmain").scrollTop=y; setTimeout(()=>applying=false,200); });
 }
 // „@“ und „+“ im Editor
 $("#editor").addEventListener("input",()=>{
@@ -1362,7 +1410,6 @@ async function openFile(f){
     }
   }catch(err){ console.error(err); body.innerHTML=`<div class="fmsg">Diese Datei kann nicht angezeigt werden.<br><small>${esc(err.message||err)}</small></div>`; }
 }
-$("#back").onclick=()=>show("read");
 
 // ---------- Menü (Hamburger) ----------
 $("#lf2").textContent=LEITFRAGE;
@@ -1405,7 +1452,7 @@ function show(v){
   view=v; $("#v-read").classList.toggle("hidden",v!=="read"); $("#v-prog").classList.toggle("hidden",v!=="prog");
   document.querySelectorAll("#dmenu .nvi").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); chatNav();
   tabs();
-  if(v==="prog"){ $("#v-prog").scrollTop=0; setWhere("im Arbeitsbereich"); initEditor(); } else setWhere($("#chap").textContent?`liest „${$("#chap").textContent.slice(0,40)}“`:"liest im Buch");
+  if(v==="prog"){ $("#v-prog .wbmain").scrollTop=0; setWhere("im Arbeitsbereich"); initEditor(); } else setWhere($("#chap").textContent?`liest „${$("#chap").textContent.slice(0,40)}“`:"liest im Buch");
 }
 // Abschnitte einklappen (Zustand pro Gerät gemerkt)
 const secZu=JSON.parse(localStorage.getItem("secZu")||"{}");
