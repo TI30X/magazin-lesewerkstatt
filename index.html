@@ -478,6 +478,42 @@ body.dragging{user-select:none}
 #rsend::part(base){color:inherit;padding:0}
 .cplus{color:var(--mut)}
 #typing{background:var(--bg)}
+
+/* Notiz-Karten im Chat */
+.ncard{display:flex;flex-direction:column;gap:.3rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;text-align:left;white-space:normal;position:relative;overflow:hidden}
+.ncard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tc)}
+.nch{display:flex;align-items:center;gap:.4rem;font-size:.68rem}
+.ncat{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-transform:uppercase;letter-spacing:.04em;color:var(--tc)}
+.nwho{color:var(--mut);margin-left:auto;white-space:nowrap}
+.ncard q{font:italic .86rem/1.45 Literata,serif;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;quotes:"„" "“"}
+.ncard p{margin:0;font-size:.8rem;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ncard.gone{color:var(--mut);font-size:.8rem}
+.bub .ncwrap{display:flex;flex-direction:column;margin:.35rem 0 .1rem;cursor:pointer;border:0;background:none;padding:0;min-width:220px}
+.bub .ncwrap .ncard{border-radius:10px 10px 0 0}
+.nopen{display:flex;align-items:center;justify-content:center;gap:.35rem;font-size:.76rem;font-weight:600;color:var(--acc);background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:.35rem}
+.bub .ncwrap:hover .nopen{background:var(--soft)}
+.msg.me .bub .ncard,.msg.me .bub .nopen{color:var(--ink)}
+.msg.me .bub .nopen{color:var(--acc)}
+.mtx{white-space:pre-wrap}
+#catt{display:flex;flex-direction:column;gap:.35rem;padding:.5rem .7rem 0;background:var(--card);border-top:1px solid var(--n-line);max-height:180px;overflow:auto}
+.attprev .ncard{padding-right:2rem}
+.attx{position:absolute;right:.35rem;top:.35rem;border:0;background:var(--soft);color:var(--mut);border-radius:50%;width:22px;height:22px;padding:0;display:grid;place-items:center;font-size:.65rem}
+.attx:hover{color:var(--ink)}
+#attlist{display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem;max-height:55vh;overflow:auto}
+.attpick{border:0;background:none;padding:0;border-radius:10px;width:100%}
+.attpick:hover .ncard{border-color:var(--acc)}.attpick.on .ncard{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.attok{margin-left:auto;color:var(--acc);font-size:1rem}
+/* eingeklappte Leiste: alles exakt mittig */
+#nav.col .nvlist,#nav.col .nvfoot{padding:.2rem 0;display:flex;flex-direction:column;align-items:center;scrollbar-width:none}
+#nav.col .nvlist::-webkit-scrollbar{display:none}
+#nav.col .nvgrp{display:flex!important;flex-direction:column;align-items:center;width:100%}
+#nav.col .nvgrp.posts{display:none!important}
+#nav.col .nvi,#nav.col .orow{width:42px;height:40px;min-height:0;justify-content:center;padding:0;margin:1px auto;gap:0}
+#nav.col .orw{width:100%;display:flex;justify-content:center}
+#nav.col .nvi sl-icon{margin:0}
+#nav.col .nvuser{align-items:center;justify-content:center;padding:.8rem 0 .6rem}
+#nav.col .nvcol{width:100%;height:44px;margin:0}
+#navbody #online{margin:0}
 </style>
 </head>
 <body>
@@ -602,6 +638,10 @@ body.dragging{user-select:none}
   <sl-input id="npage" label="Seite im Buch (optional)" style="margin-top:.6rem;width:160px"></sl-input>
   <sl-button slot="footer" variant="primary" id="nsave">Speichern</sl-button>
 </sl-dialog>
+<sl-dialog id="dlgAtt" label="Notiz anhängen" style="--width:520px">
+  <sl-input id="attq" placeholder="Notizen durchsuchen …" clearable><sl-icon name="search" slot="prefix"></sl-icon></sl-input>
+  <div id="attlist"></div>
+</sl-dialog>
 <sl-dialog id="dlgKI" label="KI fragen" class="kiq" style="--width:520px">
   <sl-textarea id="kiq" placeholder="Was willst du wissen? z. B. „Welche Stellen passen gut zu unserer Leitfrage?“" rows="4" resize="auto"></sl-textarea>
   <div class="kopts">
@@ -630,9 +670,11 @@ body.dragging{user-select:none}
   <div class="cbody"><div id="chat"></div>
     <div id="typing"></div>
     <div id="cbar" class="hidden"><sl-icon id="cbarico" name="reply-fill"></sl-icon><div><b id="cbart"></b><span id="cbarq"></span></div><sl-icon-button name="x-lg" label="Abbrechen" id="cbarx"></sl-icon-button></div>
+    <div id="catt" class="hidden"></div>
     <form id="radd">
       <sl-dropdown placement="top-start" hoist><sl-icon-button slot="trigger" name="plus-circle" label="Mehr" class="cplus"></sl-icon-button>
         <sl-menu id="cmore"><sl-menu-item value="poll"><sl-icon slot="prefix" name="bar-chart-line"></sl-icon>Umfrage</sl-menu-item><sl-menu-item value="ev"><sl-icon slot="prefix" name="calendar-event"></sl-icon>Termin vorschlagen</sl-menu-item><sl-menu-item value="note"><sl-icon slot="prefix" name="pin-angle"></sl-icon>Notiz verlinken</sl-menu-item></sl-menu></sl-dropdown>
+      <sl-icon-button name="paperclip" label="Notiz anhängen" title="Notiz aus dem Buch anhängen" id="cattach" class="cplus"></sl-icon-button>
       <div class="cin"><textarea id="rnew" rows="1" placeholder="Nachricht …"></textarea><sl-icon-button name="emoji-smile" label="Emoji" id="cemo"></sl-icon-button></div>
       <sl-icon-button name="send-fill" label="Senden" id="rsend"></sl-icon-button></form></div>
 </div>
@@ -1057,10 +1099,11 @@ $("#tnew").addEventListener("keydown",e=>{ if(e.key!=="Enter") return; const n=$
   fs.setDoc(gref(),{list:[...taskList(),{id:"t"+Date.now(),name:n}]},{merge:true}); $("#tnew").value=""; });
 $("#prodmenu").addEventListener("sl-select",e=>fs.setDoc(gref(),{produkt:{v:e.detail.item.value,by:user}},{merge:true}));
 // ---------- Gruppenchat: Bubbles, Reaktionen, Antworten, Umfragen, Termine ----------
-let chat=[], refs=[], replyTo=null, editing=null;
+let chat=[], refs=[], replyTo=null, editing=null, att=[];
 const QUICK=["👍","❤️","😂","😮","🎉"];
 const shortQ=n=>{ const t=(n.quote||n.note||"").replace(/\s+/g," "); return t.length>42?t.slice(0,42)+"…":t; };
-const refHTML=id=>{ const n=notes.find(x=>x.id===id); return n?`<a class="nref" data-id="${id}" style="${tc(n.task)}" title="Im Buch zeigen"><small>📌 ${esc(catName(n.task))} · ${esc(n.person)}</small><i>${esc(n.quote?"„"+shortQ(n)+"“":shortQ(n))}</i></a>`:`<span class="meta">(gelöschte Notiz)</span>`; };
+const cardHTML=(n,x="")=>`<div class="ncard" style="${tc(n.task)}"><div class="nch"><span class="ncat">${esc(catName(n.task))}</span><span class="nwho">${esc(n.person)}${n.page?" · S. "+esc(n.page):""}</span>${x}</div>${n.quote?`<q>${esc(n.quote)}</q>`:""}${n.note?`<p>${esc(n.note)}</p>`:""}</div>`;
+const refHTML=id=>{ const n=notes.find(x=>x.id===id); return n?`<div class="nref ncwrap" data-id="${id}">${cardHTML(n)}<span class="nopen"><sl-icon name="book"></sl-icon>Im Buch öffnen</span></div>`:`<div class="ncard gone">Diese Notiz wurde gelöscht.</div>`; };
 const fmtMsg=t=>esc(t).replace(/\[\[n:([\w-]+)\]\]/g,(_,id)=>refHTML(id)).replace(/(^|\s)@(Timothy|Nikolai|Luca)\b/g,'$1<span class="ment">@$2</span>');
 const hhmm=t=>new Date(t).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"});
 const plain=t=>String(t||"").replace(/\[\[n:[\w-]+\]\]/g,"📌 Notiz");
@@ -1080,7 +1123,7 @@ function renderChat(){
   el.innerHTML=M.length?M.map(m=>{ const d=new Date(m.at).toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"long"}); const sep=d!==lastDay?`<div class="day">${d}</div>`:""; if(sep) prev=null; lastDay=d;
     const me=m.by===user, grp=prev&&prev.by===m.by&&m.at-prev.at<5*60000&&!m.kind&&!prev.kind; prev=m;
     const R=m.r||{}, rx=Object.entries(R).filter(([,v])=>v?.length);
-    const body=m.kind==="poll"?pollHTML(m):m.kind==="ev"?evHTML(m):`<div class="bub">${m.re?`<span class="re" data-goto="${m.re.id}"><b>${esc(m.re.by)}</b> ${esc(plain(m.re.t))}</span>`:""}${fmtMsg(m.text)}<span class="mt">${m.edited?"bearbeitet · ":""}${hhmm(m.at)}</span></div>`;
+    const body=m.kind==="poll"?pollHTML(m):m.kind==="ev"?evHTML(m):`<div class="bub">${m.re?`<span class="re" data-goto="${m.re.id}"><b>${esc(m.re.by)}</b> ${esc(plain(m.re.t))}</span>`:""}${m.text?`<div class="mtx">${fmtMsg(m.text)}</div>`:""}${(m.att||[]).map(refHTML).join("")}<span class="mt">${m.edited?"bearbeitet · ":""}${hhmm(m.at)}</span></div>`;
     const seenBy=m===lastMine?PEOPLE.filter(p=>p!==user&&(online[p]?.seen||0)>=m.at):[];
     return sep+`<div class="msg ${me?"me":""} ${grp?"grp":""}" data-id="${m.id||""}" data-at="${m.at}" id="m-${m.id||m.at}">
       <span class="mav">${ini(m.by)}</span>
@@ -1089,7 +1132,7 @@ function renderChat(){
         ${seenBy.length?`<div class="seen">Gesehen ${seenBy.map(ini).join("")}</div>`:""}</div>
       ${m.old?"":`<div class="mact">${QUICK.map(e=>`<button data-react="${e}" title="Reagieren">${e}</button>`).join("")}<button class="ic" data-act="more" title="Weitere Emojis">＋</button><button class="ic" data-act="reply" title="Antworten">↩︎</button>${me&&!m.kind?`<button class="ic" data-act="edit" title="Bearbeiten">✎</button>`:""}${me?`<button class="ic" data-act="del" title="Löschen">🗑</button>`:""}</div>`}
     </div>`; }).join("")
-    :`<div class="cempty"><sl-icon name="chat-heart"></sl-icon><b>Noch keine Nachrichten</b><span>Schreib der Gruppe etwas, starte mit „+“ eine Umfrage oder schlag einen Termin vor. Doppelklick auf eine Nachricht = ❤️</span></div>`;
+    :`<div class="cempty"><sl-icon name="chat-heart"></sl-icon><b>Noch keine Nachrichten</b><span>Mit der Büroklammer hängst du eine Notiz aus dem Buch an, mit dem Plus startest du eine Umfrage oder einen Termin. „@“ erwähnt jemanden, Doppelklick auf eine Nachricht gibt ❤️.</span></div>`;
   if(atEnd||!renderChat.done){ el.scrollTop=el.scrollHeight; renderChat.done=true; }
   badge();
 }
@@ -1102,10 +1145,11 @@ function setBar(kind,m){ replyTo=kind==="reply"?{id:m.id,by:m.by,t:String(m.text
 $("#chat").addEventListener("dblclick",e=>{ const b=e.target.closest(".bub"); if(!b) return; const el=b.closest(".msg"); const m=chat.find(x=>(x.id||"")===el.dataset.id); if(m){ getSelection().removeAllRanges(); react(m,"❤️"); } });
 $("#rnew").addEventListener("input",()=>$("#rsend").classList.toggle("ready",!!$("#rnew").value.trim()));
 $("#cbarx").onclick=()=>{ if(editing) $("#rnew").value="",$("#rsend").classList.remove("ready"); setBar(null); };
-const send=()=>{ let t=$("#rnew").value.trim(); if(!t) return;
+const send=()=>{ let t=$("#rnew").value.trim(); if(!t&&!att.length) return;
   for(const r of refs) t=t.split(r.label).join(`[[n:${r.id}]]`);
   if(editing) fs.updateDoc(cref(editing.id),{text:t,edited:true});
-  else fs.addDoc(fs.collection(db,"chat"),{by:user,text:t,at:Date.now(),...(replyTo?{re:replyTo}:{})});
+  else fs.addDoc(fs.collection(db,"chat"),{by:user,text:t,at:Date.now(),...(att.length?{att:[...att]}:{}),...(replyTo?{re:replyTo}:{})});
+  att=[]; renderAtt();
   $("#rnew").value="",$("#rsend").classList.remove("ready"); refs=[]; $("#rnew").style.height="auto"; setBar(null); typingPing(true); };
 $("#radd").addEventListener("submit",e=>{ e.preventDefault(); send(); });
 async function react(m,e){ const R={...(m.r||{})}, v=new Set(R[e]||[]); v.has(user)?v.delete(user):v.add(user); R[e]=[...v]; if(!R[e].length) delete R[e]; await fs.updateDoc(cref(m.id),{r:R}); }
@@ -1144,7 +1188,19 @@ const optRow=v=>`<sl-input size="small" class="popt" placeholder="Option" value=
 $("#cmore").addEventListener("sl-select",e=>{ const v=e.detail.item.value;
   if(v==="poll"){ $("#pq").value=""; $("#pmulti").checked=false; $("#popts").innerHTML=optRow()+optRow(); $("#dlgPoll").show(); }
   if(v==="ev"){ ["#evt","#evd","#evh","#evw"].forEach(x=>$(x).value=""); $("#dlgEv").show(); }
-  if(v==="note"){ const ta=$("#rnew"); ta.value+=(ta.value&&!/\s$/.test(ta.value)?" ":"")+"+"; ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); chatMenu(); } });
+  if(v==="note") openAtt(); });
+// Notiz anhängen: Dialog mit Suche, Vorschau über dem Eingabefeld
+function openAtt(){ $("#attq").value=""; renderAttList(); $("#dlgAtt").show(); setTimeout(()=>$("#attq").focus(),150); }
+function renderAttList(){ const q=$("#attq").value.trim().toLowerCase();
+  const L=notes.filter(n=>!q||(n.quote+" "+n.note+" "+catName(n.task)+" "+n.person).toLowerCase().includes(q)).sort((a,b)=>(b.created||0)-(a.created||0));
+  $("#attlist").innerHTML=L.length?L.map(n=>`<button class="attpick ${att.includes(n.id)?"on":""}" data-id="${n.id}">${cardHTML(n,att.includes(n.id)?'<sl-icon name="check-circle-fill" class="attok"></sl-icon>':"")}</button>`).join("")
+    :`<div class="cempty"><sl-icon name="journal-text"></sl-icon><b>${notes.length?"Nichts gefunden":"Noch keine Notizen"}</b><span>Notizen entstehen, wenn du im Buch eine Stelle markierst.</span></div>`; }
+function renderAtt(){ $("#catt").innerHTML=att.map(id=>{ const n=notes.find(x=>x.id===id); return n?`<div class="attprev">${cardHTML(n,`<button class="attx" data-x="${id}" title="Entfernen" aria-label="Anhang entfernen"><sl-icon name="x-lg"></sl-icon></button>`)}</div>`:""; }).join("");
+  $("#catt").classList.toggle("hidden",!att.length); $("#rsend").classList.toggle("ready",!!(att.length||$("#rnew").value.trim())); }
+$("#attq").addEventListener("input",renderAttList);
+$("#attlist").addEventListener("click",e=>{ const b=e.target.closest(".attpick"); if(!b) return; const id=b.dataset.id; att=att.includes(id)?att.filter(x=>x!==id):[...att,id]; renderAtt(); $("#dlgAtt").hide(); $("#rnew").focus(); });
+$("#catt").addEventListener("click",e=>{ const x=e.target.closest("[data-x]"); if(x){ att=att.filter(i=>i!==x.dataset.x); renderAtt(); } });
+$("#cattach").addEventListener("click",openAtt);
 $("#paddopt").onclick=()=>$("#popts").insertAdjacentHTML("beforeend",optRow());
 $("#psend").onclick=()=>{ const q=$("#pq").value.trim(), opts=[...document.querySelectorAll(".popt")].map(x=>x.value.trim()).filter(Boolean);
   if(!q||opts.length<2) return alert("Bitte eine Frage und mindestens zwei Optionen eingeben.");
@@ -1188,8 +1244,8 @@ function trigger(before){ const m=before.match(/(^|\s)([@+])([^\s@+]{0,30})$/); 
 
 // Chat: „+“ oder „/“ → Notiz, „@“ → Person
 function chatMenu(){
-  const ta=$("#rnew"), pos=ta.selectionStart, t=trigger(ta.value.slice(0,pos).replace(/(^|\s)\/(\S*)$/,"$1+$2"));
-  if(!t) return amHide();
+  const ta=$("#rnew"), pos=ta.selectionStart, t=trigger(ta.value.slice(0,pos));
+  if(!t||t.ch!=="@") return amHide();
   const put=x=>{ const label=x.kind==="n"?`📌„${shortQ(x.n)}“`:"@"+x.p; if(x.kind==="n") refs.push({label,id:x.n.id});
     ta.value=ta.value.slice(0,pos-t.len)+label+" "+ta.value.slice(pos); const p=pos-t.len+label.length+1; ta.setSelectionRange(p,p); ta.focus(); };
   const r=ta.getBoundingClientRect();
