@@ -14,7 +14,7 @@
   --c-kontext:#c0392b;--c-sprache:#2f7d4f;--c-humor:#1f6aa8;--c-wirkung:#8a3fa0;--c-material:#b7791f;--c-allgemein:#6b6f7a}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font:15px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+body{overflow:hidden;font:15px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:.4rem .75rem}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
@@ -36,7 +36,7 @@ nav{display:flex;background:#2b3447;border-radius:10px;padding:3px}
 
 /* Hauptbereich: nutzt die ganze Höhe */
 main{flex:1;min-height:0;display:flex}
-.view{flex:1;min-height:0;display:flex}
+.view{flex:1;min-height:0;min-width:0;display:flex}
 #readwrap{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--paper);border-right:1px solid var(--line)}
 .rtool{display:flex;gap:.3rem;align-items:center;padding:.45rem 1rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .rtool sl-input{width:230px}.rtool .sp{flex:1}.rtool sl-icon-button{font-size:1.15rem}
@@ -44,8 +44,9 @@ main{flex:1;min-height:0;display:flex}
 #text.only-me mark.hl:not(.mine){background:none;border-bottom-color:transparent}
 #text.off-kontext mark.hl[data-t=kontext],#text.off-sprache mark.hl[data-t=sprache],#text.off-humor mark.hl[data-t=humor],#text.off-wirkung mark.hl[data-t=wirkung],#text.off-material mark.hl[data-t=material],#text.off-allgemein mark.hl[data-t=allgemein]{background:none;border-bottom-color:transparent}
 .rprog{height:3px;background:#ece5d8}.rprog i{display:block;height:100%;width:0;background:var(--acc)}
-#reader{flex:1;min-height:0;position:relative;background:var(--paper)}
-#viewer{position:absolute;inset:28px 56px 20px}
+#reader{flex:1;min-height:0;min-width:0;position:relative;overflow:hidden;background:var(--paper)}
+#viewer{position:absolute;left:0;top:0;transform-origin:0 0}
+.zoom{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;padding:0 .15rem;margin-left:.3rem}.zoom sl-icon-button{font-size:.95rem}.zoom button{border:0;background:none;padding:.1rem .3rem;font-size:.82rem;min-width:3.4em;color:var(--ink)}.zoom button:hover{color:var(--acc)}
 .parrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:88px;border:0;background:none;font-size:2.4rem;color:#b8ae9c;z-index:5}.parrow:hover{color:var(--acc);background:#00000008}.parrow.l{left:6px}.parrow.r{right:6px}
 .rfoot{display:flex;align-items:center;gap:1rem;padding:.35rem 1.2rem;border-top:1px solid var(--line);background:var(--paper)}.rfoot sl-range{flex:1}.rfoot span{white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
 #reader .help{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:6;width:min(560px,90%);box-shadow:0 8px 24px rgba(0,0,0,.12)}
@@ -86,43 +87,95 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 .menu>div button{display:block;width:100%;text-align:left;border:0;background:none;padding:.45rem .6rem;border-radius:6px}
 .menu>div button:hover{background:var(--bg)}
 
-/* Popup an der Auswahl */
-#pop{position:fixed;z-index:30;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:.7rem;width:330px;display:none}
-#pop .chips{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.5rem}
+/* Popup an der Auswahl (positioniert von sl-popup / Floating UI) */
+#pp::part(popup){z-index:30}
+#pop{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:.75rem;width:min(340px,calc(100vw - 20px))}
+#pop .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;margin-bottom:.55rem}
+#pop .chip{padding:.25rem .3rem;font-size:.76rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pop textarea{display:block;font-size:.9rem}
 .chip{border:1.5px solid var(--tc);color:var(--tc);background:#fff;border-radius:99px;padding:.2rem .6rem;font-size:.8rem;font-weight:600}
 .chip.on{background:var(--tc);color:#fff}
 #dlgNote .chips{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.6rem}
 .imp{display:grid;grid-template-columns:170px 1fr;gap:.6rem;align-items:start;border-top:1px solid var(--line);padding:.5rem 0}.imp q{font:italic .9rem Literata,serif;display:block}.imp .meta{display:block}
-#pop .acts{display:flex;gap:.4rem;margin-top:.5rem;align-items:center}
+#pop .acts{display:flex;gap:.35rem;margin-top:.55rem;align-items:center}#pop .acts .sp{flex:1}
 #aibox{border-top:1px solid var(--line);padding:.7rem .8rem;background:#fff6e5}#aibox q{font:italic .85rem Literata,serif;display:block;margin:.2rem 0 .4rem;max-height:3.2em;overflow:hidden}#aibox .acts{display:flex;gap:.4rem;margin-top:.4rem;flex-wrap:wrap}
 
-/* Fortschritt */
-#v-prog{overflow:auto;display:block;padding:1.2rem 1.5rem 3rem}
-.pwrap{max-width:900px;margin:auto}
-.phead{display:flex;align-items:center;gap:.8rem;margin-bottom:.6rem}
-.phead h2{font:700 1.5rem Fraunces,serif;margin:0}
-.pwrap h3{font:700 1.05rem Fraunces,serif;margin:1.4rem 0 .5rem}
-.steps{display:flex;gap:.5rem;margin-top:1rem}
-.steps div{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;font-size:.85rem;display:flex;gap:.5rem;align-items:center}
-.steps b{background:var(--head);color:#fff;border-radius:6px;padding:.05rem .4rem;font-size:.8rem}
-.tlist{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.trow{display:grid;grid-template-columns:28px 1fr 150px 150px 32px;gap:.8rem;align-items:center;padding:.6rem .9rem;border-top:1px solid var(--line)}
-.trow:first-child{border-top:0}
-.thead{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);background:#faf7f1}
-.tadd{grid-template-columns:28px 1fr auto}
-.trow input[type=date]{padding:.25rem .4rem;font-size:.85rem;width:100%}
-.trow.late input[type=date]{border-color:#c0392b;color:#c0392b;font-weight:600}
-.late-badge{color:#c0392b;font-weight:600}
-.rem{border-top:1px solid var(--line);padding:.6rem 0;display:flex;gap:.6rem;align-items:flex-start}.rem:first-child{border-top:0}.rem .rt{flex:1;white-space:pre-wrap}
-.trow.done .tn{text-decoration:line-through;color:var(--mut)}
-.tn small{display:block;color:var(--mut);font-size:.75rem;text-decoration:none}
-.who{display:flex;gap:.25rem;align-items:center}
-.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:700;color:#fff;background:#9aa1ad}
+/* Arbeitsbereich (Notion-Stil) */
+#v-prog{overflow:auto;display:block;padding:0 1.5rem 5rem;background:#fff;--n-ink:#37352f;--n-mut:rgba(55,53,47,.55);--n-line:rgba(55,53,47,.12);--n-hov:rgba(55,53,47,.06);color:var(--n-ink)}
+.pwrap{max-width:860px;margin:auto}
+.nback{margin:1rem 0 0 -.6rem}
+.nicon{font-size:3.2rem;line-height:1;margin-top:1.2rem}
+.ntitle{font:700 2.4rem/1.2 Inter,system-ui,sans-serif;margin:.4rem 0 .8rem;letter-spacing:-.01em}
+.nprops{display:grid;grid-template-columns:150px 1fr;row-gap:.15rem;margin-bottom:1.2rem;font-size:.9rem}
+.nprops>.k{color:var(--n-mut);display:flex;align-items:center;gap:.45rem;padding:.3rem .4rem}
+.nprops>.v{display:flex;align-items:center;gap:.4rem;padding:.3rem .4rem;border-radius:4px;min-height:32px}
+.nprops>.v.click{cursor:pointer}.nprops>.v.click:hover{background:var(--n-hov)}
+.nbar{flex:0 0 140px;height:6px;border-radius:3px;background:var(--n-line);overflow:hidden}.nbar i{display:block;height:100%;background:#2f7d4f}
+.ncallout{display:flex;gap:.8rem;background:#f7f6f3;border-radius:6px;padding:.8rem 1rem;font-size:.9rem;flex-wrap:wrap}
+.ncallout span{display:flex;gap:.4rem;align-items:center}.ncallout b{font-size:.72rem;background:#e9e7e1;border-radius:4px;padding:.05rem .35rem}
+.nh{font:600 1.25rem Inter,system-ui,sans-serif;margin:2rem 0 .4rem;display:flex;align-items:center;gap:.5rem}
+.nh .meta{font-weight:400}
+/* Datenbank-Tabelle */
+.ndb{border-top:1px solid var(--n-line);font-size:.9rem}
+.nrow{display:grid;grid-template-columns:34px minmax(0,1fr) 150px 120px 110px 34px;align-items:stretch;border-bottom:1px solid var(--n-line);min-height:38px}
+.nrow>*{display:flex;align-items:center;padding:0 .5rem;min-width:0}
+.nrow>*+*{border-left:1px solid var(--n-line)}
+.nrow.nhead{color:var(--n-mut);font-size:.82rem;min-height:34px}.nrow.nhead>*{gap:.35rem}
+.nrow:not(.nhead):hover{background:#fbfbfa}
+.nrow .cell{cursor:pointer;border-radius:0}.nrow .cell:hover{background:var(--n-hov)}
+.nrow .tname{gap:.5rem}.nrow .tname span[contenteditable]{outline:0;flex:0 1 auto;min-width:2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.2rem 0}
+.nrow .tname span[contenteditable]:focus{white-space:normal;background:var(--n-hov);border-radius:3px;padding:.2rem .3rem}
+.nrow.done .tname span[contenteditable]{color:var(--n-mut);text-decoration:line-through}
+.nrow .ncnt{font-size:.75rem;color:var(--n-mut);white-space:nowrap;text-decoration:none;border-radius:3px;padding:0 .3rem;background:var(--n-hov)}.nrow .ncnt:hover{color:var(--n-ink)}
+.nrow .empty-v{color:rgba(55,53,47,.35)}
+.nrow .more{opacity:0;justify-content:center;padding:0}.nrow:hover .more,.nrow .more:focus-within{opacity:1}
+.nrow .dwrap{position:relative}.nrow .dwrap input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;border:0;padding:0}
+.nrow.late .dtxt{color:#c0392b;font-weight:600}
+.nadd{display:flex;align-items:center;gap:.5rem;color:var(--n-mut);padding:.45rem .5rem;cursor:text;border-bottom:1px solid var(--n-line);font-size:.9rem}.nadd:hover{background:var(--n-hov)}
+.nadd input{border:0;outline:0;background:none;flex:1;padding:0;font-size:.9rem;color:var(--n-ink)}
+.pill{display:inline-flex;align-items:center;gap:.3rem;border-radius:4px;padding:.05rem .45rem;font-size:.8rem;white-space:nowrap}
+.pill.open{background:#e3e2e0}.pill.done{background:#dbeddb;color:#1c3829}.pill.late{background:#ffe2dd;color:#5d1715}
+.pill.open::before,.pill.done::before,.pill.late::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.6}
+.pchip{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
+.av{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:.66rem;font-weight:700;color:#fff;background:#9aa1ad;flex:0 0 auto}
 .av.Timothy{background:#1f6aa8}.av.Nikolai{background:#2f7d4f}.av.Luca{background:#8a3fa0}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.2rem 1rem 1rem}
-.prow{display:flex;align-items:center;gap:.6rem;padding:.35rem 0}.prow .meta{margin-left:auto}
-@media(max-width:700px){.pgrid,.steps{grid-template-columns:1fr;flex-direction:column}}
+.ncheck{width:16px;height:16px;border:1.5px solid rgba(55,53,47,.4);border-radius:3px;display:grid;place-items:center;cursor:pointer;background:#fff;padding:0;font-size:11px;color:#fff}
+.ncheck.on{background:#2383e2;border-color:#2383e2}
+/* Dateien als Blöcke */
+.nfile{display:flex;align-items:center;gap:.6rem;padding:.4rem .5rem;border-radius:4px;cursor:pointer;font-size:.92rem}
+.nfile:hover{background:var(--n-hov)}.nfile .fi{font-size:1.2rem;width:1.5rem;text-align:center}.nfile .fn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid var(--n-line)}
+.nfile .meta{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nfile sl-icon-button{opacity:0}.nfile:hover sl-icon-button{opacity:1}
+.nfile.up{color:var(--n-mut)}
+#fview{--width:min(1100px,96vw)}#fview::part(body){padding:0;background:#f1f1ef}
+#fbody{height:min(78vh,1000px);overflow:auto}
+#fbody canvas{display:block;margin:12px auto;box-shadow:0 1px 4px rgba(0,0,0,.15);max-width:calc(100% - 24px);height:auto!important}
+#fbody img{display:block;max-width:100%;margin:auto}
+#fbody .docx-wrapper{background:#f1f1ef;padding:12px}
+#fbody .fmsg{padding:3rem;text-align:center;color:var(--n-mut)}
+/* Chat + Online */
+#chat{max-height:420px;overflow:auto;border-top:1px solid var(--n-line)}
+#chat .day{font-size:.72rem;color:var(--n-mut);text-align:center;margin:.6rem 0 .2rem}
+#radd{position:relative}
+#lmenu{position:absolute;left:2.4rem;right:5.5rem;bottom:100%;margin-bottom:4px;background:#fff;border:1px solid var(--n-line);border-radius:8px;box-shadow:0 8px 24px rgba(15,15,15,.12);padding:.3rem;z-index:10;max-height:320px;overflow:auto}
+#lmenu .lh{font-size:.72rem;color:var(--n-mut);padding:.2rem .5rem}
+#lmenu .li{display:flex;gap:.5rem;align-items:baseline;padding:.35rem .5rem;border-radius:4px;cursor:pointer;font-size:.86rem}
+#lmenu .li.on,#lmenu .li:hover{background:var(--n-hov)}#lmenu .li i{font-style:normal;font-size:.7rem;font-weight:600;color:var(--tc);text-transform:uppercase;white-space:nowrap}
+#lmenu .li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nref{display:inline;background:#f1f1ef;border-radius:4px;padding:.05rem .35rem;color:var(--n-ink);text-decoration:none;border-bottom:2px solid var(--tc);cursor:pointer;font-size:.88rem}
+.nref:hover{background:#e9e7e1}
+.ostat{display:inline-flex;align-items:center;gap:.35rem;margin-right:.8rem;font-size:.85rem}
+.ostat .meta{font-size:.78rem}
+.avw{position:relative;display:inline-flex}.avw.on::after{content:"";position:absolute;right:-1px;bottom:-1px;width:8px;height:8px;border-radius:50%;background:#4cc27a;border:2px solid #fff}
+#online{display:inline-flex;gap:.2rem;margin-right:.4rem}#online .avw.on::after{border-color:var(--head)}
+/* Mitglieder + Bemerkungen */
+.nppl{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.nppl>div{border:1px solid var(--n-line);border-radius:6px;padding:.6rem .7rem;font-size:.85rem}.nppl b{display:flex;gap:.4rem;align-items:center;margin-bottom:.2rem}
+.rem{display:flex;gap:.6rem;align-items:flex-start;padding:.5rem .4rem;border-radius:4px}.rem:hover{background:#fbfbfa}.rem .rt{flex:1;white-space:pre-wrap;font-size:.92rem}
+.rem .rt b{font-weight:600;margin-right:.4rem}.rem .rt .meta{display:inline}
+.rem sl-icon-button{opacity:0}.rem:hover sl-icon-button{opacity:1}
+#radd{display:flex;gap:.6rem;align-items:flex-start;padding:.5rem .4rem;border-top:1px solid var(--n-line);margin-top:.3rem}
+#radd textarea{border:0;outline:0;flex:1;resize:none;padding:.1rem 0;font-size:.92rem;background:none}
+@media(max-width:700px){.nrow{grid-template-columns:30px minmax(0,1fr) 44px 80px 30px}.nrow .cstat{display:none}.nrow .cwho .pname{display:none}.nppl{grid-template-columns:1fr}.nprops{grid-template-columns:110px 1fr}}
 /* Anmeldung */
 #login{position:fixed;inset:0;background:var(--head);display:grid;place-items:center;z-index:100}
 .lcard{background:var(--paper);border-radius:18px;padding:2rem;width:min(380px,92vw);display:flex;flex-direction:column;gap:.75rem}
@@ -130,7 +183,7 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 .who3{display:flex;gap:.4rem}.who3 button{flex:1;padding:.6rem}.who3 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 
 @media(max-width:900px){
-  .lf{display:none} main .view{flex-direction:column} #side{width:auto;flex:0 0 45%;border-top:1px solid var(--line)}
+  .lf{display:none} main .view{flex-direction:column} #side{width:auto;flex:0 0 35%;border-top:1px solid var(--line)}
 }
 </style>
 </head>
@@ -150,14 +203,14 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
   <sl-icon-button name="list" label="Menü" id="burger" style="font-size:1.5rem;color:#f3efe7"></sl-icon-button>
   <span class="brand">Магазин</span>
   <span class="lf" id="lf"></span>
-  <span class="user"><span class="dot" id="dot" title="Verbindung"></span><span id="who"></span></span>
+  <span class="user"><span id="online"></span><span class="dot" id="dot" title="Verbindung"></span><span id="who"></span></span>
 </header>
 
 <sl-drawer label="Магазин" placement="start" id="drawer">
   <div class="meta" style="margin-bottom:1rem">Angemeldet als <b id="who2"></b></div>
   <sl-menu id="dmenu" style="border:0">
     <sl-menu-item value="read"><sl-icon slot="prefix" name="book"></sl-icon>Buch &amp; Notizen</sl-menu-item>
-    <sl-menu-item value="prog"><sl-icon slot="prefix" name="check2-square"></sl-icon>Gruppenfortschritt</sl-menu-item>
+    <sl-menu-item value="prog"><sl-icon slot="prefix" name="kanban"></sl-icon>Arbeitsbereich</sl-menu-item>
     <sl-divider></sl-divider>
     <sl-menu-item value="gpt"><sl-icon slot="prefix" name="chat-dots"></sl-icon>Alle Notizen mit ChatGPT besprechen</sl-menu-item>
     <sl-menu-item value="claude"><sl-icon slot="prefix" name="chat-dots"></sl-icon>Alle Notizen mit Claude besprechen</sl-menu-item>
@@ -180,10 +233,9 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
         <span class="sp"></span>
         <sl-tooltip content="Vorherige Markierung"><sl-icon-button name="arrow-left-circle" label="Vorherige Markierung" id="hprev"></sl-icon-button></sl-tooltip>
         <sl-tooltip content="Nächste Markierung"><sl-icon-button name="arrow-right-circle" label="Nächste Markierung" id="hnext"></sl-icon-button></sl-tooltip>
-        <sl-dropdown stay-open-on-select><sl-tooltip content="Markierungen anzeigen" slot="trigger"><sl-icon-button name="highlighter" label="Markierungen anzeigen"></sl-icon-button></sl-tooltip>
+        <sl-dropdown stay-open-on-select placement="bottom-end"><sl-icon-button slot="trigger" name="highlighter" label="Markierungen anzeigen" title="Markierungen anzeigen"></sl-icon-button>
           <sl-menu id="hlmenu"></sl-menu></sl-dropdown>
-        <sl-dropdown stay-open-on-select><sl-tooltip content="Schrift" slot="trigger"><sl-icon-button name="fonts" label="Schrift"></sl-icon-button></sl-tooltip>
-          <sl-menu id="fontmenu"><sl-menu-item value="minus">Schrift kleiner</sl-menu-item><sl-menu-item value="plus">Schrift grösser</sl-menu-item><sl-menu-item value="reset">Standardgrösse</sl-menu-item></sl-menu></sl-dropdown>
+        <span class="zoom" title="Schriftgrösse"><sl-icon-button name="dash-lg" label="Kleiner" id="zminus"></sl-icon-button><button id="zval" title="Zurück auf 100 %">100 %</button><sl-icon-button name="plus-lg" label="Grösser" id="zplus"></sl-icon-button></span>
       </div>
       <div id="reader">
         <div id="viewer"></div>
@@ -216,33 +268,41 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
   </section>
 
   <section class="view hidden" id="v-prog"><div class="pwrap">
-    <div class="phead"><sl-button size="small" variant="text" id="back"><sl-icon slot="prefix" name="arrow-left"></sl-icon>Buch</sl-button>
-      <h2>Gruppenfortschritt</h2><span id="pcount" class="meta"></span></div>
-    <sl-progress-bar id="pbar" value="0" style="--height:10px"></sl-progress-bar>
-
-    <div class="steps">
-      <div><b>L4</b><span>Leitfrage mit Lehrperson besprechen</span></div>
-      <div><b>L6</b><span>Zwischenbesprechung</span></div>
-      <div><b>L10</b><span>Projektende / Präsentation</span></div>
+    <sl-button size="small" variant="text" id="back" class="nback"><sl-icon slot="prefix" name="arrow-left"></sl-icon>Zum Buch</sl-button>
+    <div class="nicon">🗂️</div>
+    <h1 class="ntitle">Arbeitsbereich</h1>
+    <div class="nprops">
+      <div class="k"><sl-icon name="check2-circle"></sl-icon>Fortschritt</div><div class="v"><span class="nbar"><i id="pbar"></i></span><span id="pcount"></span></div>
+      <div class="k"><sl-icon name="collection-play"></sl-icon>Produkt</div>
+      <sl-dropdown id="proddd" placement="bottom-start"><div class="v click" slot="trigger" id="prodv"></div><sl-menu id="prodmenu"></sl-menu></sl-dropdown>
+      <div class="k"><sl-icon name="people"></sl-icon>Gruppe</div><div class="v" id="grp"></div>
+    </div>
+    <div class="ncallout">
+      <span><b>L4</b>Leitfrage mit Lehrperson besprechen</span>
+      <span><b>L6</b>Zwischenbesprechung</span>
+      <span><b>L10</b>Projektende / Präsentation</span>
     </div>
 
-    <h3>Aufgaben</h3>
-    <div class="tlist"><div class="trow thead"><span></span><span>Aufgabe</span><span>Zuständig</span><span>Fertig bis</span><span></span></div><div id="tasks"></div>
-      <form class="trow tadd" id="tadd"><sl-icon name="plus-lg"></sl-icon><sl-input size="small" id="tnew" placeholder="Neue Aufgabe …"></sl-input><sl-button size="small" type="submit">Hinzufügen</sl-button></form></div>
-
-    <div class="pgrid">
-      <div class="box"><h3>Produkt</h3>
-        <sl-radio-group id="produkt" name="produkt">
-          <sl-radio value="kulturclub">Kulturclub-Diskussion (ca. 10 Min.)</sl-radio>
-          <sl-radio value="audio">Audioformat / Podcast</sl-radio>
-          <sl-radio value="video">Videoessay</sl-radio>
-          <sl-radio value="eigen">Eigene Idee (mit Lehrperson absprechen)</sl-radio>
-        </sl-radio-group><div class="meta" id="pwho"></div></div>
-      <div class="box"><h3>Wer hat was beigetragen</h3><div id="people"></div></div>
+    <h2 class="nh">Aufgaben</h2>
+    <div class="ndb">
+      <div class="nrow nhead"><span></span><span><sl-icon name="fonts"></sl-icon>Aufgabe</span><span><sl-icon name="person"></sl-icon>Zuständig</span><span><sl-icon name="calendar3"></sl-icon>Fertig bis</span><span class="cstat"><sl-icon name="circle-half"></sl-icon>Status</span><span></span></div>
+      <div id="tasks"></div>
+      <label class="nadd"><sl-icon name="plus-lg"></sl-icon><input id="tnew" placeholder="Neu"></label>
     </div>
-    <h3>Bemerkungen</h3>
-    <div class="box"><div id="remarks"></div>
-      <form id="radd" style="display:flex;gap:.5rem;margin-top:.8rem"><sl-textarea id="rnew" rows="2" resize="auto" placeholder="Bemerkung für die Gruppe, z.B. „Seitenzahlen aus der Taschenbuch-Ausgabe nehmen“" style="flex:1"></sl-textarea><sl-button type="submit" variant="primary">Posten</sl-button></form></div>
+
+    <h2 class="nh">Gruppenchat <span class="meta">„/“ oder „+“ tippen, um eine Notiz oder ein Zitat zu verlinken</span></h2>
+    <div id="chat"></div>
+    <form id="radd"><span id="rme"></span><textarea id="rnew" rows="1" placeholder="Nachricht an die Gruppe … (Enter = senden)"></textarea><sl-button size="small" type="submit" variant="primary">Senden</sl-button>
+      <div id="lmenu" class="hidden"></div></form>
+
+    <h2 class="nh">Dateien <span class="meta">PDF, Word, PowerPoint, Bilder · nur für euch drei sichtbar</span></h2>
+    <div id="files"></div>
+    <div class="nfile up" id="fup"><span class="fi"><sl-icon name="plus-lg"></sl-icon></span><span>Datei hochladen</span><span class="meta" id="fprog"></span></div>
+
+    <h2 class="nh">Mitglieder</h2>
+    <div class="nppl" id="people"></div>
+
+
   </div></section>
 </main>
 
@@ -260,11 +320,14 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
   <sl-button slot="footer" id="imppaste"><sl-icon slot="prefix" name="clipboard"></sl-icon>Aus Zwischenablage</sl-button>
   <sl-button slot="footer" variant="primary" id="impsave" disabled>Notizen speichern</sl-button>
 </sl-dialog>
+<sl-popup id="pp" placement="bottom-start" strategy="fixed" distance="10" flip shift shift-padding="10" flip-padding="10">
 <div id="pop">
   <div class="chips" id="pchips"></div>
   <textarea id="pnote" rows="2" placeholder="Gedanke dazu (optional)"></textarea>
-  <div class="acts"><sl-dropdown><sl-button slot="trigger" size="small" caret>🤖 KI schreiben lassen</sl-button><sl-menu id="paimenu"><sl-menu-item value="gpt">ChatGPT</sl-menu-item><sl-menu-item value="claude">Claude</sl-menu-item></sl-menu></sl-dropdown><span style="flex:1"></span><button class="link" id="pcancel">Abbrechen</button><button class="pri" id="psave">Speichern</button></div>
-</div>
+  <div class="acts"><sl-dropdown hoist placement="bottom-start"><sl-button slot="trigger" size="small" caret>🤖 KI</sl-button><sl-menu id="paimenu"><sl-menu-item value="gpt">ChatGPT schreiben lassen</sl-menu-item><sl-menu-item value="claude">Claude schreiben lassen</sl-menu-item></sl-menu></sl-dropdown><span class="sp"></span><sl-button size="small" variant="text" id="pcancel">Abbrechen</sl-button><sl-button size="small" variant="primary" id="psave">Speichern</sl-button></div>
+</div></sl-popup>
+<sl-dialog id="fview" label="Datei"><div id="fbody"></div></sl-dialog>
+<input type="file" id="fpick" class="hidden" accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg,.gif,.webp" multiple>
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
@@ -298,6 +361,10 @@ au.onAuthStateChanged(auth, u=>{
   fs.onSnapshot(fs.collection(db,"notes"), s=>{ notes=s.docs.map(d=>({id:d.id,...d.data()})); $("#dot").classList.add("on"); renderNotes(); syncHL(); renderProg(); },
     e=>{ $("#dot").classList.remove("on"); console.error(e); });
   fs.onSnapshot(fs.doc(db,"progress","gruppe"), d=>{ progress=d.data()||{}; renderProg(); });
+  fs.onSnapshot(fs.query(fs.collection(db,"chat"),fs.orderBy("at","desc"),fs.limit(200)), s=>{ chat=s.docs.map(d=>({id:d.id,...d.data()})); renderChat(); }, e=>console.warn("chat",e.code));
+  fs.onSnapshot(fs.collection(db,"online"), s=>{ online={}; s.docs.forEach(d=>online[d.id]=d.data()); renderOnline(); }, e=>console.warn("online",e.code));
+  ping();
+  fs.onSnapshot(fs.collection(db,"dateien"), s=>{ files=s.docs.map(d=>({id:d.id,...d.data()})); renderFiles(); }, e=>console.warn("dateien",e.code));
   localStorage.removeItem("book"); fetchBook();
 });
 
@@ -327,12 +394,31 @@ async function fetchBook(){
     openBook(await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12)));
   }catch(e){ console.error(e); $("#gmsg").textContent="Konnte das Buch nicht laden. Bitte Seite neu laden."; }
 }
-let fsz=+localStorage.getItem("fsz2")||100;
+// Feste Seitengrösse: Bei 100 % sieht jede/r genau gleich viel Text pro Seite, egal welcher Bildschirm.
+// Die Seite wird nur skaliert (nicht neu umbrochen). Zoom ≠ 100 % ändert die Schrift und bricht neu um.
+const PW=480, PH=720, GAP=48;
+let fsz=+localStorage.getItem("fsz3")||100, scale=1;
+function fit(){
+  const r=$("#reader"), aw=r.clientWidth-112, ah=r.clientHeight-36, v=$("#viewer");
+  const two = aw >= 1.15*ah && aw > 700; let w = two ? 2*PW : PW, h=PH;
+  scale = Math.min(aw/w, ah/PH);
+  if(scale<0.62){ // Handy: feste Seite wäre unlesbar klein → Seite füllt den Bildschirm (Seitenzahlen bleiben gleich)
+    scale=1; w=r.clientWidth-60; h=r.clientHeight-24; }
+  v.style.width=w+"px"; v.style.height=h+"px"; v.style.transform=`scale(${scale})`;
+  v.style.left=Math.round((r.clientWidth-w*scale)/2)+"px"; v.style.top=Math.round((r.clientHeight-h*scale)/2)+"px";
+  if(rendition && rendition._w!==w+"x"+h){ rendition._w=w+"x"+h; rendition.resize(); }
+}
+new ResizeObserver(()=>fit()).observe($("#reader"));
+function setZoom(z){ fsz=Math.max(70,Math.min(200,z)); localStorage.setItem("fsz3",fsz); $("#zval").textContent=fsz+" %"; rendition?.themes.fontSize(fsz+"%"); }
+$("#zminus").onclick=()=>setZoom(fsz-10); $("#zplus").onclick=()=>setZoom(fsz+10); $("#zval").onclick=()=>setZoom(100);
+$("#zval").textContent=fsz+" %";
 async function openBook(data){
   book = ePub(data);
-  rendition = book.renderTo("viewer",{width:"100%",height:"100%",flow:"paginated",spread:"auto",minSpreadWidth:820,allowScriptedContent:false});
+  fit();
+  rendition = book.renderTo("viewer",{width:"100%",height:"100%",flow:"paginated",spread:"auto",minSpreadWidth:2*PW-1,gap:GAP,allowScriptedContent:false});
+  rendition._w=$("#viewer").offsetWidth+"x"+$("#viewer").offsetHeight;
   rendition.themes.default({
-    "body":{"font-family":"Literata, Georgia, serif !important","line-height":"1.75 !important","color":"#1d2433","padding":"0 .5rem !important"},
+    "body":{"font-family":"Literata, Georgia, serif !important","font-size":"17px","line-height":"1.75 !important","color":"#1d2433"},
     "h1":{"font-family":"Fraunces, Georgia, serif","font-size":"1.6em","text-align":"center","margin":"2.5em 0 1.5em","line-height":"1.25"},
     ".part":{"text-align":"center","text-transform":"uppercase","letter-spacing":".2em","color":"#b5532a","font-size":".85em","margin-top":"3em"},
     "p":{"margin":"0 0 .2em","text-indent":"1.2em","text-align":"justify","hyphens":"auto"},
@@ -363,6 +449,7 @@ function onMove(loc){
   localStorage.setItem("cfi-"+user, loc.start.cfi);
   const href=loc.start.href, t=toc.find(t=>href.endsWith(t.href.split("#")[0]));
   $("#chap").textContent = t ? t.label.trim() : "";
+  if($("#v-prog").classList.contains("hidden")) setWhere(t?`liest „${t.label.trim().slice(0,40)}“`:"liest im Buch");
   if(book.locations.length()){
     const i=book.locations.locationFromCfi(loc.start.cfi), n=book.locations.length();
     $("#pageno").textContent=`Seite ${i+1} von ${n} · ${Math.round(100*loc.start.percentage)} %`;
@@ -373,7 +460,6 @@ let sliding=false;
 $("#slider").addEventListener("sl-input",()=>sliding=true);
 $("#slider").addEventListener("sl-change",e=>{ sliding=false; if(book?.locations.length()) rendition.display(book.locations.cfiFromPercentage(e.target.value/1000)); });
 $("#navmenu").addEventListener("sl-select",e=>{ const v=e.detail.item.value; rendition?.display(v==="mark"?localStorage.getItem("cfi-"+user)||undefined:v); });
-$("#fontmenu").addEventListener("sl-select",e=>{ const v=e.detail.item.value; fsz= v==="plus"?Math.min(160,fsz+10): v==="minus"?Math.max(80,fsz-10):100; localStorage.setItem("fsz2",fsz); rendition?.themes.fontSize(fsz+"%"); });
 if(localStorage.getItem("helpoff")) $("#help").classList.add("hidden");
 $("#helpx").onclick=()=>{ $("#help").classList.add("hidden"); localStorage.setItem("helpoff",1); };
 
@@ -422,21 +508,23 @@ $("#qnext").onclick=()=>step(1); $("#qprev").onclick=()=>step(-1);
 
 // ---------- Auswahl → Popup → Speichern ----------
 let sel=null, cat=localStorage.getItem("cat")||"kontext";
-const drawChips=()=>{ $("#pchips").innerHTML=CATS.map(([id,n])=>`<button class="chip ${id===cat?"on":""}" style="${tc(id)}" data-c="${id}">${n}</button>`).join(""); };
+const SHORT={kontext:"Kontext",sprache:"Sprache",humor:"Humor",wirkung:"Wirkung",material:"Material",allgemein:"Sonstiges"};
+const drawChips=()=>{ $("#pchips").innerHTML=CATS.map(([id,n])=>`<button class="chip ${id===cat?"on":""}" style="${tc(id)}" data-c="${id}" title="${n}">${SHORT[id]}</button>`).join(""); };
 $("#pchips").onclick=e=>{ const b=e.target.closest(".chip"); if(!b) return; cat=b.dataset.c; localStorage.setItem("cat",cat); drawChips(); };
-function hidePop(){ $("#pop").style.display="none"; }
+function hidePop(){ $("#pp").active=false; }
 function onSelect(cfi, contents){
   const range=rendition.getRange(cfi), quote=range.toString().replace(/\s+/g," ").trim();
   if(quote.length<3) return;
   sel={cfi,quote,contents};
-  const fr=contents.window.frameElement.getBoundingClientRect(), r=range.getBoundingClientRect(), pop=$("#pop");
-  drawChips(); $("#pnote").value=""; pop.style.display="block";
-  const left=fr.left+r.left, top=fr.top+r.top, bottom=fr.top+r.bottom;
-  pop.style.left=Math.min(innerWidth-pop.offsetWidth-10,Math.max(10,left))+"px";
-  pop.style.top=Math.max(10,Math.min(innerHeight-pop.offsetHeight-10, bottom+8+pop.offsetHeight>innerHeight ? top-pop.offsetHeight-8 : bottom+8))+"px";
+  const fr=contents.window.frameElement.getBoundingClientRect(), r=range.getBoundingClientRect();
+  // Rechteck der Auswahl im Fenster (Seite ist skaliert) → Popup daran ausrichten, nie über den Rand
+  const box={x:fr.left+r.left*scale, y:fr.top+r.top*scale, width:r.width*scale, height:r.height*scale};
+  drawChips(); $("#pnote").value="";
+  $("#pp").anchor={getBoundingClientRect:()=>({...box,left:box.x,top:box.y,right:box.x+box.width,bottom:box.y+box.height})};
+  $("#pp").active=true; $("#pp").reposition?.();
 }
 const clearSel=()=>{ try{ sel?.contents?.window.getSelection().removeAllRanges(); }catch{} };
-document.addEventListener("mousedown",e=>{ if(!e.target.closest("#pop")&&!e.target.closest("sl-menu")) hidePop(); });
+document.addEventListener("mousedown",e=>{ if(!e.target.closest("#pp")&&!e.target.closest("sl-menu")) hidePop(); });
 $("#pcancel").onclick=()=>{ hidePop(); clearSel(); };
 $("#psave").onclick=async()=>{
   if(!sel) return; hidePop(); clearSel();
@@ -566,53 +654,183 @@ function shareAll(a){
   else ai(t+"\n\nWo fehlen Belege für die Leitfrage, und welche Deutungen sollten wir besser begründen? Gib Hinweise, keine fertigen Texte.",a);
 }
 
-// ---------- Fortschritt ----------
-const ini=p=>`<span class="av ${p}" title="${p}">${p[0]}</span>`;
-const ago=t=>{ if(!t) return "noch nichts"; const m=Math.round((Date.now()-t)/60000); return m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:new Date(t).toLocaleDateString("de-CH"); };
+// ---------- Arbeitsbereich (Notion-artige Datenbank) ----------
+const ini=p=>`<span class="av ${p}">${p[0]}</span>`;
+const pchip=p=>`<span class="pchip">${ini(p)}<span class="pname">${p}</span></span>`;
+const ago=t=>{ if(!t) return "noch nichts"; const m=Math.round((Date.now()-t)/60000); return m<1?"gerade eben":m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:new Date(t).toLocaleDateString("de-CH"); };
 const gref=()=>fs.doc(db,"progress","gruppe");
 const taskList=()=>progress.list||TASKS.map(([id,name])=>({id,name}));
 const today=new Date().toISOString().slice(0,10);
+const fmtDate=d=>new Date(d+"T12:00").toLocaleDateString("de-CH",{day:"numeric",month:"short"});
+const PRODS=[["kulturclub","🎙️ Kulturclub-Diskussion"],["audio","🎧 Audioformat / Podcast"],["video","🎬 Videoessay"],["eigen","💡 Eigene Idee (absprechen)"]];
+$("#prodmenu").innerHTML=PRODS.map(([v,n])=>`<sl-menu-item value="${v}">${n}</sl-menu-item>`).join("");
+const pmenu=()=>`<sl-menu>${PEOPLE.map(p=>`<sl-menu-item value="${p}">${pchip(p)}</sl-menu-item>`).join("")}<sl-divider></sl-divider><sl-menu-item value="">Niemand</sl-menu-item></sl-menu>`;
 function renderProg(){
+  if(document.activeElement?.closest?.("#tasks [contenteditable]")) return; // nicht beim Tippen neu zeichnen
   const L=taskList(), done=L.filter(t=>progress[t.id]?.done).length;
-  $("#pbar").value=L.length?Math.round(100*done/L.length):0; $("#pcount").textContent=`${done} von ${L.length} erledigt`;
+  $("#pbar").style.width=(L.length?Math.round(100*done/L.length):0)+"%"; $("#pcount").textContent=`${done} von ${L.length} erledigt`;
   $("#tasks").innerHTML=L.map(({id,name})=>{
     const e=progress[id]||{}, cnt=notes.filter(n=>n.task===id).length, isCat=CATS.some(c=>c[0]===id), late=!e.done&&e.due&&e.due<today;
-    return `<div class="trow ${e.done?"done":""} ${late?"late":""}" data-t="${id}">
-      <sl-checkbox class="tdone" ${e.done?"checked":""}></sl-checkbox>
-      <div class="tn">${esc(name)}<small>${e.done?`erledigt von ${esc(e.by)}`:late?`<span class="late-badge">überfällig</span>`:"offen"}${isCat?` · <a href="#" class="tnotes">${cnt} Notiz${cnt===1?"":"en"}</a>`:""}</small></div>
-      <sl-select size="small" class="tas" value="${esc(e.as||"")}" placeholder="Niemand" clearable>${PEOPLE.map(p=>`<sl-option value="${p}">${p}</sl-option>`).join("")}</sl-select>
-      <input type="date" class="tdue" value="${esc(e.due||"")}">
-      <sl-icon-button name="x-lg" label="Aufgabe entfernen" class="tdel"></sl-icon-button>
+    const st=e.done?`<span class="pill done" title="erledigt von ${esc(e.by||"")}">Erledigt</span>`:late?`<span class="pill late">Überfällig</span>`:`<span class="pill open">Offen</span>`;
+    return `<div class="nrow ${e.done?"done":""} ${late?"late":""}" data-t="${id}">
+      <span><button class="ncheck ${e.done?"on":""}" title="Erledigt">${e.done?"✓":""}</button></span>
+      <span class="tname"><span contenteditable="plaintext-only" spellcheck="false">${esc(name)}</span>${isCat?`<a href="#" class="ncnt" title="Notizen dazu anzeigen">${cnt} Notiz${cnt===1?"":"en"}</a>`:""}</span>
+      <sl-dropdown hoist class="cwho cellwrap"><span slot="trigger" class="cell" style="height:100%;display:flex;align-items:center;padding:0 .5rem">${e.as?pchip(e.as):`<span class="empty-v">Leer</span>`}</span>${pmenu()}</sl-dropdown>
+      <span class="cell dwrap"><span class="dtxt">${e.due?fmtDate(e.due):`<span class="empty-v">Leer</span>`}</span><input type="date" class="tdue" value="${esc(e.due||"")}"></span>
+      <span class="cstat">${st}</span>
+      <span class="more"><sl-dropdown hoist placement="bottom-end"><sl-icon-button slot="trigger" name="three-dots" label="Mehr"></sl-icon-button><sl-menu><sl-menu-item value="del"><sl-icon slot="prefix" name="trash"></sl-icon>Löschen</sl-menu-item></sl-menu></sl-dropdown></span>
     </div>`; }).join("");
-  $("#produkt").value=progress.produkt?.v||""; $("#pwho").textContent=progress.produkt?.by?`gewählt von ${progress.produkt.by}`:"noch nicht gewählt";
+  const pv=PRODS.find(p=>p[0]===progress.produkt?.v);
+  $("#prodv").innerHTML=pv?`<span class="pill" style="background:#e8deee">${pv[1]}</span><span class="meta">gewählt von ${esc(progress.produkt.by)}</span>`:`<span class="empty-v" style="color:rgba(55,53,47,.35)">Leer – antippen zum Wählen</span>`;
   $("#people").innerHTML=PEOPLE.map(p=>{ const ns=notes.filter(n=>n.person===p), last=Math.max(0,...ns.map(n=>n.created||0)), mine=L.filter(t=>progress[t.id]?.as===p&&!progress[t.id]?.done).length;
-    return `<div class="prow">${ini(p)}<b>${p}</b><span class="meta">${ns.length} Notiz${ns.length===1?"":"en"} · ${mine} offene Aufgabe${mine===1?"":"n"} · ${ago(last)}</span></div>`; }).join("");
-  const R=(progress.remarks||[]).slice().sort((a,b)=>b.at-a.at);
-  $("#remarks").innerHTML=R.length?R.map(r=>`<div class="rem">${ini(r.by)}<div class="rt">${esc(r.text)}<div class="meta">${esc(r.by)} · ${ago(r.at)}</div></div>${r.by===user?`<sl-icon-button name="trash" label="Löschen" data-at="${r.at}" class="rdel"></sl-icon-button>`:""}</div>`).join(""):`<div class="meta" style="padding:.6rem 0">Noch keine Bemerkungen.</div>`;
+    return `<div><b>${ini(p)}${p}</b><div class="meta">${ns.length} Notiz${ns.length===1?"":"en"} · ${mine} offene Aufgabe${mine===1?"":"n"}<br>zuletzt aktiv: ${ago(last)}</div></div>`; }).join("");
+  renderChat(); renderOnline();
 }
 const saveTask=(id,patch)=>fs.setDoc(gref(),{[id]:{...(progress[id]||{}),...patch}},{merge:true});
-$("#tasks").addEventListener("sl-change",e=>{ const r=e.target.closest(".trow"); if(!r) return; const id=r.dataset.t;
-  if(e.target.classList.contains("tdone")) saveTask(id, e.target.checked?{done:true,by:user,at:Date.now()}:{done:false,by:null});
-  if(e.target.classList.contains("tas")) saveTask(id,{as:e.target.value||null}); });
-$("#tasks").addEventListener("sl-clear",e=>{ const r=e.target.closest(".trow"); if(r) saveTask(r.dataset.t,{as:null}); });
-$("#tasks").addEventListener("change",e=>{ if(!e.target.classList.contains("tdue")) return; saveTask(e.target.closest(".trow").dataset.t,{due:e.target.value||null}); });
-$("#tasks").addEventListener("click",e=>{ const r=e.target.closest(".trow"); if(!r) return;
-  if(e.target.closest(".tnotes")){ e.preventDefault(); $("#filter").value=r.dataset.t; renderNotes(); show("read"); }
-  if(e.target.closest(".tdel")&&confirm("Aufgabe entfernen?")) fs.setDoc(gref(),{list:taskList().filter(t=>t.id!==r.dataset.t)},{merge:true});
+const rowId=e=>e.target.closest(".nrow")?.dataset.t;
+$("#tasks").addEventListener("click",e=>{ const id=rowId(e); if(!id) return;
+  if(e.target.closest(".ncheck")){ const d=!progress[id]?.done; saveTask(id, d?{done:true,by:user,at:Date.now()}:{done:false,by:null}); }
+  if(e.target.closest(".ncnt")){ e.preventDefault(); $("#filter").value=id; renderNotes(); show("read"); }
+  if(e.target.closest(".dwrap")){ try{ e.target.closest(".dwrap").querySelector("input").showPicker(); }catch{} }
 });
-$("#tadd").addEventListener("submit",e=>{ e.preventDefault(); const n=$("#tnew").value.trim(); if(!n) return;
+$("#tasks").addEventListener("sl-select",e=>{ const id=rowId(e); if(!id) return; const v=e.detail.item.value;
+  if(v==="del"){ if(confirm("Aufgabe löschen?")) fs.setDoc(gref(),{list:taskList().filter(t=>t.id!==id)},{merge:true}); }
+  else saveTask(id,{as:v||null});
+});
+$("#tasks").addEventListener("change",e=>{ if(e.target.classList.contains("tdue")) saveTask(rowId(e),{due:e.target.value||null}); });
+// Aufgabe direkt im Namen umbenennen (wie in Notion)
+$("#tasks").addEventListener("keydown",e=>{ if(e.target.isContentEditable&&e.key==="Enter"){ e.preventDefault(); e.target.blur(); } });
+$("#tasks").addEventListener("focusout",e=>{ if(!e.target.isContentEditable) return; const id=rowId(e), n=e.target.textContent.trim(), L=taskList();
+  const t=L.find(x=>x.id===id); if(!t||!n||n===t.name){ renderProg(); return; }
+  fs.setDoc(gref(),{list:L.map(x=>x.id===id?{...x,name:n}:x)},{merge:true}); });
+$("#tnew").addEventListener("keydown",e=>{ if(e.key!=="Enter") return; const n=$("#tnew").value.trim(); if(!n) return;
   fs.setDoc(gref(),{list:[...taskList(),{id:"t"+Date.now(),name:n}]},{merge:true}); $("#tnew").value=""; });
-$("#radd").addEventListener("submit",e=>{ e.preventDefault(); const t=$("#rnew").value.trim(); if(!t) return;
-  fs.updateDoc(gref(),{remarks:fs.arrayUnion({by:user,text:t,at:Date.now()})}).catch(()=>fs.setDoc(gref(),{remarks:[{by:user,text:t,at:Date.now()}]},{merge:true})); $("#rnew").value=""; });
-$("#remarks").addEventListener("click",e=>{ const b=e.target.closest(".rdel"); if(!b) return; const r=(progress.remarks||[]).find(x=>String(x.at)===b.dataset.at);
-  if(r&&confirm("Bemerkung löschen?")) fs.updateDoc(gref(),{remarks:fs.arrayRemove(r)}); });
-$("#produkt").addEventListener("sl-change",e=>fs.setDoc(gref(),{produkt:{v:e.target.value,by:user}},{merge:true}));
+$("#prodmenu").addEventListener("sl-select",e=>fs.setDoc(gref(),{produkt:{v:e.detail.item.value,by:user}},{merge:true}));
+// ---------- Gruppenchat mit verlinkten Notizen ----------
+let chat=[], refs=[];
+const shortQ=n=>{ const t=(n.quote||n.note||"").replace(/\s+/g," "); return t.length>42?t.slice(0,42)+"…":t; };
+const refHTML=id=>{ const n=notes.find(x=>x.id===id); return n?`<a class="nref" data-id="${id}" style="${tc(n.task)}" title="Im Buch zeigen">📌 ${esc(n.quote?"„"+shortQ(n)+"“":shortQ(n))}</a>`:`<span class="meta">(gelöschte Notiz)</span>`; };
+const fmtMsg=t=>esc(t).replace(/\[\[n:([\w-]+)\]\]/g,(_,id)=>refHTML(id));
+function renderChat(){
+  const old=(progress.remarks||[]).map(r=>({...r,old:true})), M=[...old,...chat].sort((a,b)=>a.at-b.at);
+  const el=$("#chat"), atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<40; let lastDay="";
+  el.innerHTML=M.length?M.map(m=>{ const d=new Date(m.at).toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"long"}); const sep=d!==lastDay?`<div class="day">${d}</div>`:""; lastDay=d;
+    return sep+`<div class="rem">${ini(m.by)}<div class="rt"><b>${esc(m.by)}</b><span class="meta">${new Date(m.at).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})}</span><br>${fmtMsg(m.text)}</div>${m.by===user?`<sl-icon-button name="trash" label="Löschen" class="rdel" data-id="${m.id||""}" data-at="${m.at}"></sl-icon-button>`:""}</div>`; }).join("")
+    :`<div class="meta" style="padding:.8rem .4rem">Noch keine Nachrichten. Schreib der Gruppe etwas!</div>`;
+  if(atEnd||!renderChat.done){ el.scrollTop=el.scrollHeight; renderChat.done=true; }
+  $("#rme").innerHTML=user?ini(user):"";
+}
+const send=()=>{ let t=$("#rnew").value.trim(); if(!t) return;
+  for(const r of refs) t=t.split(r.label).join(`[[n:${r.id}]]`);
+  fs.addDoc(fs.collection(db,"chat"),{by:user,text:t,at:Date.now()}); $("#rnew").value=""; refs=[]; $("#rnew").style.height="auto"; };
+$("#radd").addEventListener("submit",e=>{ e.preventDefault(); send(); });
+$("#chat").addEventListener("click",e=>{
+  const r=e.target.closest(".nref"); if(r){ const n=notes.find(x=>x.id===r.dataset.id); if(!n) return; $("#filter").value=""; renderNotes(); show("read"); if(n.cfi) rendition?.display(n.cfi); setTimeout(()=>flashNote(n.id),300); return; }
+  const b=e.target.closest(".rdel"); if(!b||!confirm("Nachricht löschen?")) return;
+  if(b.dataset.id) fs.deleteDoc(fs.doc(db,"chat",b.dataset.id));
+  else { const o=(progress.remarks||[]).find(x=>String(x.at)===b.dataset.at); if(o) fs.updateDoc(gref(),{remarks:fs.arrayRemove(o)}); }
+});
+// „/“ oder „+“ öffnet eine Liste der Notizen und Zitate (wie in Notion)
+let lm={on:false,i:0,list:[],start:0};
+function linkMenu(){
+  const ta=$("#rnew"), pos=ta.selectionStart, before=ta.value.slice(0,pos), m=before.match(/(^|\s)([\/+])([^\n\/+]{0,40})$/);
+  if(!m){ lm.on=false; $("#lmenu").classList.add("hidden"); return; }
+  const q=m[3].toLowerCase().trim(); lm.start=pos-m[3].length-1;
+  lm.list=notes.filter(n=>!q||(n.quote+" "+n.note+" "+catName(n.task)+" "+n.person).toLowerCase().includes(q)).sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,8);
+  lm.on=true; lm.i=Math.min(lm.i,Math.max(0,lm.list.length-1));
+  $("#lmenu").innerHTML=`<div class="lh">Notiz oder Zitat verlinken</div>`+(lm.list.length?lm.list.map((n,i)=>`<div class="li ${i===lm.i?"on":""}" data-i="${i}" style="${tc(n.task)}"><i>${SHORT[n.task]||""}</i><span>${esc(n.quote?"„"+shortQ(n)+"“":shortQ(n))}</span><span class="meta">${esc(n.person)}</span></div>`).join(""):`<div class="li meta">Keine passende Notiz</div>`);
+  $("#lmenu").classList.remove("hidden");
+}
+function pickLink(i){
+  const n=lm.list[i]; if(!n) return; const ta=$("#rnew"), label=`📌„${shortQ(n)}“`;
+  refs.push({label,id:n.id});
+  ta.value=ta.value.slice(0,lm.start)+label+" "+ta.value.slice(ta.selectionStart);
+  const p=lm.start+label.length+1; ta.setSelectionRange(p,p); ta.focus(); lm.on=false; $("#lmenu").classList.add("hidden");
+}
+$("#rnew").addEventListener("input",e=>{ e.target.style.height="auto"; e.target.style.height=e.target.scrollHeight+"px"; linkMenu(); });
+$("#rnew").addEventListener("keydown",e=>{
+  if(lm.on&&lm.list.length){
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); lm.i=(lm.i+(e.key==="ArrowDown"?1:-1)+lm.list.length)%lm.list.length; linkMenu(); return; }
+    if(e.key==="Enter"||e.key==="Tab"){ e.preventDefault(); pickLink(lm.i); return; }
+  }
+  if(e.key==="Escape"){ lm.on=false; $("#lmenu").classList.add("hidden"); return; }
+  if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send(); }
+});
+$("#lmenu").addEventListener("mousedown",e=>{ const li=e.target.closest(".li[data-i]"); if(li){ e.preventDefault(); pickLink(+li.dataset.i); } });
+$("#rnew").addEventListener("blur",()=>setTimeout(()=>{ lm.on=false; $("#lmenu").classList.add("hidden"); },150));
+
+// ---------- Wer ist online? ----------
+let online={}, where="liest im Buch";
+const isOn=p=>online[p]?.at && Date.now()-online[p].at<120000;
+function ping(){ if(user) fs.setDoc(fs.doc(db,"online",user),{at:Date.now(),wo:where}).catch(()=>{}); }
+function setWhere(w){ if(w===where) return; where=w; ping(); }
+setInterval(ping,45000); setInterval(renderOnline,30000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") ping(); else if(user) fs.setDoc(fs.doc(db,"online",user),{at:0,wo:where}).catch(()=>{}); });
+function renderOnline(){
+  const avw=p=>`<span class="avw ${isOn(p)?"on":""}">${ini(p)}</span>`;
+  $("#online").innerHTML=PEOPLE.filter(p=>p!==user).map(p=>`<span title="${p}: ${isOn(p)?esc(online[p].wo):"offline"}">${avw(p)}</span>`).join("");
+  $("#grp").innerHTML=PEOPLE.map(p=>`<span class="ostat">${avw(p)}<span>${p}${p===user?" (du)":""}</span><span class="meta">${isOn(p)||p===user?esc(p===user?where:online[p].wo):"offline"}</span></span>`).join("");
+}
+// ---------- Dateien (geschützt in Firestore, in Stücken; nur für die Gruppe lesbar) ----------
+// Das Repo ist öffentlich, Firebase Storage bräuchte eine Kreditkarte. Darum liegen Dateien als
+// Stücke (je ~700 KB) in Firestore, das gratis ist und nur angemeldete Gruppenmitglieder lesen lässt.
+const CH=700000, MAXB=10*1024*1024;
+let files=[];
+const FICON={pdf:"📕",docx:"📘",pptx:"📙",img:"🖼️"};
+const kind=n=>{ const x=n.toLowerCase().split(".").pop(); return x==="pdf"?"pdf":x==="docx"?"docx":x==="pptx"?"pptx":/^(png|jpe?g|gif|webp)$/.test(x)?"img":null; };
+const kb=b=>b>1048576?(b/1048576).toFixed(1)+" MB":Math.round(b/1024)+" KB";
+function renderFiles(){
+  $("#files").innerHTML=files.slice().sort((a,b)=>b.at-a.at).map(f=>`<div class="nfile" data-id="${f.id}"><span class="fi">${FICON[f.kind]||"📄"}</span><span class="fn">${esc(f.name)}</span><span class="meta">${kb(f.size)} · ${esc(f.by)} · ${ago(f.at)}</span>${f.by===user?`<sl-icon-button name="trash" label="Löschen" class="fdel"></sl-icon-button>`:""}</div>`).join("");
+}
+const b64=u8=>{ let s=""; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); };
+async function upload(file){
+  const k=kind(file.name); if(!k) return alert(`„${file.name}“: nur PDF, Word (.docx), PowerPoint (.pptx) oder Bilder.`);
+  if(file.size>MAXB) return alert(`„${file.name}“ ist zu gross (max. 10 MB).`);
+  const u8=new Uint8Array(await file.arrayBuffer()), n=Math.ceil(u8.length/CH)||1, id="f"+Date.now()+Math.random().toString(36).slice(2,6);
+  for(let i=0;i<n;i++){ $("#fprog").textContent=`${file.name}: ${Math.round(100*i/n)} %`; await fs.setDoc(fs.doc(db,"teile",`${id}_${i}`),{d:b64(u8.subarray(i*CH,(i+1)*CH))}); }
+  await fs.setDoc(fs.doc(db,"dateien",id),{name:file.name,kind:k,type:file.type,size:file.size,parts:n,by:user,at:Date.now()});
+  $("#fprog").textContent="";
+}
+$("#fup").onclick=()=>$("#fpick").click();
+$("#fpick").onchange=async e=>{ for(const f of e.target.files){ try{ await upload(f); }catch(err){ console.error(err); alert("Hochladen fehlgeschlagen: "+err.message); $("#fprog").textContent=""; } } e.target.value=""; };
+$("#v-prog").addEventListener("dragover",e=>e.preventDefault());
+$("#v-prog").addEventListener("drop",async e=>{ e.preventDefault(); for(const f of e.dataTransfer.files) await upload(f).catch(err=>alert(err.message)); });
+$("#files").addEventListener("click",async e=>{ const el=e.target.closest(".nfile"); if(!el) return; const f=files.find(x=>x.id===el.dataset.id);
+  if(e.target.closest(".fdel")){ if(confirm(`„${f.name}“ löschen?`)){ for(let i=0;i<f.parts;i++) await fs.deleteDoc(fs.doc(db,"teile",`${f.id}_${i}`)); await fs.deleteDoc(fs.doc(db,"dateien",f.id)); } return; }
+  openFile(f); });
+const loadScript=src=>new Promise((ok,no)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok(); const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=no; document.head.append(s); });
+async function openFile(f){
+  const body=$("#fbody"); body.innerHTML=`<div class="fmsg">Wird geladen …</div>`; $("#fview").label=f.name; $("#fview").show();
+  try{
+    const parts=await Promise.all([...Array(f.parts).keys()].map(i=>fs.getDoc(fs.doc(db,"teile",`${f.id}_${i}`))));
+    const bytes=new Uint8Array(f.size); let o=0;
+    for(const p of parts){ const bin=atob(p.data().d); for(let j=0;j<bin.length;j++) bytes[o++]=bin.charCodeAt(j); }
+    body.innerHTML="";
+    if(f.kind==="img"){ const img=new Image(); img.src=URL.createObjectURL(new Blob([bytes],{type:f.type})); body.append(img); }
+    else if(f.kind==="pdf"){ // PDF.js (Mozilla): Seiten als Bilder, funktioniert auch auf Handys
+      const pdfjs=await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
+      pdfjs.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+      const doc=await pdfjs.getDocument({data:bytes}).promise, W=Math.min(body.clientWidth-24,1000);
+      for(let i=1;i<=doc.numPages;i++){ const pg=await doc.getPage(i), v0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:W/v0.width*devicePixelRatio});
+        const c=document.createElement("canvas"); c.width=vp.width; c.height=vp.height; c.style.width=W+"px"; body.append(c); await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise; }
+    }
+    else if(f.kind==="docx"){ // docx-preview (github.com/VolodymyrBaydalka/docxjs)
+      await loadScript("https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js");
+      await window.docx.renderAsync(new Blob([bytes]),body,null,{inWrapper:true,ignoreLastRenderedPageBreak:true});
+    }
+    else if(f.kind==="pptx"){ // pptx-preview (npm: pptx-preview)
+      await loadScript("https://cdn.jsdelivr.net/npm/pptx-preview@1.0.7/dist/pptx-preview.umd.js");
+      const w=Math.min(body.clientWidth-24,960), box=document.createElement("div"); box.style.margin="12px auto"; box.style.width=w+"px"; body.append(box);
+      await window.pptxPreview.init(box,{width:w,height:Math.round(w*9/16)}).preview(bytes.buffer);
+    }
+  }catch(err){ console.error(err); body.innerHTML=`<div class="fmsg">Diese Datei kann nicht angezeigt werden.<br><small>${esc(err.message||err)}</small></div>`; }
+}
 $("#back").onclick=()=>show("read");
 
 // ---------- Menü (Hamburger) ----------
 $("#lf2").textContent=LEITFRAGE;
 $("#burger").onclick=()=>$("#drawer").show();
-function show(v){ $("#v-read").classList.toggle("hidden",v!=="read"); $("#v-prog").classList.toggle("hidden",v!=="prog"); }
+function show(v){ $("#v-read").classList.toggle("hidden",v!=="read"); $("#v-prog").classList.toggle("hidden",v!=="prog"); if(v==="prog"){ $("#v-prog").scrollTop=0; setWhere("im Arbeitsbereich"); renderChat.done=false; renderChat(); } else setWhere($("#chap").textContent?`liest „${$("#chap").textContent.slice(0,40)}“`:"liest im Buch"); }
 $("#dmenu").addEventListener("sl-select",e=>{
   const v=e.detail.item.value; $("#drawer").hide();
   if(v==="read"||v==="prog") show(v);
