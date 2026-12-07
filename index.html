@@ -399,6 +399,16 @@ body.dragging{user-select:none}
 .nvct small{font-size:.72rem;color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nav.col .nvct{display:none}
 #chatwin{transition:opacity .15s}
+
+/* Abschnitte einklappbar, Hilfe fest unten */
+.nvst{display:flex;align-items:center;gap:.3rem;border:0;background:none;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer}
+.nvst:hover{color:var(--ink)}.nvst sl-icon{font-size:.7rem;transition:transform .15s}
+.nvtog.zu .nvst sl-icon{transform:rotate(-90deg)}
+.nvgrp.zu{display:none!important}
+.nvtog{display:flex;align-items:center}
+.nvfoot{flex:0 0 auto;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent);padding:.35rem .45rem}
+.nvfoot+.nvcol{border-top:0}
+#nav.col .nvgrp.zu{display:block!important}#nav.col .nvgrp.posts.zu{display:none!important}
 </style>
 </head>
 <body>
@@ -425,16 +435,18 @@ body.dragging{user-select:none}
     <div class="nvuser"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--acc)"/><path d="M5 8h22v3.2a2.75 2.75 0 0 1-5.5 0 2.75 2.75 0 0 1-5.5 0 2.75 2.75 0 0 1-5.5 0 2.75 2.75 0 0 1-5.5 0z" fill="var(--onacc)"/><path d="M10.5 8h5.5v3.2a2.75 2.75 0 0 1-5.5 0zM21.5 8H27v3.2a2.75 2.75 0 0 1-5.5 0z" fill="var(--acc)" opacity=".35"/><path d="M6.5 17.5c3.3-1.3 6.4-1 9.5.9v7.4c-3.1-1.9-6.2-2.2-9.5-.9zM25.5 17.5c-3.3-1.3-6.4-1-9.5.9v7.4c3.1-1.9 6.2-2.2 9.5-.9z" fill="none" stroke="var(--onacc)" stroke-width="1.7" stroke-linejoin="round"/></svg><div class="nvt"><b class="brand">Магазин</b><small>Russische Spezialitäten</small></div>
       <sl-tooltip content="Seitenleiste anheften / lösen"><sl-icon-button name="pin-angle" id="pintog" label="Anheften"></sl-icon-button></sl-tooltip></div>
     <div class="nvlist" id="dmenu">
-      <div class="nvsec">Arbeiten</div>
+      <div class="nvsec nvtog" data-sec="arbeiten"><button class="nvst" aria-expanded="true"><sl-icon name="chevron-down"></sl-icon>Arbeiten</button></div>
+      <div class="nvgrp" data-sec="arbeiten">
       <button class="nvi" data-v="read" title="Buch & Notizen"><sl-icon name="book"></sl-icon><span>Buch &amp; Notizen</span></button>
       <button class="nvi" data-v="prog" title="Arbeitsbereich"><sl-icon name="kanban"></sl-icon><span>Arbeitsbereich</span></button>
-      <button class="nvi nvchat" data-v="chat" title="Gruppenchat öffnen oder schliessen"><sl-icon name="chat-dots"></sl-icon><span class="nvct"><span id="nvchatl">Gruppenchat öffnen</span><small id="nvlast"></small></span><i class="nvbadge hidden" id="nvbadge"></i></button>
       <button class="nvi" data-v="ki" title="KI fragen"><sl-icon name="stars"></sl-icon><span>KI fragen</span></button>
-      <div class="nvsec">Gruppe</div>
-      <div class="ogrp" id="online"></div>
-      <div class="nvsec nvpin">Pinnwand <button class="padd" id="padd" title="Zettel hinzufügen" aria-label="Zettel hinzufügen"><sl-icon name="plus-lg"></sl-icon></button></div>
-      <div class="posts" id="posts"><div class="post y lfp"><b>Leitfrage</b><span id="lf2"></span></div></div>
-      <div class="nvsec">Hilfe</div>
+      </div>
+      <div class="nvsec nvtog" data-sec="gruppe"><button class="nvst" aria-expanded="true"><sl-icon name="chevron-down"></sl-icon>Gruppe</button></div>
+      <div class="nvgrp ogrp" data-sec="gruppe" id="online"></div>
+      <div class="nvsec nvtog" data-sec="pinnwand"><button class="nvst" aria-expanded="true"><sl-icon name="chevron-down"></sl-icon>Pinnwand</button><button class="padd" id="padd" title="Zettel hinzufügen" aria-label="Zettel hinzufügen"><sl-icon name="plus-lg"></sl-icon></button></div>
+      <div class="nvgrp posts" data-sec="pinnwand" id="posts"><div class="post y lfp"><b>Leitfrage</b><span id="lf2"></span></div></div>
+    </div>
+    <div class="nvfoot">
       <button class="nvi" data-v="theme" title="Hell / Dunkel"><sl-icon name="moon-stars"></sl-icon><span>Dunkler Modus</span></button>
       <button class="nvi" data-v="help" title="Kurzanleitung"><sl-icon name="question-circle"></sl-icon><span>Kurzanleitung</span></button>
       <button class="nvi" data-v="logout" title="Abmelden"><sl-icon name="box-arrow-right"></sl-icon><span>Abmelden</span></button>
@@ -1142,7 +1154,7 @@ $("#chead").onclick=()=>setChat(!chatOpen);
 function badge(){
   if(!user) return; if(chatOpen&&document.visibilityState==="visible"){ localStorage.setItem(seenKey(),Date.now()); const last=Math.max(0,...chat.map(m=>m.at)); if(last>(badge.sent||0)){ badge.sent=last; fs.setDoc(fs.doc(db,"online",user),{seen:Date.now()},{merge:true}).catch(()=>{}); } }
   const seen=+localStorage.getItem(seenKey())||0, n=chat.filter(m=>m.by!==user&&m.at>seen).length;
-  for(const id of ["#cbadge","#nvbadge","#tbbadge"]){ $(id).textContent=n; $(id).classList.toggle("hidden",!n); }
+  for(const id of ["#cbadge","#tbbadge"]){ $(id).textContent=n; $(id).classList.toggle("hidden",!n); }
   chatNav();
 }
 // Menüeintrag zeigt, ob der Chat offen ist, und die letzte Nachricht
@@ -1395,7 +1407,12 @@ function show(v){
   tabs();
   if(v==="prog"){ $("#v-prog").scrollTop=0; setWhere("im Arbeitsbereich"); initEditor(); } else setWhere($("#chap").textContent?`liest „${$("#chap").textContent.slice(0,40)}“`:"liest im Buch");
 }
-$("#dmenu").addEventListener("click",e=>{
+// Abschnitte einklappen (Zustand pro Gerät gemerkt)
+const secZu=JSON.parse(localStorage.getItem("secZu")||"{}");
+function applySec(){ document.querySelectorAll(".nvtog").forEach(h=>{ const k=h.dataset.sec, zu=!!secZu[k]; h.classList.toggle("zu",zu); h.querySelector(".nvst").setAttribute("aria-expanded",!zu); document.querySelector(`.nvgrp[data-sec="${k}"]`).classList.toggle("zu",zu); }); }
+applySec();
+$("#navbody").addEventListener("click",e=>{ const h=e.target.closest(".nvst"); if(!h) return; const k=h.parentElement.dataset.sec; secZu[k]=!secZu[k]; localStorage.setItem("secZu",JSON.stringify(secZu)); applySec(); });
+$("#navbody").addEventListener("click",e=>{
   const v=e.target.closest(".nvi")?.dataset.v; if(!v) return; if(!navPinned()) $("#drawer").hide();
   if(v==="read"||v==="prog"){ $("#v-read").classList.remove("mnotes"); show(v); }
   else if(v==="chat") setChat(!chatOpen||innerWidth<=700);
