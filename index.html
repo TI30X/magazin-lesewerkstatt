@@ -56,6 +56,20 @@ th{font:600 .8rem Inter;text-transform:uppercase;letter-spacing:.06em;color:var(
 .bar{height:8px;background:#ece5d8;border-radius:4px;overflow:hidden;margin-top:.3rem}.bar i{display:block;height:100%;background:var(--acc)}
 #selbtn{position:absolute;display:none;z-index:9;box-shadow:var(--sh)}
 .empty{color:var(--mut);text-align:center;padding:2.5rem 1rem;font-family:Literata,serif}
+.ptop{display:flex;align-items:center;gap:1rem;margin:.6rem 0 1rem}.ptop>div:first-child{white-space:nowrap}
+.bar.big{flex:1;height:12px;border-radius:6px}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.7rem}
+.task{display:flex;gap:.8rem;align-items:flex-start;padding:.85rem 1rem;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:.15s}
+.task:hover{border-color:var(--acc)}
+.task input{display:none}
+.tick{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid #cfc6b5;display:grid;place-items:center;color:#fff;font-weight:700}
+.task.done{background:#eef7f0;border-color:#9fd0ac}
+.task.done .tick{background:#2f7d4f;border-color:#2f7d4f}
+.task.done .tname{text-decoration:line-through;text-decoration-color:#9fd0ac}
+.tbody{display:flex;flex-direction:column;gap:.2rem}
+.tname{font-weight:600}
+.chips{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.2rem}
+.chip{font-size:.72rem;padding:.05rem .45rem;border-radius:99px;background:#f3efe7}
 .hidden{display:none!important}
 body.split main{grid-template-columns:1fr}
 body.split #reader{height:55vh}body.split #side{height:auto}
@@ -95,9 +109,9 @@ body.split #reader{height:55vh}body.split #side{height:auto}
 
 <main id="v-fortschritt" class="hidden" style="grid-template-columns:1fr;max-width:1100px">
   <section class="card">
-    <h3 style="margin-top:0">Aufgaben und wer was erledigt hat</h3>
-    <p class="meta">Häkchen setzen kann jeder nur für sich selbst. Die Zahl zeigt, wie viele Notizen jemand zu dieser Aufgabe gemacht hat.</p>
-    <table id="prog"></table>
+    <h3 style="margin-top:0">Gruppenfortschritt</h3>
+    <p class="meta">Wer eine Aufgabe abhakt, hakt sie für die ganze Gruppe ab. Die Zahlen zeigen, wie viele Notizen jede Person dazu gemacht hat.</p>
+    <div id="prog"></div>
   </section>
   <section class="grid2 info">
     <div class="card"><h3>Aufteilung (Vorschlag)</h3><ul>
@@ -166,9 +180,10 @@ async function delNote(id){
   if (db) await fs.deleteDoc(fs.doc(db,"notes",id));
   else { notes = notes.filter(n=>n.id!==id); LS.set("notes",notes); renderAll(); }
 }
-async function setDone(person, task, val){
-  progress[person] = {...(progress[person]||{}), [task]:val};
-  if (db) await fs.setDoc(fs.doc(db,"progress",person), {[task]:val}, {merge:true});
+async function setDone(task, val){
+  const entry = val ? {done:true, by:me(), at:Date.now()} : {done:false};
+  progress.gruppe = {...(progress.gruppe||{}), [task]:entry};
+  if (db) await fs.setDoc(fs.doc(db,"progress","gruppe"), {[task]:entry}, {merge:true});
   else LS.set("progress",progress);
   renderProg();
 }
@@ -372,18 +387,22 @@ $("#export").onclick = ()=>{
 
 // ---------- Fortschritt ----------
 function renderProg(){
+  const g = progress.gruppe||{};
+  const list = TASKS.filter(t=>t[0]!=="allgemein");
+  const done = list.filter(t=>(g[t[0]]||{}).done).length;
   const cnt = (p,t)=>notes.filter(n=>n.person===p&&n.task===t).length;
-  let html = `<tr><th>Aufgabe</th>${PEOPLE.map(p=>`<th>${p}</th>`).join("")}</tr>`;
-  TASKS.filter(t=>t[0]!=="allgemein").forEach(t=>{
-    html += `<tr><td>${t[1]}</td>`+PEOPLE.map(p=>{
-      const done = !!(progress[p]||{})[t[0]], c = t[2]?cnt(p,t[0]):null;
-      return `<td><label><input type="checkbox" data-p="${p}" data-t="${t[0]}" ${done?"checked":""} ${p!==me()?"disabled":""}> ${done?"erledigt":"offen"}</label>${c!==null?` <span class="meta">· ${c} Notiz${c===1?"":"en"}</span>`:""}</td>`;
-    }).join("")+`</tr>`;
+  let html = `<div class="ptop"><div><b>${done} von ${list.length}</b> Aufgaben erledigt</div><div class="bar big"><i style="width:${100*done/list.length}%"></i></div></div><div class="tasks">`;
+  list.forEach(t=>{
+    const e = g[t[0]]||{}, d=!!e.done;
+    const chips = t[2] ? PEOPLE.map(p=>`<span class="chip p-${p}">${p} · ${cnt(p,t[0])}</span>`).join("") : "";
+    html += `<label class="task ${d?"done":""}"><input type="checkbox" data-t="${t[0]}" ${d?"checked":""}>
+      <span class="tick">${d?"✓":""}</span>
+      <span class="tbody"><span class="tname">${t[1]}</span>
+      <span class="meta">${d?`Erledigt von <b class="p-${esc(e.by)}">${esc(e.by)}</b> am ${new Date(e.at).toLocaleDateString("de-CH")}`:"Offen"}</span>
+      ${chips?`<span class="chips">${chips}</span>`:""}</span></label>`;
   });
-  const total = TASKS.length-1;
-  html += `<tr><th>Gesamt</th>${PEOPLE.map(p=>{ const d=Object.values(progress[p]||{}).filter(Boolean).length; return `<td>${d}/${total}<div class="bar"><i style="width:${100*d/total}%"></i></div></td>`; }).join("")}</tr>`;
-  $("#prog").innerHTML = html;
-  $("#prog").querySelectorAll("input").forEach(c=>c.onchange=()=>setDone(c.dataset.p,c.dataset.t,c.checked));
+  $("#prog").innerHTML = html+"</div>";
+  $("#prog").querySelectorAll("input").forEach(c=>c.onchange=()=>setDone(c.dataset.t,c.checked));
 }
 function renderAll(){ renderNotes(); renderProg(); renderBook(); }
 function loadBookHook(){ renderAll(); }
