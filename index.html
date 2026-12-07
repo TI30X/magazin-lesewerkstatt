@@ -518,6 +518,37 @@ body.dragging{user-select:none}
 #nav.col .nvuser{align-items:center;justify-content:center;padding:.8rem 0 .6rem}
 #nav.col .nvcol{width:100%;height:44px;margin:0}
 #navbody #online{margin:0}
+
+/* Tiptap-Editor */
+#editor .ProseMirror{outline:0;min-height:300px;padding-bottom:4rem}
+#editor .ProseMirror p{margin:.2em 0}
+#editor .ProseMirror h2{font:600 1.5rem Inter,system-ui,sans-serif;margin:1rem 0 .3rem}
+#editor .ProseMirror h3{font:600 1.2rem Inter,system-ui,sans-serif;margin:.8rem 0 .2rem}
+#editor .ProseMirror ul,#editor .ProseMirror ol{padding-left:1.5rem;margin:.3rem 0}
+#editor .ProseMirror blockquote{border-left:3px solid var(--acc);margin:.6rem 0;padding:.1rem 0 .1rem 1rem;font-family:Literata,serif;font-style:italic}
+#editor .ProseMirror hr{border:0;border-top:1px solid var(--line);margin:1.2rem 0}
+#editor .ProseMirror p.is-editor-empty:first-child::before{content:attr(data-placeholder);color:var(--mut);opacity:.75;float:left;height:0;pointer-events:none}
+#editor ul[data-type="taskList"]{list-style:none;padding-left:.2rem}
+#editor ul[data-type="taskList"] li{display:flex;gap:.5rem;align-items:flex-start}
+#editor ul[data-type="taskList"] li>label{margin-top:.32em;flex:0 0 auto}#editor ul[data-type="taskList"] li>div{flex:1}
+#editor ul[data-type="taskList"] input{accent-color:var(--acc);width:16px;height:16px;margin:0}
+#editor ul[data-type="taskList"] li[data-checked="true"]>div{color:var(--mut);text-decoration:line-through}
+#editor .tableWrapper{overflow-x:auto;margin:1rem 0;border:1px solid var(--line2);border-radius:10px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#editor table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:.95rem;margin:0}
+#editor td,#editor th{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:.5rem .7rem;vertical-align:top;position:relative;min-width:60px;box-sizing:border-box}
+#editor th{background:var(--soft);font-weight:600;text-align:left;font-size:.85rem;color:var(--ink);border-bottom:1px solid var(--line2)}
+#editor tr>*:last-child{border-right:0}#editor tr:last-child>*{border-bottom:0}
+#editor tr:hover>td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
+#editor td p,#editor th p{margin:0}
+#editor .selectedCell::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--acc) 18%,transparent);pointer-events:none}
+#editor .column-resize-handle{position:absolute;right:-2px;top:0;bottom:0;width:4px;background:var(--acc);pointer-events:none}
+#editor .resize-cursor{cursor:col-resize}
+#editor a{color:inherit}
+.edbar{position:fixed;z-index:65;display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:3px}
+.edbar button{border:0;background:none;border-radius:7px;padding:.3rem .5rem;font-size:.78rem;display:flex;align-items:center;gap:.25rem;color:var(--ink);white-space:nowrap}
+.edbar button:hover,.edbar button.on{background:var(--soft)}.edbar .dang:hover{color:#c0392b}
+#fmtbar button{min-width:30px;justify-content:center;font-size:.9rem}
+#amenu .li sl-icon{font-size:1rem;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -683,6 +714,13 @@ body.dragging{user-select:none}
       <sl-icon-button name="send-fill" label="Senden" id="rsend"></sl-icon-button></form></div>
 </div>
 <div id="epick" class="hidden"></div>
+<div id="tblbar" class="edbar hidden" role="toolbar" aria-label="Tabelle">
+  <button data-t="row" title="Zeile darunter einfügen"><sl-icon name="plus-lg"></sl-icon>Zeile</button><button data-t="col" title="Spalte rechts einfügen"><sl-icon name="plus-lg"></sl-icon>Spalte</button>
+  <button data-t="drow" title="Zeile löschen"><sl-icon name="dash-lg"></sl-icon>Zeile</button><button data-t="dcol" title="Spalte löschen"><sl-icon name="dash-lg"></sl-icon>Spalte</button>
+  <button data-t="merge" title="Markierte Zellen verbinden / trennen"><sl-icon name="intersect"></sl-icon>Verbinden</button><button data-t="head" title="Kopfzeile an/aus"><sl-icon name="layout-three-columns"></sl-icon>Kopfzeile</button>
+  <button data-t="del" title="Tabelle löschen" class="dang"><sl-icon name="trash"></sl-icon></button></div>
+<div id="fmtbar" class="edbar hidden" role="toolbar" aria-label="Text formatieren">
+  <button data-f="b" title="Fett (Strg+B)"><b>B</b></button><button data-f="i" title="Kursiv (Strg+I)"><i>I</i></button><button data-f="s" title="Durchgestrichen"><s>S</s></button><button data-f="h" title="Überschrift">H</button></div>
 <sl-dialog id="dlgPoll" label="Umfrage erstellen">
   <sl-input id="pq" label="Frage" placeholder="z.B. Welches Produkt machen wir?"></sl-input>
   <div id="popts" style="margin-top:.8rem;display:flex;flex-direction:column;gap:.4rem"></div>
@@ -1361,13 +1399,11 @@ $("#padd").addEventListener("click",async()=>{ const id=Math.random().toString(3
 // ---------- Freie Seite (Editor.js): Text, Überschriften, Listen, Checklisten, Tabellen ----------
 // „/“ in einer leeren Zeile öffnet das Block-Menü (eingebaut in Editor.js). „@“ erwähnt, „+“ verlinkt eine Notiz.
 // Gespeichert in Firestore seiten/arbeitsbereich, pro Absatz: Wenn zwei gleichzeitig an verschiedenen Stellen schreiben, bleibt beides erhalten.
-const EJ="https://cdn.jsdelivr.net/npm/@editorjs/";
 let ed=null, edReady=null, page={}, synced={order:[],b:{}}, lastLocal=0, applying=false, saveT=null;
 let pages=[{id:"arbeitsbereich",name:"Start"}], curPage=localStorage.getItem("wbPage")||"arbeitsbereich", unsubPage=null;
 const pref=()=>fs.doc(db,"seiten",curPage), pidx=()=>fs.doc(db,"seiten","_seiten");
 function subPage(){ try{ unsubPage?.(); }catch{} const pid=curPage; let first=true;
   unsubPage=fs.onSnapshot(pref(), d=>{ if(pid!==curPage) return; page=d.data()||{}; if(first){ first=false; loadPage(); } else applyRemote(); }, e=>console.warn("seite",e.code)); }
-function loadPage(){ synced=pageData(page); if(!ed) return; applying=true; ed.render({blocks:toBlocks(synced)}).then(()=>setTimeout(()=>applying=false,200)); }
 async function switchPage(id){ if(id===curPage) return; clearTimeout(saveT); await saveEd().catch(()=>{}); curPage=id; localStorage.setItem("wbPage",id); page={}; renderTabs(); subPage(); }
 function savePages(l){ pages=l; renderTabs(); fs.setDoc(pidx(),{list:l}).catch(()=>{}); }
 function renderTabs(){ const cur=pages.find(p=>p.id===curPage)||pages[0];
@@ -1395,65 +1431,117 @@ $("#wbhide").addEventListener("click",()=>sideTog(false));
     const up=()=>{ document.body.classList.remove("dragging"); removeEventListener("pointermove",mv); removeEventListener("pointerup",up); };
     addEventListener("pointermove",mv); addEventListener("pointerup",up); }); } sideTog(localStorage.getItem("wbSide")!=="0");
 renderTabs();
-const pageData=p=>{ const b=p.b||{}, order=(p.order||[]).filter(id=>b[id]); Object.keys(b).forEach(id=>{ if(!order.includes(id)) order.push(id); }); return {order,b}; };
-// Firestore kennt keine verschachtelten Listen (Tabellen) und kein undefined: Tabelleninhalt als JSON-Text speichern
-const enc=v=>{ const d=JSON.parse(JSON.stringify(v.data||{})); if(v.type==="table"&&Array.isArray(d.content)){ d.contentJson=JSON.stringify(d.content); delete d.content; } return {type:v.type,data:d}; };
-const dec=v=>{ if(v&&v.type==="table"&&v.data&&typeof v.data.contentJson==="string"){ const d={...v.data}; try{ d.content=JSON.parse(d.contentJson); }catch(e){ d.content=[[""]]; } delete d.contentJson; return {type:v.type,data:d}; } return v; };
-const toBlocks=d=>d.order.map(id=>({id,...dec(d.b[id])}));
+// ---------- Freie Seite: Tiptap (ProseMirror) mit echten Tabellen ----------
+// Eine einzige Schreibfläche: Markieren über Absätze, Tabellenzellen und mehrere Tabellen hinweg funktioniert.
+// Gespeichert pro Absatz/Block (seiten/{id}: order + b.{id}.j als JSON-Text), damit gleichzeitiges Schreiben an verschiedenen Stellen erhalten bleibt.
+// Alte Editor.js-Inhalte werden beim ersten Öffnen umgewandelt; vorher wird eine Sicherung in seiten/{id}_alt gespeichert.
+let TTm=null, EXT=null;
+const rid=()=>Math.random().toString(36).slice(2,12);
+const isOld=v=>v&&typeof v.j!=="string"&&v.type;
+const dec=v=>{ if(v&&v.type==="table"&&v.data&&typeof v.data.contentJson==="string"){ const d={...v.data}; try{ d.content=JSON.parse(d.contentJson); }catch(e){ d.content=[[""]]; } return {type:v.type,data:d}; } return v; };
+function oldHTML(v){ v=dec(v); const d=v.data||{};
+  const item=it=>typeof it==="string"?it:(it?.content||"");
+  switch(v.type){
+    case "paragraph": return `<p>${d.text||""}</p>`;
+    case "header": { const h=d.level===3?3:2; return `<h${h}>${d.text||""}</h${h}>`; }
+    case "list": { const its=d.items||[];
+      if(d.style==="checklist") return `<ul data-type="taskList">${its.map(it=>`<li data-type="taskItem" data-checked="${!!(it.meta?.checked||it.checked)}"><p>${item(it)}</p></li>`).join("")}</ul>`;
+      const tag=d.style==="ordered"?"ol":"ul", rec=arr=>`<${tag}>${arr.map(it=>`<li><p>${item(it)}</p>${it.items?.length?rec(it.items):""}</li>`).join("")}</${tag}>`; return rec(its); }
+    case "table": { const c=d.content||[]; return `<table>${c.map((r,i)=>`<tr>${r.map(x=>i===0&&d.withHeadings?`<th><p>${x}</p></th>`:`<td><p>${x}</p></td>`).join("")}</tr>`).join("")}</table>`; }
+    case "quote": return `<blockquote><p>${d.text||""}</p></blockquote>`;
+    case "delimiter": return "<hr>";
+    default: return d.text?`<p>${d.text}</p>`:"<p></p>";
+  } }
+// Seite aus Firestore → einheitliche Form {order, b:{id:{j}}}
+function normalize(p){ const b=p.b||{}, order=(p.order||[]).filter(id=>b[id]); Object.keys(b).forEach(id=>{ if(!order.includes(id)) order.push(id); });
+  const out={order:[],b:{}};
+  for(const id of order){ const v=b[id];
+    if(!isOld(v)){ if(typeof v?.j==="string"){ out.order.push(id); out.b[id]={j:v.j}; } continue; }
+    const nodes=(TTm.generateJSON(oldHTML(v),EXT).content||[]); (nodes.length?nodes:[{type:"paragraph"}]).forEach((n,i)=>{ const k=i?rid():id; n.attrs={...(n.attrs||{}),bid:k}; out.order.push(k); out.b[k]={j:JSON.stringify(n)}; }); }
+  return out; }
+const hasOld=p=>Object.values(p.b||{}).some(isOld);
+const docFrom=d=>({type:"doc",content:d.order.length?d.order.map(id=>{ const n=JSON.parse(d.b[id].j); n.attrs={...(n.attrs||{}),bid:id}; return n; }):[{type:"paragraph"}]});
+async function migrateIfOld(){ if(!hasOld(page)) return; const pid=curPage;
+  await fs.setDoc(fs.doc(db,"seiten",pid+"_alt"),{...JSON.parse(JSON.stringify(page)),gesichert:Date.now()}).catch(()=>{}); // Sicherung
+  if(pid===curPage){ synced={order:[],b:{}}; await saveEd(true); } }
+function loadPage(){ if(!ed) return; synced=normalize(page); setDoc(docFrom(synced)); migrateIfOld(); }
+function setDoc(doc){ applying=true; const sel=ed.state.selection, f=ed.isFocused;
+  ed.commands.setContent(doc,false);
+  if(f){ const max=ed.state.doc.content.size; try{ ed.commands.setTextSelection({from:Math.min(sel.from,max),to:Math.min(sel.to,max)}); }catch{} }
+  setTimeout(()=>applying=false,50); }
 function initEditor(){
   if(edReady) return edReady;
   edReady=(async()=>{
-    for(const f of ["editorjs@2.31.7/dist/editorjs.umd.js","header@2.8.9/dist/header.umd.js","list@2.0.9/dist/editorjs-list.umd.js","table@2.4.6/dist/table.umd.js","quote@2.7.6/dist/quote.umd.js","delimiter@1.4.2/dist/delimiter.umd.js"]) await loadScript(EJ+f);
-    synced=pageData(page);
-    ed=new EditorJS({holder:"editor", minHeight:60, autofocus:false,
-      placeholder:"Schreib einfach los … „/“ für Überschrift, Liste, Checkliste, Tabelle · „@“ Person · „+“ Notiz verlinken",
-      data:{blocks:toBlocks(synced)},
-      tools:{
-        header:{class:Header,inlineToolbar:true,config:{levels:[2,3],defaultLevel:2},toolbox:[{title:"Überschrift",data:{level:2}},{title:"Kleine Überschrift",data:{level:3}}]},
-        list:{class:EditorjsList,inlineToolbar:true,config:{defaultStyle:"unordered"},toolbox:[{title:"Aufzählung",data:{style:"unordered"}},{title:"Nummerierte Liste",data:{style:"ordered"}},{title:"Checkliste",data:{style:"checklist"}}]},
-        table:{class:class extends Table{ static get sanitize(){ return {br:true,b:true,i:true,a:{href:true,target:true,rel:true}}; } },inlineToolbar:true,config:{rows:3,cols:3,withHeadings:true},toolbox:{title:"Tabelle"}},
-        quote:{class:Quote,inlineToolbar:true,toolbox:{title:"Zitat"}},
-        delimiter:{class:Delimiter,toolbox:{title:"Trennlinie"}}
-      },
-      i18n:{messages:{ui:{blockTunes:{toggler:{"Click to tune":"Einstellungen","or drag to move":"oder ziehen zum Verschieben"}},inlineToolbar:{converter:{"Convert to":"Umwandeln in"}},toolbar:{toolbox:{Add:"Hinzufügen"}},popover:{Filter:"Suchen","Nothing found":"Nichts gefunden","Convert to":"Umwandeln in"}},
-        toolNames:{Text:"Text",Bold:"Fett",Italic:"Kursiv",Link:"Link"},
-        tools:{link:{"Add a link":"Link einfügen"},table:{"With headings":"Mit Kopfzeile","Without headings":"Ohne Kopfzeile","Add column to left":"Spalte links","Add column to right":"Spalte rechts","Delete column":"Spalte löschen","Add row above":"Zeile oberhalb","Add row below":"Zeile unterhalb","Delete row":"Zeile löschen"},list:{Unordered:"Aufzählung",Ordered:"Nummeriert",Checklist:"Checkliste"},header:{"Heading 2":"Überschrift","Heading 3":"Kleine Überschrift"}},
-        blockTunes:{delete:{Delete:"Löschen","Click to delete":"Nochmal klicken zum Löschen"},moveUp:{"Move up":"Nach oben"},moveDown:{"Move down":"Nach unten"}}}},
-      onChange:()=>{ if(applying) return; lastLocal=Date.now(); clearTimeout(saveT); saveT=setTimeout(saveEd,700); }
-    });
-    await ed.isReady;
+    TTm=await import("./vendor/tiptap-2.27.3.js");
+    const {Editor,Extension,StarterKit,Table,TableRow,TableCell,TableHeader,TaskList,TaskItem,Placeholder,Link}=TTm;
+    const BID=Extension.create({name:"bid",addGlobalAttributes(){ return [{types:["paragraph","heading","bulletList","orderedList","taskList","table","blockquote","horizontalRule","codeBlock"],attributes:{bid:{default:null,keepOnSplit:false,parseHTML:()=>null,renderHTML:()=>({})}}}]; }});
+    EXT=[StarterKit.configure({heading:{levels:[2,3]}}),Table.configure({resizable:true}),TableRow,TableHeader,TableCell,TaskList,TaskItem.configure({nested:true}),
+      Placeholder.configure({placeholder:"Schreib einfach los … „/“ für Überschrift, Liste, Checkliste, Tabelle · „@“ Person · „+“ Notiz verlinken"}),
+      Link.configure({openOnClick:false,autolink:true}),BID];
+    synced=normalize(page);
+    ed=new Editor({element:$("#editor"),extensions:EXT,content:docFrom(synced),
+      onUpdate:()=>{ if(applying) return; lastLocal=Date.now(); clearTimeout(saveT); saveT=setTimeout(saveEd,700); edMenu(); },
+      onSelectionUpdate:()=>{ bars(); if(!applying) edMenu(); }, onBlur:()=>setTimeout(()=>{ amHide(); bars(); },150) });
+    migrateIfOld();
   })().catch(e=>{ console.error(e); $("#editor").innerHTML=`<p class="meta">Editor konnte nicht laden. Seite neu laden.</p>`; edReady=null; });
   return edReady;
 }
-async function saveEd(){
-  if(!ed) return; const out=await ed.save(), order=out.blocks.map(b=>b.id), patch={}, nb={};
-  out.blocks.forEach(b=>{ const v=enc(b); nb[b.id]=v; if(JSON.stringify(synced.b[b.id])!==JSON.stringify(v)) patch["b."+b.id]=v; });
-  synced.order.filter(id=>!nb[id]).forEach(id=>patch["b."+id]=fs.deleteField());
-  if(JSON.stringify(order)!==JSON.stringify(synced.order)) patch.order=order;
+// Jeder Block bekommt eine feste ID (für das Speichern pro Block)
+function giveIds(){ const tr=ed.state.tr, seen=new Set(); let ch=false;
+  ed.state.doc.forEach((n,off)=>{ let id=n.attrs.bid; if(!id||seen.has(id)){ id=rid(); tr.setNodeMarkup(off,undefined,{...n.attrs,bid:id}); ch=true; } seen.add(id); });
+  if(ch){ applying=true; ed.view.dispatch(tr.setMeta("addToHistory",false)); applying=false; } }
+async function saveEd(force){
+  if(!ed) return; giveIds(); const nodes=ed.getJSON().content||[], order=[], nb={}, patch={};
+  nodes.forEach(n=>{ const id=n.attrs.bid; order.push(id); nb[id]={j:JSON.stringify(n)}; if(synced.b[id]?.j!==nb[id].j) patch["b."+id]=nb[id]; });
+  Object.keys(page.b||{}).filter(id=>!nb[id]).forEach(id=>patch["b."+id]=fs.deleteField());
+  if(force||JSON.stringify(order)!==JSON.stringify(synced.order)) patch.order=order;
   if(!Object.keys(patch).length) return;
-  synced={order,b:nb}; patch.by=user; patch.at=Date.now();
-  await fs.updateDoc(pref(),patch).catch(()=>fs.setDoc(pref(),{order,b:nb,by:user,at:Date.now()}));
+  synced={order,b:nb}; patch.by=user; patch.at=Date.now(); patch.v=2;
+  await fs.updateDoc(pref(),patch).catch(()=>fs.setDoc(pref(),{order,b:nb,by:user,at:Date.now(),v:2}));
 }
 function applyRemote(){
-  if(!ed) return; const d=pageData(page);
+  if(!ed||hasOld(page)) return; const d=normalize(page);
   if(JSON.stringify(d)===JSON.stringify(synced)) return;
   if(Date.now()-lastLocal<2500){ clearTimeout(applyRemote.t); applyRemote.t=setTimeout(applyRemote,1500); return; } // nicht beim Tippen stören
-  synced=d; applying=true; const y=$("#v-prog .wbmain").scrollTop;
-  ed.render({blocks:toBlocks(d)}).then(()=>{ $("#v-prog .wbmain").scrollTop=y; setTimeout(()=>applying=false,200); });
+  synced=d; setDoc(docFrom(d));
 }
-// „@“ und „+“ im Editor
-$("#editor").addEventListener("input",()=>{
-  const sel=getSelection(); if(!sel.rangeCount||!sel.isCollapsed) return amHide();
-  const node=sel.anchorNode, off=sel.anchorOffset; if(node?.nodeType!==3) return amHide();
-  const t=trigger(node.textContent.slice(0,off)); if(!t) return amHide();
-  const r=sel.getRangeAt(0).getBoundingClientRect();
-  const put=x=>{ const rg=document.createRange(); rg.setStart(node,off-t.len); rg.setEnd(node,off); sel.removeAllRanges(); sel.addRange(rg);
-    const html=x.kind==="n"?`<a href="#n:${x.n.id}">📌 ${noteLabel(x.n)}</a>&nbsp;`:`<a href="#p:${x.p}">@${x.p}</a>&nbsp;`;
-    document.execCommand("insertHTML",false,html); };
+// „/“ Blöcke, „@“ Person, „+“ Notiz – Menü an der Schreibmarke
+const SLASH=[["Überschrift","type-h2",c=>c.setNode("heading",{level:2})],["Kleine Überschrift","type-h3",c=>c.setNode("heading",{level:3})],["Aufzählung","list-ul",c=>c.toggleBulletList()],["Nummerierte Liste","list-ol",c=>c.toggleOrderedList()],["Checkliste","check2-square",c=>c.toggleTaskList()],["Tabelle","table",c=>c.insertTable({rows:3,cols:3,withHeaderRow:true})],["Zitat","quote",c=>c.toggleBlockquote()],["Trennlinie","dash-lg",c=>c.setHorizontalRule()],["Text","text-paragraph",c=>c.setParagraph()]];
+function edMenu(){
+  const s=ed.state.selection; if(!s.empty) return amHide();
+  const $f=s.$from, before=$f.parent.textBetween(0,$f.parentOffset,"\n","￼"), pos=s.from, at=ed.view.coordsAtPos(pos), r={left:at.left,top:at.top,bottom:at.bottom,right:at.left};
+  const sl=before.match(/(^|\s)\/([^\s\/]{0,20})$/);
+  if(sl){ const q=sl[2].toLowerCase(), len=sl[2].length+1;
+    return amShow(r,"Block einfügen",SLASH.filter(x=>x[0].toLowerCase().includes(q)).map(([t,icon,fn])=>({html:`<sl-icon name="${icon}"></sl-icon><span>${t}</span>`,pick:()=>fn(ed.chain().focus().deleteRange({from:pos-len,to:pos})).run()}))); }
+  const t=trigger(before); if(!t) return amHide();
+  const put=x=>{ const href=x.kind==="n"?"#n:"+x.n.id:"#p:"+x.p, text=x.kind==="n"?"📌 "+(x.n.quote?"„"+shortQ(x.n)+"“":shortQ(x.n)):"@"+x.p;
+    ed.chain().focus().deleteRange({from:pos-t.len,to:pos}).insertContent([{type:"text",text,marks:[{type:"link",attrs:{href}}]},{type:"text",text:" "}]).unsetMark("link").run(); };
   amShow(r, t.ch==="@"?"Person erwähnen":"Notiz oder Zitat verlinken", t.ch==="@"?personItems(t.q,put):noteItems(t.q,put));
-});
-$("#editor").addEventListener("keydown",e=>{ amKey(e); },true);
-$("#editor").addEventListener("focusout",()=>setTimeout(amHide,150));
+}
+$("#editor").addEventListener("keydown",e=>{ if(am.on&&["ArrowDown","ArrowUp","Enter","Tab","Escape"].includes(e.key)){ amKey(e); e.preventDefault(); e.stopPropagation(); } },true);
+// Kleine Leisten: Tabelle bearbeiten, Text formatieren
+function bars(){
+  const tb=$("#tblbar"), fb=$("#fmtbar"); if(!ed||!ed.isFocused){ tb.classList.add("hidden"); fb.classList.add("hidden"); return; }
+  const inT=ed.isActive("table"); tb.classList.toggle("hidden",!inT);
+  if(inT){ let el=ed.view.domAtPos(ed.state.selection.from).node; el=(el.nodeType===3?el.parentElement:el)?.closest("table"); if(el){ const r=el.getBoundingClientRect(); tb.style.left=Math.max(8,r.left)+"px"; tb.style.top=Math.max(8,r.top-44)+"px"; } }
+  const s=ed.state.selection, txt=!s.empty&&!(s instanceof TTm.CellSelection);
+  fb.classList.toggle("hidden",!txt);
+  if(txt){ const a=ed.view.coordsAtPos(s.from); fb.style.left=Math.max(8,a.left)+"px"; fb.style.top=Math.max(8,a.top-46)+"px";
+    fb.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",ed.isActive(...{b:["bold"],i:["italic"],s:["strike"],h:["heading",{level:2}]}[b.dataset.f]))); }
+}
+$("#v-prog .wbmain").addEventListener("scroll",()=>ed&&bars());
+// Markieren über mehrere Tabellen hinweg (bzw. aus einer Tabelle heraus): normale Textauswahl statt Zellauswahl
+let dragA=null;
+$("#editor").addEventListener("mousedown",e=>{ if(!ed||e.button!==0) return dragA=null; const p=ed.view.posAtCoords({left:e.clientX,top:e.clientY}); dragA=p?{pos:p.pos,tbl:e.target.closest("table")}:null; },true);
+addEventListener("mouseup",()=>dragA=null);
+addEventListener("mousemove",e=>{ if(!dragA||!(e.buttons&1)||!ed) return; const el=document.elementFromPoint(e.clientX,e.clientY), tbl=el?.closest?.("#editor table")||null;
+  if(!dragA.tbl&&!tbl) return; if(tbl===dragA.tbl) return;
+  const h=ed.view.posAtCoords({left:e.clientX,top:e.clientY}); if(!h) return;
+  try{ const sel=TTm.TextSelection.create(ed.state.doc,dragA.pos,h.pos); ed.view.dispatch(ed.state.tr.setSelection(sel)); }catch{} });
+$("#tblbar").addEventListener("mousedown",e=>{ const b=e.target.closest("[data-t]"); if(!b) return; e.preventDefault(); const c=ed.chain().focus();
+  ({row:()=>c.addRowAfter(),col:()=>c.addColumnAfter(),drow:()=>c.deleteRow(),dcol:()=>c.deleteColumn(),head:()=>c.toggleHeaderRow(),merge:()=>c.mergeOrSplit(),del:()=>c.deleteTable()})[b.dataset.t]().run(); setTimeout(bars,0); });
+$("#fmtbar").addEventListener("mousedown",e=>{ const b=e.target.closest("[data-f]"); if(!b) return; e.preventDefault(); const c=ed.chain().focus();
+  ({b:()=>c.toggleBold(),i:()=>c.toggleItalic(),s:()=>c.toggleStrike(),h:()=>c.toggleHeading({level:2})})[b.dataset.f]().run(); setTimeout(bars,0); });
 $("#editor").addEventListener("click",e=>{ const a=e.target.closest('a[href^="#n:"]'); if(!a) return; e.preventDefault();
   const n=notes.find(x=>x.id===a.getAttribute("href").slice(3)); if(!n) return alert("Diese Notiz gibt es nicht mehr.");
   $("#filter").value=""; renderNotes(); show("read"); if(n.cfi) rendition?.display(n.cfi); setTimeout(()=>flashNote(n.id),300); });
