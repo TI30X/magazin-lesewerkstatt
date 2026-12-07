@@ -15,7 +15,7 @@ Das Buch liegt NICHT im Repo. Es wird einmal hochgeladen und liegt geschützt in
    ```
    Dann Zahnrad → Projekteinstellungen → „Web-App hinzufügen“ (`</>`) → den Block `firebaseConfig = {...}` kopieren und Claude schicken.
 2. **GitHub:** Claude legt das Repo an und schaltet GitHub Pages ein. Den Link schickst du Nikolai und Luca.
-3. In der App einmal „Vorarbeit-Zitate übernehmen“ klicken.
+3. Nach dem Anmelden einmal das Buch (.txt) hochladen.
 
 ## Benutzen (alle)
 1. Link öffnen, oben „Ich bin“ wählen, Gruppen-Code eingeben (nur beim ersten Mal).

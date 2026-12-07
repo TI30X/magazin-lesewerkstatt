@@ -138,7 +138,7 @@ body.split #reader{height:55vh}body.split #side{height:auto}
     <div class="actions"><button id="nsave">Speichern</button><button class="ghost" id="nai1">An ChatGPT</button><button class="ghost" id="nai2">An Claude</button></div>
     <hr>
     <div class="row"><select id="ftask"></select><select id="fperson"></select></div>
-    <div class="actions"><button class="ghost hidden" id="seed">Vorarbeit-Zitate übernehmen</button><button class="ghost" id="export">Alle Notizen als Text kopieren</button><button class="ghost" id="all-gpt">Alle an ChatGPT</button><button class="ghost" id="all-cl">Alle an Claude</button></div>
+    <div class="actions"><button class="ghost" id="export">Alle Notizen als Text kopieren</button><button class="ghost" id="all-gpt">Alle an ChatGPT</button><button class="ghost" id="all-cl">Alle an Claude</button></div>
     <div id="notes"></div>
   </section>
 </main>
@@ -398,29 +398,10 @@ $("#nsave").onclick = async ()=>{
 };
 
 
-// ---------- Vorarbeit als Startinhalt ----------
-const SEED = [
- ["Luca","kontext","Komisch, dass sie die Hunde mit reingeschnitten haben beim russischen Propagandasender.","Teil I, „Der Wetterreporter von Atschinsk“: Ironie gegen das Staatsfernsehen."],
- ["Luca","kontext","Die Ukraine ist doch selbst schuld an den vielen Toten! Warum gibt Selenskyj nicht einfach auf?","Teil I, Familienstreit: Die Mutter spricht Propagandasprache wörtlich nach (auch „Kiew“ statt „Kyjiw“)."],
- ["Luca","kontext","erklärte Mama rundheraus, dass das Massaker von Butscha fake sei.","Teil I, Autofahrt: Der Krieg zieht einen Graben durch die Familie."],
- ["Luca","kontext","Selbsthilfegruppe. Von Angehörigen, die ihre Liebsten an die russische Propaganda verloren haben.","Teil II: Propaganda als Verlust eines Familienmitglieds."],
- ["Nikolai","sprache","meine Mutter-Sprache, war nicht immer so entmündigend politisch.","Teil I, Kap. 1: Wortspiel Mutter-Sprache; früher waren die Wörter „treue Boten des Vertrauens“."],
- ["Nikolai","sprache","Seit unser eigener Russische-Spezialitäten-Laden, der Магазин, geschlossen wurde","Teil I, Kap. 1: kyrillisches Wort mitten im deutschen Text."],
- ["Nikolai","sprache","Also müsst ihr eure eigene Muttersprache vergessen?","Teil II: Ukrainer wechseln vom Russischen zum Ukrainischen; danach wird es „grabesstill“."],
- ["Nikolai","sprache","In der russischen Propaganda erzählen sie ja, dass sie dir hier sofort die Kehle dafür aufschlitzen","Teil II: Russisch sprechen in Kyjiw, Propaganda vs. Realität."],
- ["Timothy","wirkung","tragisch, zärtlich und komisch zugleich","Klappentext: Deutungsangebot des Verlags, kritisch prüfen."],
- ["Timothy","humor","Na und?! In Atschinsk sind es auch schon mal minus 50 Grad!","Teil I: Einstieg mit dem absurden Wetterbericht, Komik als Zugang zum ernsten Thema."],
- ["Timothy","humor","Papa, ich fahre nach Kyjiw.","Übergang Teil I zu II („Nichts als Rauch“): vom Familienkonflikt zur Kriegsrealität."]
-];
-$("#seed").onclick = async ()=>{
-  $("#seed").disabled = true;
-  for (const [i,[person,task,quote,note]] of SEED.entries()) await addNote({person,task,quote,note,page:"",para:null,created:Date.now()-1000*(SEED.length-i)});
-};
 function findPara(q){ if(!paras.length||!q) return null; const k=q.replace(/\s+/g," ").slice(0,40); const i=paras.findIndex(p=>p.t.includes(k)); return i<0?null:i; }
 
 // ---------- Notizliste ----------
 function renderNotes(){
-  $("#seed").classList.toggle("hidden", notes.length>0);
   notes.forEach(n=>{ if(n.para==null && n.quote){ const i=findPara(n.quote); if(i!=null) n.para=i; } });
   const ft=$("#ftask").value, fp=$("#fperson").value;
   const list = notes.filter(n=>(!ft||n.task===ft)&&(!fp||n.person===fp)).sort((a,b)=>b.created-a.created);
