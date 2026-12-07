@@ -1,13 +1,9 @@
-// Hier die Firebase-Konfiguration einfügen (siehe README.md, Schritt 2).
-// Solange hier null steht, speichert die App nur lokal im eigenen Browser.
-window.FIREBASE_CONFIG = null;
-/* Beispiel:
+// Firebase-Verbindung für die gemeinsamen Notizen (diese Werte sind kein Passwort).
 window.FIREBASE_CONFIG = {
-  apiKey: "AIza...",
-  authDomain: "dein-projekt.firebaseapp.com",
-  projectId: "dein-projekt",
-  storageBucket: "dein-projekt.appspot.com",
-  messagingSenderId: "123",
-  appId: "1:123:web:abc"
+  apiKey: "AIzaSyAsiuLFGcBJj5W1JoO54g-EUD4_HDHKGFQ",
+  authDomain: "magazin-lesewerkstatt-eed5a.firebaseapp.com",
+  projectId: "magazin-lesewerkstatt-eed5a",
+  storageBucket: "magazin-lesewerkstatt-eed5a.firebasestorage.app",
+  messagingSenderId: "176964594933",
+  appId: "1:176964594933:web:a12809cba7a7cebbe1a9bc"
 };
-*/
