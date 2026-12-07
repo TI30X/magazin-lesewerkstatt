@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Магазин · Lesewerkstatt</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=Literata:ital,opsz@0,7..72;1,7..72&display=swap');
+:root{--bg:#f3efe7;--card:#fffdf8;--ink:#1d2433;--mut:#6b6f7a;--acc:#b5532a;--acc2:#1d2433;--line:#e4ddd0;--hl:#ffe08a;--sh:0 1px 2px rgba(29,36,51,.06),0 8px 24px rgba(29,36,51,.06)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:center;padding:.8rem 1.4rem;background:var(--acc2);color:#f3efe7;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.brand{display:flex;align-items:baseline;gap:.6rem;margin-right:auto}
+.brand b{font:700 1.5rem Fraunces,serif;letter-spacing:.02em}
+.brand span{font-size:.8rem;opacity:.7}
+header label{font-size:.85rem;opacity:.95}
+header select{background:#2b3447;color:#fff;border-color:#3c475e}
+.lf{flex-basis:100%;font:italic .95rem Literata,serif;opacity:.85;border-top:1px solid #3c475e;padding-top:.5rem}
+.lf b{font-style:normal;font-family:Inter;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:#f0b48f;margin-right:.4rem}
+select,input,textarea,button{font:inherit}
+input,select,textarea{padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid #f0b48f;border-color:var(--acc)}
+button{padding:.45rem .85rem;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;cursor:pointer;font-weight:500;transition:.15s}
+button:hover{filter:brightness(1.08)}
+button.ghost{background:transparent;color:var(--acc)}
+header button.ghost{color:#f3efe7;border-color:#5a6680}
+.status{font-size:.75rem;padding:.2rem .6rem;border-radius:99px;background:#3c475e}
+.status.on{background:#2f6b45}
+nav{display:flex;gap:.2rem;background:#2b3447;padding:.2rem;border-radius:10px}
+nav button{background:transparent;border:0;color:#c9cfdb}
+nav button.active{background:var(--bg);color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);gap:1.2rem;padding:1.2rem;max-width:1440px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:1fr}#reader,#side{height:auto!important;max-height:75vh}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem;box-shadow:var(--sh)}
+h3{font:700 1.15rem Fraunces,serif;margin:.2rem 0 .6rem}
+#reader{height:calc(100vh - 215px);overflow:auto;font:1.06rem/1.75 Literata,Georgia,serif;padding:0 1rem}
+#reader p{margin:.2rem 0 .8rem;max-width:68ch}
+#reader p.hasnote{border-left:3px solid var(--acc);padding-left:.7rem;margin-left:-.85rem}
+#reader .pos{font:600 11px Inter;color:#b3a993;margin:1.4rem 0 .4rem;letter-spacing:.1em;text-transform:uppercase}
+mark{background:var(--hl);border-radius:3px;padding:0 1px} mark.find{background:#a9d6ff}
+#side{height:calc(100vh - 215px);overflow:auto}
+.note{border:1px solid var(--line);border-radius:12px;padding:.75rem .85rem;margin:.6rem 0;background:#fff}
+.note q{display:block;font:italic 1rem/1.55 Literata,serif;margin:.4rem 0;cursor:pointer;color:#2b3447}
+.note q:hover{color:var(--acc)}
+.meta{font-size:.78rem;color:var(--mut)}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:.05rem .5rem;border-radius:99px;background:#f6e3d6;color:var(--acc);margin-right:.4rem}
+.p-Timothy{color:#1f6aa8}.p-Nikolai{color:#2f7d4f}.p-Luca{color:#8a3fa0}
+.row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin:.4rem 0}
+.row>*{flex:1}
+.actions{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.5rem}
+.actions button{font-size:.8rem;padding:.25rem .6rem}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:.6rem;text-align:left;vertical-align:top}
+th{font:600 .8rem Inter;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.bar{height:8px;background:#ece5d8;border-radius:4px;overflow:hidden;margin-top:.3rem}.bar i{display:block;height:100%;background:var(--acc)}
+#selbtn{position:absolute;display:none;z-index:9;box-shadow:var(--sh)}
+.empty{color:var(--mut);text-align:center;padding:2.5rem 1rem;font-family:Literata,serif}
+.hidden{display:none!important}
+body.split main{grid-template-columns:1fr}
+body.split #reader{height:55vh}body.split #side{height:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.info ul{padding-left:1.1rem;margin:.3rem 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>Магазин</b><span>Lesewerkstatt zu Kapitelmans „Russische Spezialitäten“</span></div>
+  <label>Ich bin: <select id="me"></select></label>
+  <nav><button data-v="lesen" class="active">Lesen &amp; Notieren</button><button data-v="fortschritt">Fortschritt</button></nav>
+  <input type="file" id="file" accept=".txt" hidden><button class="ghost" onclick="document.getElementById('file').click()">Buch (.txt) laden</button>
+  <button class="ghost" id="splitbtn" title="Schmales Layout für Bildschirm-Teilung">◧ Teilen</button><span id="sync" class="status">nur lokal</span>
+  <div class="lf"><b>Leitfrage:</b> <span id="lftext"></span></div>
+</header>
+
+<button id="selbtn">✏️ Als Zitat notieren</button>
+
+<main id="v-lesen">
+  <section class="card">
+    <div class="row"><input id="q" style="flex:1 1 auto" placeholder="Im Buch suchen (z.B. Mama, Sprache, Krieg) …"><button id="qprev" class="ghost" style="flex:0 0 auto">▲</button><button id="qnext" class="ghost" style="flex:0 0 auto">▼</button><span id="qinfo" class="meta" style="flex:0 0 auto"></span></div>
+    <div id="reader"><div class="empty">Lade zuerst das Buch als .txt-Datei (oben „Buch laden“).<br>Die Datei bleibt nur in deinem Browser und wird nirgends hochgeladen.</div></div>
+  </section>
+  <section class="card" id="side">
+    <h3 style="margin-top:0">Neue Notiz</h3>
+    <textarea id="nq" rows="3" style="width:100%" placeholder="Zitat: Text im Buch markieren und „Als Zitat notieren“ klicken, oder hier einfügen"></textarea>
+    <div class="row"><select id="ntask"></select><input id="npage" placeholder="Seite im Buch" style="flex:0 0 110px"></div>
+    <textarea id="nn" rows="3" style="width:100%" placeholder="Deine Deutung / Notiz: Was zeigt die Stelle für die Leitfrage?"></textarea>
+    <div class="actions"><button id="nsave">Speichern</button><button class="ghost" id="nai1">An ChatGPT</button><button class="ghost" id="nai2">An Claude</button></div>
+    <hr>
+    <div class="row"><select id="ftask"></select><select id="fperson"></select></div>
+    <div class="actions"><button class="ghost hidden" id="seed">Vorarbeit-Zitate übernehmen</button><button class="ghost" id="export">Alle Notizen als Text kopieren</button><button class="ghost" id="all-gpt">Alle an ChatGPT</button><button class="ghost" id="all-cl">Alle an Claude</button></div>
+    <div id="notes"></div>
+  </section>
+</main>
+
+<main id="v-fortschritt" class="hidden" style="grid-template-columns:1fr;max-width:1100px">
+  <section class="card">
+    <h3 style="margin-top:0">Aufgaben und wer was erledigt hat</h3>
+    <p class="meta">Häkchen setzen kann jeder nur für sich selbst. Die Zahl zeigt, wie viele Notizen jemand zu dieser Aufgabe gemacht hat.</p>
+    <table id="prog"></table>
+  </section>
+  <section class="grid2 info">
+    <div class="card"><h3>Aufteilung (Vorschlag)</h3><ul>
+      <li><b class="p-Luca">Luca:</b> Kontext, Propaganda und Medien im Roman</li>
+      <li><b class="p-Nikolai">Nikolai:</b> Sprache, Mehrsprachigkeit, Zugehörigkeit</li>
+      <li><b class="p-Timothy">Timothy:</b> Erzählperspektive, Humor, Wirkung; führt die Deutung zusammen</li></ul>
+      <p class="meta">Alle lesen das ganze Buch, jede Person sammelt ca. 5 Belege. Frei tauschbar.</p></div>
+    <div class="card"><h3>Noch selbst suchen</h3><ul>
+      <li>Erste Reaktion der Familie auf den Kriegsbeginn</li>
+      <li>Eine Stelle mit dem Laden oder seinen Produkten</li>
+      <li>Der Schluss: Wird die Mutter „zurückgeholt“?</li></ul>
+      <p class="meta">Die .txt hat keine Seitenzahlen: Seite im gedruckten Buch nachschlagen und bei der Notiz eintragen.</p></div>
+    <div class="card"><h3>Produkt (Optionen)</h3><ul>
+      <li><b>A: Kulturclub-Diskussion</b> (ca. 10 Min.): jede Person vertritt ihren Schwerpunkt, am Ende gemeinsame Antwort. Eigenes Material: Mehrsprachigkeit in der Schweiz, eigene Erfahrungen, Streitfrage „Darf man über diesen Krieg lachen?“</li>
+      <li><b>B: Audioformat</b> (Podcast mit vorgelesenen Zitaten)</li></ul>
+      <p class="meta">Alles sind Vorschläge, bis die Gruppe und die Lehrperson zugestimmt haben.</p></div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script type="module">
+const LEITFRAGE = "Wie erzählt Kapitelman den Krieg als Konflikt innerhalb einer Familie, und wie prägen Sprache und Humor dabei die Frage, wo man hingehört?";
+const PEOPLE = ["Timothy","Nikolai","Luca"];
+const TASKS = [
+  ["leitfrage","Leitfrage festlegen",false],
+  ["kontext","Historischer Kontext & Propaganda",true],
+  ["sprache","Sprache & Zugehörigkeit",true],
+  ["humor","Erzählperspektive & Humor",true],
+  ["wirkung","Wirkung auf die Leser",true],
+  ["zitate","Zitate sammeln & Seitenzahlen nachtragen",false],
+  ["produkt","Produkt wählen (z.B. Kulturclub, 10 Min)",false],
+  ["material","Eigenes Material einbringen",true],
+  ["allgemein","Sonstiges",true]
+];
+const taskName = id => (TASKS.find(t=>t[0]===id)||[,id])[1];
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---------- Speicher (Firebase oder lokal) ----------
+let notes = [], progress = {}, db = null, fs = null;
+const LS = { get:k=>JSON.parse(localStorage.getItem(k)||"null"), set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)) };
+async function initStore(){
+  if (window.FIREBASE_CONFIG){
+    try{
+      const app = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+      fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+      db = fs.getFirestore(app.initializeApp(window.FIREBASE_CONFIG));
+      fs.onSnapshot(fs.collection(db,"notes"), snap=>{ notes = snap.docs.map(d=>({id:d.id,...d.data()})); renderAll(); },
+        e=>{ $("#sync").textContent="Fehler: "+e.code; });
+      fs.onSnapshot(fs.collection(db,"progress"), snap=>{ progress={}; snap.forEach(d=>progress[d.id]=d.data()); renderProg(); });
+      $("#sync").textContent="live geteilt"; $("#sync").classList.add("on");
+      return;
+    }catch(e){ console.error(e); $("#sync").textContent="Firebase-Fehler, nur lokal"; }
+  }
+  notes = LS.get("notes")||[]; progress = LS.get("progress")||{}; renderAll();
+}
+async function addNote(n){
+  if (db) await fs.addDoc(fs.collection(db,"notes"), n);
+  else { n.id = Date.now()+""; notes.push(n); LS.set("notes",notes); renderAll(); }
+}
+async function updNote(id, patch){
+  if (db) await fs.updateDoc(fs.doc(db,"notes",id), patch);
+  else { Object.assign(notes.find(n=>n.id===id),patch); LS.set("notes",notes); renderAll(); }
+}
+async function delNote(id){
+  if (db) await fs.deleteDoc(fs.doc(db,"notes",id));
+  else { notes = notes.filter(n=>n.id!==id); LS.set("notes",notes); renderAll(); }
+}
+async function setDone(person, task, val){
+  progress[person] = {...(progress[person]||{}), [task]:val};
+  if (db) await fs.setDoc(fs.doc(db,"progress",person), {[task]:val}, {merge:true});
+  else LS.set("progress",progress);
+  renderProg();
+}
+
+// ---------- Person ----------
+$("#lftext").textContent = LEITFRAGE;
+$("#me").innerHTML = PEOPLE.map(p=>`<option>${p}</option>`).join("");
+$("#me").value = localStorage.getItem("me")||PEOPLE[0];
+$("#me").onchange = e=>{ localStorage.setItem("me",e.target.value); renderProg(); };
+const me = ()=>$("#me").value;
+$("#ntask").innerHTML = TASKS.filter(t=>t[2]).map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("");
+$("#ftask").innerHTML = `<option value="">Alle Aufgaben</option>`+TASKS.filter(t=>t[2]).map(t=>`<option value="${t[0]}">${t[1]}</option>`).join("");
+$("#fperson").innerHTML = `<option value="">Alle Personen</option>`+PEOPLE.map(p=>`<option>${p}</option>`).join("");
+$("#ftask").onchange = $("#fperson").onchange = ()=>renderNotes();
+
+$("#splitbtn").onclick=()=>document.body.classList.toggle("split");
+// ---------- Ansicht wechseln ----------
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
+  $("#v-lesen").classList.toggle("hidden", b.dataset.v!=="lesen");
+  $("#v-fortschritt").classList.toggle("hidden", b.dataset.v!=="fortschritt");
+});
+
+// ---------- Buch ----------
+let paras = []; // {t, pos}
+function parseBook(raw){
+  const lines = raw.replace(/\r/g,"").split("\n");
+  const out = []; let cur = "", block = 1;
+  const flush = ()=>{ if(cur.trim()) out.push({t:cur.trim(), pos:block}); cur=""; };
+  lines.forEach((l,i)=>{
+    const s = l.trim();
+    if (!s){ block++; return; }
+    if (cur.endsWith("-") && /^[a-zäöüß]/.test(s)) cur = cur.slice(0,-1)+s; else cur += (cur?" ":"")+s;
+    if (s.length < 48 && /[.!?«»…:"“]$/.test(s)) flush();
+  });
+  flush(); return out;
+}
+function loadBook(raw){ paras = parseBook(raw); renderNotes(); renderBook(); }
+$("#file").onchange = async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const txt = await f.text();
+  try{ localStorage.setItem("book", txt); }catch{}
+  loadBook(txt);
+};
+if (localStorage.getItem("book")) loadBook(localStorage.getItem("book"));
+
+function markQuotes(text, i){
+  let h = esc(text);
+  notes.filter(n=>n.para===i && n.quote).forEach(n=>{
+    const q = esc(n.quote.trim()); if(q && h.includes(q)) h = h.replace(q, `<mark title="${esc(n.person+': '+taskName(n.task))}">${q}</mark>`);
+  });
+  return h;
+}
+function renderBook(){
+  if(!paras.length) return;
+  const noted = new Set(notes.map(n=>n.para));
+  let last = 0, html = "";
+  paras.forEach((p,i)=>{
+    if (p.pos !== last && p.pos % 10 === 0){ html += `<div class="pos">Abschnitt ${p.pos}</div>`; }
+    last = p.pos;
+    html += `<p data-i="${i}" class="${noted.has(i)?"hasnote":""}">${markQuotes(p.t,i)}</p>`;
+  });
+  $("#reader").innerHTML = html;
+  hits = []; if ($("#q").value) doSearch();
+}
+function goPara(i){
+  const el = $(`#reader p[data-i="${i}"]`); if(!el) return;
+  el.scrollIntoView({behavior:"smooth",block:"center"});
+  el.style.background="#fff6c8"; setTimeout(()=>el.style.background="",1500);
+}
+
+// ---------- Suche ----------
+let hits = [], hi = -1;
+function doSearch(){
+  document.querySelectorAll("mark.find").forEach(m=>m.replaceWith(...m.childNodes));
+  const q = $("#q").value.trim().toLowerCase(); hits = []; hi = -1;
+  if (q.length < 2){ $("#qinfo").textContent=""; return; }
+  paras.forEach((p,i)=>{ if(p.t.toLowerCase().includes(q)) hits.push(i); });
+  hits.forEach(i=>{
+    const el = $(`#reader p[data-i="${i}"]`);
+    const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");
+    el.innerHTML = el.innerHTML.replace(/(<[^>]+>)|([^<]+)/g,(m,tag,txt)=>tag?tag:txt.replace(re,x=>`<mark class="find">${x}</mark>`));
+  });
+  $("#qinfo").textContent = hits.length+" Treffer"; step(1);
+}
+function step(d){ if(!hits.length) return; hi=(hi+d+hits.length)%hits.length; $("#qinfo").textContent=`${hi+1}/${hits.length}`; goPara(hits[hi]); }
+let qt; $("#q").oninput = ()=>{ clearTimeout(qt); qt=setTimeout(()=>{ renderBook(); doSearch(); },300); };
+$("#q").onkeydown = e=>{ if(e.key==="Enter") step(e.shiftKey?-1:1); };
+$("#qnext").onclick=()=>step(1); $("#qprev").onclick=()=>step(-1);
+
+// ---------- Markieren ----------
+let selPara = null;
+document.addEventListener("mouseup", e=>{
+  if (e.target.id==="selbtn") return;
+  setTimeout(()=>{
+    const s = window.getSelection(), t = s.toString().trim();
+    const p = s.anchorNode && s.anchorNode.parentElement && s.anchorNode.parentElement.closest("#reader p");
+    if (!t || !p){ $("#selbtn").style.display="none"; return; }
+    const r = s.getRangeAt(0).getBoundingClientRect();
+    Object.assign($("#selbtn").style,{display:"block",left:(r.left+scrollX)+"px",top:(r.bottom+scrollY+6)+"px"});
+    selPara = +p.dataset.i;
+  },10);
+});
+$("#selbtn").onclick = ()=>{
+  $("#nq").value = window.getSelection().toString().trim().replace(/\s+/g," ");
+  $("#nq").dataset.para = selPara; $("#selbtn").style.display="none"; $("#nn").focus();
+};
+
+// ---------- KI-Links ----------
+function prompt(n){
+  return `Ich analysiere mit meiner Gruppe den Roman „Russische Spezialitäten“ von Dmitrij Kapitelman für ein Deutschprojekt.\n\nUnsere Leitfrage: ${LEITFRAGE}\n\nAspekt: ${taskName(n.task)}\n\nZitat: „${n.quote||""}“${n.page?` (S. ${n.page})`:""}\n\n${n.note?`Meine bisherige Deutung: ${n.note}\n\n`:""}Hilf mir, diese Stelle genauer zu analysieren: Welche sprachlichen/erzählerischen Mittel fallen auf, und was zeigt die Stelle für unsere Leitfrage? Stell mir auch eine Rückfrage, damit ich selbst weiterdenke.`;
+}
+// ChatGPT/Claude erlauben kein Einbetten in andere Seiten (Sicherheitssperre).
+// Darum: eigenes Fenster rechts daneben, mit deinem eigenen, eingeloggten Konto. Die App rückt nach links.
+function ai(n,which){
+  const url=(which==="gpt"?"https://chatgpt.com/?q=":"https://claude.ai/new?q=")+encodeURIComponent(prompt(n));
+  const W=screen.availWidth,H=screen.availHeight,w=Math.round(W*0.45);
+  const win=window.open(url,"ki-"+which,`popup,left=${W-w},top=0,width=${w},height=${H}`);
+  if(!win) { window.open(url,"_blank"); return; }
+  win.focus();
+  try{ window.moveTo(0,0); window.resizeTo(W-w,H); }catch{}
+  document.body.classList.add("split");
+}
+const formNote = ()=>({quote:$("#nq").value.trim(), task:$("#ntask").value, page:$("#npage").value.trim(), note:$("#nn").value.trim()});
+$("#nai1").onclick=()=>ai(formNote(),"gpt"); $("#nai2").onclick=()=>ai(formNote(),"claude");
+
+$("#nsave").onclick = async ()=>{
+  const n = formNote(); if(!n.quote && !n.note) return alert("Bitte Zitat oder Notiz eingeben.");
+  const pi = $("#nq").dataset.para;
+  Object.assign(n,{person:me(), para: pi!==undefined && pi!=="" ? +pi : null, created:Date.now()});
+  await addNote(n);
+  $("#nq").value=""; $("#nn").value=""; $("#npage").value=""; delete $("#nq").dataset.para;
+};
+
+
+// ---------- Vorarbeit als Startinhalt ----------
+const SEED = [
+ ["Luca","kontext","Komisch, dass sie die Hunde mit reingeschnitten haben beim russischen Propagandasender.","Teil I, „Der Wetterreporter von Atschinsk“: Ironie gegen das Staatsfernsehen."],
+ ["Luca","kontext","Die Ukraine ist doch selbst schuld an den vielen Toten! Warum gibt Selenskyj nicht einfach auf?","Teil I, Familienstreit: Die Mutter spricht Propagandasprache wörtlich nach (auch „Kiew“ statt „Kyjiw“)."],
+ ["Luca","kontext","erklärte Mama rundheraus, dass das Massaker von Butscha fake sei.","Teil I, Autofahrt: Der Krieg zieht einen Graben durch die Familie."],
+ ["Luca","kontext","Selbsthilfegruppe. Von Angehörigen, die ihre Liebsten an die russische Propaganda verloren haben.","Teil II: Propaganda als Verlust eines Familienmitglieds."],
+ ["Nikolai","sprache","meine Mutter-Sprache, war nicht immer so entmündigend politisch.","Teil I, Kap. 1: Wortspiel Mutter-Sprache; früher waren die Wörter „treue Boten des Vertrauens“."],
+ ["Nikolai","sprache","Seit unser eigener Russische-Spezialitäten-Laden, der Магазин, geschlossen wurde","Teil I, Kap. 1: kyrillisches Wort mitten im deutschen Text."],
+ ["Nikolai","sprache","Also müsst ihr eure eigene Muttersprache vergessen?","Teil II: Ukrainer wechseln vom Russischen zum Ukrainischen; danach wird es „grabesstill“."],
+ ["Nikolai","sprache","In der russischen Propaganda erzählen sie ja, dass sie dir hier sofort die Kehle dafür aufschlitzen","Teil II: Russisch sprechen in Kyjiw, Propaganda vs. Realität."],
+ ["Timothy","wirkung","tragisch, zärtlich und komisch zugleich","Klappentext: Deutungsangebot des Verlags, kritisch prüfen."],
+ ["Timothy","humor","Na und?! In Atschinsk sind es auch schon mal minus 50 Grad!","Teil I: Einstieg mit dem absurden Wetterbericht, Komik als Zugang zum ernsten Thema."],
+ ["Timothy","humor","Papa, ich fahre nach Kyjiw.","Übergang Teil I zu II („Nichts als Rauch“): vom Familienkonflikt zur Kriegsrealität."]
+];
+$("#seed").onclick = async ()=>{
+  $("#seed").disabled = true;
+  for (const [i,[person,task,quote,note]] of SEED.entries()) await addNote({person,task,quote,note,page:"",para:null,created:Date.now()-1000*(SEED.length-i)});
+};
+function findPara(q){ if(!paras.length||!q) return null; const k=q.replace(/\s+/g," ").slice(0,40); const i=paras.findIndex(p=>p.t.includes(k)); return i<0?null:i; }
+
+// ---------- Notizliste ----------
+function renderNotes(){
+  $("#seed").classList.toggle("hidden", notes.length>0);
+  notes.forEach(n=>{ if(n.para==null && n.quote){ const i=findPara(n.quote); if(i!=null) n.para=i; } });
+  const ft=$("#ftask").value, fp=$("#fperson").value;
+  const list = notes.filter(n=>(!ft||n.task===ft)&&(!fp||n.person===fp)).sort((a,b)=>b.created-a.created);
+  $("#notes").innerHTML = list.length ? list.map(n=>`
+    <div class="note" data-id="${n.id}">
+      <div class="meta"><span class="tag">${esc(taskName(n.task))}</span><b class="p-${esc(n.person)}">${esc(n.person)}</b> · ${new Date(n.created).toLocaleDateString("de-CH")}</div>
+      ${n.quote?`<q data-p="${n.para??""}" title="Im Buch anzeigen">${esc(n.quote)}</q>`:""}
+      <div class="row"><span class="meta" style="flex:0 0 auto">Seite:</span><input class="pg" value="${esc(n.page||"")}" placeholder="nachtragen" style="flex:0 0 90px"></div>
+      ${n.note?`<div>${esc(n.note)}</div>`:""}
+      <div class="actions"><button class="ghost b-gpt">ChatGPT</button><button class="ghost b-cl">Claude</button>${n.person===me()?`<button class="ghost b-del">Löschen</button>`:""}</div>
+    </div>`).join("") : `<div class="empty">Noch keine Notizen.</div>`;
+  $("#notes").querySelectorAll(".note").forEach(el=>{
+    const n = notes.find(x=>x.id===el.dataset.id);
+    const q = el.querySelector("q"); if(q) q.onclick=()=>{ if(q.dataset.p!=="") goPara(+q.dataset.p); };
+    el.querySelector(".pg").onchange = e=>updNote(n.id,{page:e.target.value.trim()});
+    el.querySelector(".b-gpt").onclick=()=>ai(n,"gpt");
+    el.querySelector(".b-cl").onclick=()=>ai(n,"claude");
+    const d = el.querySelector(".b-del"); if(d) d.onclick=()=>confirm("Notiz löschen?")&&delNote(n.id);
+  });
+}
+function allText(){
+  const ft=$("#ftask").value, fp=$("#fperson").value;
+  return TASKS.map(t=>{
+    const ns = notes.filter(n=>n.task===t[0]&&(!ft||n.task===ft)&&(!fp||n.person===fp)); if(!ns.length) return "";
+    return `## ${t[1]}\n`+ns.map(n=>`- ${n.quote?`„${n.quote}“ (S. ${n.page||"?"}) `:""}${n.note?`– ${n.note} `:""}[${n.person}]`).join("\n");
+  }).filter(Boolean).join("\n\n");
+}
+function aiAll(which){
+  const p = `Wir (Timothy, Nikolai, Luca) analysieren Kapitelmans Roman „Russische Spezialitäten“ für ein Deutschprojekt.\nLeitfrage: ${LEITFRAGE}\n\nHier sind unsere bisherigen Notizen und Zitate:\n\n${allText()}\n\nWas fällt dir auf? Wo fehlen Belege für unsere Leitfrage, und welche Deutungen sollten wir genauer begründen? Gib Hinweise, aber schreib uns keine fertigen Texte.`;
+  if (p.length > 7000){ navigator.clipboard.writeText(p); alert("Viele Notizen: Text ist kopiert. Im Chat einfach einfügen (Strg/Cmd+V)."); ai({quote:"",task:"allgemein"},which); return; }
+  const url=(which==="gpt"?"https://chatgpt.com/?q=":"https://claude.ai/new?q=")+encodeURIComponent(p);
+  const W=screen.availWidth,H=screen.availHeight,w=Math.round(W*0.45);
+  (window.open(url,"ki-"+which,`popup,left=${W-w},top=0,width=${w},height=${H}`)||window.open(url,"_blank"));
+}
+$("#all-gpt").onclick=()=>aiAll("gpt"); $("#all-cl").onclick=()=>aiAll("claude");
+$("#export").onclick = ()=>{
+  const txt = TASKS.map(t=>{
+    const ns = notes.filter(n=>n.task===t[0]); if(!ns.length) return "";
+    return `## ${t[1]}\n`+ns.map(n=>`- ${n.quote?`„${n.quote}“ (S. ${n.page||"?"}) `:""}${n.note?`– ${n.note} `:""}[${n.person}]`).join("\n");
+  }).filter(Boolean).join("\n\n");
+  navigator.clipboard.writeText(`# Notizen: Russische Spezialitäten\nLeitfrage: ${LEITFRAGE}\n\n`+txt).then(()=>alert("Kopiert! Jetzt z.B. in Word oder Google Docs einfügen."));
+};
+
+// ---------- Fortschritt ----------
+function renderProg(){
+  const cnt = (p,t)=>notes.filter(n=>n.person===p&&n.task===t).length;
+  let html = `<tr><th>Aufgabe</th>${PEOPLE.map(p=>`<th>${p}</th>`).join("")}</tr>`;
+  TASKS.filter(t=>t[0]!=="allgemein").forEach(t=>{
+    html += `<tr><td>${t[1]}</td>`+PEOPLE.map(p=>{
+      const done = !!(progress[p]||{})[t[0]], c = t[2]?cnt(p,t[0]):null;
+      return `<td><label><input type="checkbox" data-p="${p}" data-t="${t[0]}" ${done?"checked":""} ${p!==me()?"disabled":""}> ${done?"erledigt":"offen"}</label>${c!==null?` <span class="meta">· ${c} Notiz${c===1?"":"en"}</span>`:""}</td>`;
+    }).join("")+`</tr>`;
+  });
+  const total = TASKS.length-1;
+  html += `<tr><th>Gesamt</th>${PEOPLE.map(p=>{ const d=Object.values(progress[p]||{}).filter(Boolean).length; return `<td>${d}/${total}<div class="bar"><i style="width:${100*d/total}%"></i></div></td>`; }).join("")}</tr>`;
+  $("#prog").innerHTML = html;
+  $("#prog").querySelectorAll("input").forEach(c=>c.onchange=()=>setDone(c.dataset.p,c.dataset.t,c.checked));
+}
+function renderAll(){ renderNotes(); renderProg(); renderBook(); }
+function loadBookHook(){ renderAll(); }
+
+initStore();
+</script>
+</body>
+</html>
