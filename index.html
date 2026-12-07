@@ -1411,7 +1411,7 @@ function initEditor(){
       tools:{
         header:{class:Header,inlineToolbar:true,config:{levels:[2,3],defaultLevel:2},toolbox:[{title:"Überschrift",data:{level:2}},{title:"Kleine Überschrift",data:{level:3}}]},
         list:{class:EditorjsList,inlineToolbar:true,config:{defaultStyle:"unordered"},toolbox:[{title:"Aufzählung",data:{style:"unordered"}},{title:"Nummerierte Liste",data:{style:"ordered"}},{title:"Checkliste",data:{style:"checklist"}}]},
-        table:{class:Table,inlineToolbar:true,config:{rows:3,cols:3,withHeadings:true},toolbox:{title:"Tabelle"}},
+        table:{class:class extends Table{ static get sanitize(){ return {br:true,b:true,i:true,a:{href:true,target:true,rel:true}}; } },inlineToolbar:true,config:{rows:3,cols:3,withHeadings:true},toolbox:{title:"Tabelle"}},
         quote:{class:Quote,inlineToolbar:true,toolbox:{title:"Zitat"}},
         delimiter:{class:Delimiter,toolbox:{title:"Trennlinie"}}
       },
