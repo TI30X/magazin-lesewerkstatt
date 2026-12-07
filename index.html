@@ -69,7 +69,7 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 .gate h2{font:700 1.6rem Fraunces,serif}
 
 /* Seitenleiste (angeheftet links oder als Schublade) */
-#nav{width:248px;flex:0 0 248px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;transition:width .18s,flex-basis .18s}
+#nav{position:relative;width:var(--nw,248px);flex:0 0 var(--nw,248px);background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;transition:width .18s,flex-basis .18s}
 #navbody{display:flex;flex-direction:column;height:100%;min-height:0;font:14px/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
 #drawer::part(body){padding:.6rem}#drawer::part(header){display:none}
 .nvuser{display:flex;align-items:center;gap:.55rem;padding:.75rem .7rem .6rem}
@@ -362,6 +362,36 @@ button.orow:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .orow.off .otx b{color:var(--mut)}.orow.off .av{filter:grayscale(1);opacity:.6}
 #nav.col .orow{justify-content:center;padding:.3rem 0}#nav.col .orow .otx,#nav.col .orow .ost{display:none}
 #nav.col .nvuser{flex-direction:column}#nav.col .nvuser sl-tooltip{display:none}
+
+/* Seitenleiste: kein Querscrollen, Breite ziehbar */
+.nvlist{overflow-x:hidden}
+#navgrip{position:absolute;top:0;right:-4px;width:8px;height:100%;cursor:col-resize;z-index:5}
+#navgrip:hover,body.dragging #navgrip{background:color-mix(in srgb,var(--acc) 35%,transparent)}
+#nav.col #navgrip{display:none}
+body.dragging{user-select:none}
+.orw{position:relative}
+.orow small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.omsg{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:var(--side);color:var(--mut);border-radius:6px;padding:.3rem;display:none;line-height:0}
+.orw:hover .omsg{display:block}.omsg:hover{color:var(--acc)}
+#nav.col .omsg{display:none!important}
+/* Live-Zeiger */
+.ptrs{position:absolute;inset:0;pointer-events:none;z-index:7}
+#v-prog .pwrap{position:relative}
+.rptr{position:absolute;display:flex;align-items:flex-start;transition:left .9s linear,top .9s linear}
+.rptr b{background:var(--pc);color:#fff;font:600 .7rem Inter,sans-serif;border-radius:4px;padding:.05rem .35rem;margin:12px 0 0 -2px;white-space:nowrap}
+.rptr.flash{animation:pflash 1.4s ease 2}
+@keyframes pflash{0%,100%{transform:scale(1)}30%{transform:scale(1.6)}}
+/* Pinnwand */
+.nvpin{display:flex;align-items:center}.padd{margin-left:auto;border:0;background:none;color:var(--mut);padding:.1rem .3rem;line-height:0;border-radius:4px}.padd:hover{color:var(--acc);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.posts{white-space:normal;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:.5rem;padding:.2rem .5rem .6rem}
+.post{position:relative;border-radius:3px 3px 12px 3px;padding:.55rem .6rem .45rem;box-shadow:0 1px 2px rgba(0,0,0,.12),0 4px 10px rgba(0,0,0,.06);color:#2b2622;font:.8rem/1.4 Inter,sans-serif;min-height:74px;display:flex;flex-direction:column;gap:.2rem}
+.post.y{background:#FFF1A8}.post.p{background:#FFD6E0}.post.b{background:#CDEBFF}.post.g{background:#D5F5D0}
+.post.lfp{grid-column:1/-1;font:italic .8rem/1.45 Literata,serif}.post.lfp b{font:700 .62rem Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:.65;font-style:normal}
+.post .pt{outline:0;flex:1;white-space:pre-wrap;word-break:break-word}.post .pt:empty::before{content:"Wichtiges notieren …";opacity:.5}
+.post small{font-size:.62rem;opacity:.6}
+.pact{position:absolute;top:2px;right:2px;display:none;gap:1px}.post:hover .pact,.post:focus-within .pact{display:flex}
+.pact button{border:0;background:rgba(255,255,255,.6);color:#2b2622;border-radius:4px;padding:.15rem;line-height:0;font-size:.7rem}
+#nav.col .posts,#nav.col .nvpin{display:none}
 </style>
 </head>
 <body>
@@ -395,18 +425,19 @@ button.orow:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
       <button class="nvi" data-v="ki" title="KI fragen"><sl-icon name="stars"></sl-icon><span>KI fragen</span></button>
       <div class="nvsec">Gruppe</div>
       <div class="ogrp" id="online"></div>
+      <div class="nvsec nvpin">Pinnwand <button class="padd" id="padd" title="Zettel hinzufügen" aria-label="Zettel hinzufügen"><sl-icon name="plus-lg"></sl-icon></button></div>
+      <div class="posts" id="posts"><div class="post y lfp"><b>Leitfrage</b><span id="lf2"></span></div></div>
       <div class="nvsec">Hilfe</div>
       <button class="nvi" data-v="theme" title="Hell / Dunkel"><sl-icon name="moon-stars"></sl-icon><span>Dunkler Modus</span></button>
       <button class="nvi" data-v="help" title="Kurzanleitung"><sl-icon name="question-circle"></sl-icon><span>Kurzanleitung</span></button>
       <button class="nvi" data-v="logout" title="Abmelden"><sl-icon name="box-arrow-right"></sl-icon><span>Abmelden</span></button>
     </div>
-    <div class="nvlf"><b>Leitfrage</b><span id="lf2"></span></div>
     <button class="nvi nvcol" id="nvcol" title="Seitenleiste ein-/ausklappen"><sl-icon name="chevron-double-left"></sl-icon><span>Einklappen</span></button>
   </div>
 </sl-drawer>
 
 <main>
-  <aside id="nav" class="hidden"></aside>
+  <aside id="nav" class="hidden"><div id="navgrip" title="Breite ziehen"></div></aside>
   <section class="view" id="v-read">
     <div id="readwrap">
       <div class="rtool">
@@ -422,7 +453,7 @@ button.orow:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
         <span class="zoom" title="Schriftgrösse"><sl-icon-button name="dash-lg" label="Kleiner" id="zminus"></sl-icon-button><button id="zval" title="Zurück auf 100 %">100 %</button><sl-icon-button name="plus-lg" label="Grösser" id="zplus"></sl-icon-button></span>
       </div>
       <div id="reader">
-        <div id="viewer"></div>
+        <div id="viewer"></div><div class="ptrs" id="ptrs-read"></div>
         <button class="parrow l" id="prevp" aria-label="Vorherige Seite">‹</button>
         <button class="parrow r" id="nextp" aria-label="Nächste Seite">›</button>
         <div class="gate" id="gate"><h2>Das Buch</h2><p id="gmsg">Wird geladen …</p></div>
@@ -451,7 +482,7 @@ button.orow:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
     </aside>
   </section>
 
-  <section class="view hidden" id="v-prog"><div class="pwrap">
+  <section class="view hidden" id="v-prog"><div class="pwrap"><div class="ptrs" id="ptrs-prog"></div>
     <sl-button size="small" variant="text" id="back" class="nback"><sl-icon slot="prefix" name="arrow-left"></sl-icon>Zum Buch</sl-button>
     <div class="nicon">🗂️</div>
     <h1 class="ntitle">Arbeitsbereich</h1>
@@ -587,8 +618,9 @@ au.onAuthStateChanged(auth, u=>{
     e=>{ $("#dot").classList.remove("on"); console.error(e); });
   fs.onSnapshot(fs.doc(db,"progress","gruppe"), d=>{ progress=d.data()||{}; renderProg(); });
   fs.onSnapshot(fs.query(fs.collection(db,"chat"),fs.orderBy("at","desc"),fs.limit(200)), s=>{ chat=s.docs.map(d=>({id:d.id,...d.data()})); renderChat(); }, e=>console.warn("chat",e.code));
-  fs.onSnapshot(fs.collection(db,"online"), s=>{ const prevSeen=JSON.stringify(PEOPLE.map(p=>online[p]?.seen)); online={}; s.docs.forEach(d=>online[d.id]=d.data()); renderOnline(); renderTyping(); if(prevSeen!==JSON.stringify(PEOPLE.map(p=>online[p]?.seen))) renderChat(); }, e=>console.warn("online",e.code));
+  fs.onSnapshot(fs.collection(db,"online"), s=>{ const prevSeen=JSON.stringify(PEOPLE.map(p=>online[p]?.seen)); online={}; s.docs.forEach(d=>online[d.id]=d.data()); renderOnline(); renderPtrs(); renderTyping(); if(prevSeen!==JSON.stringify(PEOPLE.map(p=>online[p]?.seen))) renderChat(); }, e=>console.warn("online",e.code));
   fs.onSnapshot(pref(), d=>{ page=d.data()||{}; applyRemote(); }, e=>console.warn("seite",e.code));
+  fs.onSnapshot(postRef(), d=>{ posts=d.data()?.items||{}; renderPosts(); }, e=>console.warn("postits",e.code));
   ping();
   fs.onSnapshot(fs.collection(db,"dateien"), s=>{ files=s.docs.map(d=>({id:d.id,...d.data()})); renderFiles(); }, e=>console.warn("dateien",e.code));
   localStorage.removeItem("book"); fetchBook();
@@ -673,6 +705,7 @@ async function openBook(data){
     c.addStylesheet("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Literata:ital,opsz@0,7..72;1,7..72&display=swap");
     c.document.addEventListener("keydown",keyNav);
     c.document.addEventListener("wheel",wheelNav,{passive:false});
+    c.document.addEventListener("mousemove",e=>{ const fr=c.window.frameElement?.getBoundingClientRect(); if(fr) ptrMove("read",fr.left+e.clientX*scale,fr.top+e.clientY*scale); });
     let x0=null; c.document.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
     c.document.addEventListener("touchend",e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>50 && !c.window.getSelection().toString()) dx<0?rendition.next():rendition.prev(); x0=null; });
   });
@@ -697,7 +730,7 @@ function onMove(loc){
   if(book.locations.length()){
     const i=book.locations.locationFromCfi(loc.start.cfi), n=book.locations.length();
     $("#pageno").textContent=`Seite ${i+1} von ${n} · ${Math.round(100*loc.start.percentage)} %`;
-    myPos={cfi:loc.start.cfi,seite:i+1}; if($("#v-prog").classList.contains("hidden")) pingSoon();
+    myPos={cfi:loc.start.cfi,seite:i+1}; setTimeout(renderPtrs,50); if($("#v-prog").classList.contains("hidden")) pingSoon();
     if(!sliding) $("#slider").value=Math.round(1000*loc.start.percentage);
   }
 }
@@ -1110,6 +1143,7 @@ $("#chatwin").classList.toggle("min",!chatOpen);
 let online={}, where="liest im Buch";
 const isOn=p=>online[p]?.at && !online[p].off && Date.now()-online[p].at<120000;
 let myPos=null, pingT=null, lastPing=0;
+if(window.__KEY) window.__t={get myPos(){ return myPos; }}; // nur für Tests
 function ping(){ if(!user) return; clearTimeout(pingT); lastPing=Date.now();
   fs.setDoc(fs.doc(db,"online",user),{at:Date.now(),wo:where,off:false,...(myPos&&where.startsWith("liest")?myPos:{cfi:null,seite:null})}).catch(()=>{}); }
 function pingSoon(){ clearTimeout(pingT); pingT=setTimeout(ping,Math.max(0,4000-(Date.now()-lastPing))); } // höchstens alle 4 s
@@ -1125,20 +1159,64 @@ function renderOnline(){
   $("#conline").innerHTML=PEOPLE.filter(p=>p!==user&&isOn(p)).map(p=>`<span title="${p} ist online">${avw(p)}</span>`).join("");
   // Seitenleiste „Gruppe“: jede Person mit Status, Klick zeigt Details und springt zur Stelle
   const st=p=>isOn(p)?`<i class="ost on" title="online"></i>`:`<i class="ost">${online[p]?.at?ago(online[p].at):"noch nie"}</i>`;
-  $("#online").innerHTML=`<div class="orow on" title="${user} (du)">${ini(user)}<span class="otx"><b>${user} (du)</b><small>${esc(where||"online")}</small></span><i class="ost on"></i></div>`+PEOPLE.filter(p=>p!==user).map(p=>{ const o=online[p]||{}, on=isOn(p);
-    return `<sl-dropdown hoist placement="right-start" class="odd"><button slot="trigger" class="orow ${on?"on":"off"}" title="${p}">${ini(p)}<span class="otx"><b>${p}</b>${on?`<small>${esc(woShort(p))}</small>`:""}</span>${st(p)}</button>
-      <sl-menu><sl-menu-label>${p}</sl-menu-label><div class="odet">${esc(wo(p))}</div>
-      ${on&&o.cfi?`<sl-menu-item value="jump" data-p="${p}"><sl-icon slot="prefix" name="geo-alt"></sl-icon>Zu ${p}s Stelle im Buch</sl-menu-item>`:""}
-      ${on&&o.wo==="im Arbeitsbereich"?`<sl-menu-item value="prog"><sl-icon slot="prefix" name="kanban"></sl-icon>Arbeitsbereich öffnen</sl-menu-item>`:""}
-      <sl-menu-item value="chat" data-p="${p}"><sl-icon slot="prefix" name="chat-dots"></sl-icon>Nachricht an ${p}</sl-menu-item></sl-menu></sl-dropdown>`; }).join("");
+  $("#online").innerHTML=`<div class="orow on">${ini(user)}<span class="otx"><b>${user} (du)</b><small>${esc(where||"online")}</small></span><i class="ost on"></i></div>`+PEOPLE.filter(p=>p!==user).map(p=>{ const on=isOn(p);
+    return `<div class="orw"><button class="orow ${on?"on":"off"}" data-go="${p}" title="${on?"Zu "+p+" springen":p+" ist offline"}">${ini(p)}<span class="otx"><b>${p}</b>${on?`<small>${esc(woShort(p))}</small>`:""}</span>${st(p)}</button><button class="omsg" data-msg="${p}" title="Nachricht an ${p}" aria-label="Nachricht an ${p}"><sl-icon name="chat-dots"></sl-icon></button></div>`; }).join("");
   $("#ostack").innerHTML=PEOPLE.filter(p=>p!==user&&isOn(p)).map(p=>avw(p)).join("")||`<span class="meta">Gruppe</span>`;
   $("#grp").innerHTML=PEOPLE.map(p=>`<span class="ostat">${avw(p)}<span>${p}${p===user?" (du)":""}</span><span class="meta">${esc(p===user?where:wo(p))}</span></span>`).join("");
 }
-$("#online").addEventListener("sl-select",e=>{ const it=e.detail.item, p=it.dataset.p;
-  if(it.value==="jump"){ const c=online[p]?.cfi; show("read"); if(c) rendition?.display(c); }
-  if(it.value==="prog") show("prog");
-  if(it.value==="chat"){ setChat(true); const ta=$("#rnew"); ta.value=`@${p} `+ta.value; ta.focus(); }
+$("#online").addEventListener("click",e=>{
+  const m=e.target.closest("[data-msg]"); if(m){ const p=m.dataset.msg; setChat(true); const ta=$("#rnew"); ta.value=`@${p} `+ta.value; ta.focus(); return; }
+  const g=e.target.closest("[data-go]"); if(g) goTo(g.dataset.go);
 });
+// Zu einer Person springen und ihren Zeiger zeigen
+function goTo(p){ const o=online[p]; if(!o||!isOn(p)) return;
+  if(!navPinned()) $("#drawer").hide();
+  if(o.wo==="im Arbeitsbereich"){ show("prog"); const y=o.ptr?.v==="prog"?o.ptr.y:0; setTimeout(()=>{ $("#v-prog").scrollTo({top:Math.max(0,y-innerHeight/3),behavior:"smooth"}); flashPtr(p); },150); }
+  else if(o.cfi){ show("read"); $("#v-read").classList.remove("mnotes"); rendition?.display(o.cfi).then(()=>{ renderPtrs(); flashPtr(p); }); }
+}
+function flashPtr(p){ document.querySelectorAll(`.rptr[data-p="${p}"]`).forEach(el=>{ el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }); }
+// Live-Zeiger: eigene Mausposition (höchstens 1× pro Sekunde, nur wenn jemand anderes online ist)
+let ptrT=0, ptrNext=null;
+function ptrMove(v,cx,cy){
+  if(!user||!PEOPLE.some(p=>p!==user&&isOn(p))) return;
+  let d;
+  if(v==="read"){ const r=$("#viewer").getBoundingClientRect(); if(!r.width) return; d={v,x:+((cx-r.left)/r.width).toFixed(4),y:+((cy-r.top)/r.height).toFixed(4),sp:rendition?._spr||0}; }
+  else { const r=$("#v-prog .pwrap").getBoundingClientRect(); d={v,x:+((cx-r.left)/r.width).toFixed(4),y:Math.round(cy-r.top)}; }
+  ptrNext=d; if(ptrT) return;
+  ptrT=setTimeout(()=>{ ptrT=0; const q=ptrNext; if(!q) return; q.t=Date.now();
+    fs.setDoc(fs.doc(db,"online",user),{ptr:q,at:Date.now(),off:false,wo:where,...(q.v==="read"&&myPos?myPos:{})},{merge:true}).catch(()=>{}); },1000);
+}
+document.getElementById("reader").addEventListener("mousemove",e=>ptrMove("read",e.clientX,e.clientY));
+document.getElementById("v-prog").addEventListener("mousemove",e=>ptrMove("prog",e.clientX,e.clientY));
+const PCOL={Timothy:"#1f6aa8",Nikolai:"#2f7d4f",Luca:"#8a3fa0"};
+function renderPtrs(){
+  const live=p=>p!==user&&isOn(p)&&online[p].ptr&&Date.now()-online[p].ptr.t<60000;
+  const tag=(p,x,y)=>`<span class="rptr" data-p="${p}" style="left:${x}px;top:${y}px;--pc:${PCOL[p]}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l5.5 14 2-6 6-2z" fill="var(--pc)" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><b>${p}</b></span>`;
+  const rr=$("#reader").getBoundingClientRect(), vr=$("#viewer").getBoundingClientRect();
+  $("#ptrs-read").innerHTML=PEOPLE.filter(p=>live(p)&&online[p].ptr.v==="read"&&online[p].cfi&&online[p].cfi===myPos?.cfi).map(p=>{ const q=online[p].ptr; return tag(p,vr.left-rr.left+q.x*vr.width,vr.top-rr.top+q.y*vr.height); }).join("");
+  const pw=$("#v-prog .pwrap").getBoundingClientRect();
+  $("#ptrs-prog").innerHTML=PEOPLE.filter(p=>live(p)&&online[p].ptr.v==="prog").map(p=>{ const q=online[p].ptr; return tag(p,q.x*pw.width,q.y); }).join("");
+}
+// Pinnwand: gemeinsame Post-it-Zettel (Firestore seiten/postits)
+const PCOLS=["y","p","b","g"]; let posts={};
+const postRef=()=>fs.doc(db,"seiten","postits");
+function renderPosts(){
+  const box=$("#posts"), keep=box.querySelector(".lfp"); if(box.contains(document.activeElement)&&document.activeElement.isContentEditable) return;
+  box.innerHTML=""; box.append(keep);
+  Object.entries(posts).sort((a,b)=>a[1].at-b[1].at).forEach(([id,p])=>{ const d=document.createElement("div"); d.className="post "+(p.c||"y"); d.dataset.id=id;
+    d.innerHTML=`<div class="pt" contenteditable="true" spellcheck="false"></div><small>${esc(p.by||"")}</small><span class="pact"><button data-pc title="Farbe" aria-label="Farbe wechseln"><sl-icon name="palette"></sl-icon></button><button data-pdel title="Löschen" aria-label="Zettel löschen"><sl-icon name="x-lg"></sl-icon></button></span>`;
+    d.querySelector(".pt").textContent=p.t||""; box.append(d); });
+}
+$("#posts").addEventListener("focusout",e=>{ const t=e.target.closest(".pt"); if(!t) return; const id=t.closest(".post").dataset.id, v=t.textContent.trim();
+  if(!v){ fs.updateDoc(postRef(),{["items."+id]:fs.deleteField()}).catch(()=>{}); return; }
+  if(v!==posts[id]?.t) fs.updateDoc(postRef(),{["items."+id+".t"]:v,["items."+id+".by"]:user}).catch(()=>{}); setTimeout(renderPosts,50); });
+$("#posts").addEventListener("click",e=>{ const post=e.target.closest(".post"); if(!post?.dataset.id) return; const id=post.dataset.id;
+  if(e.target.closest("[data-pdel]")) fs.updateDoc(postRef(),{["items."+id]:fs.deleteField()}).catch(()=>{});
+  if(e.target.closest("[data-pc]")){ const c=PCOLS[(PCOLS.indexOf(posts[id]?.c||"y")+1)%PCOLS.length]; fs.updateDoc(postRef(),{["items."+id+".c"]:c}).catch(()=>{}); } });
+$("#padd").addEventListener("click",async()=>{ const id=Math.random().toString(36).slice(2,9);
+  posts[id]={t:"",c:PCOLS[Object.keys(posts).length%4],by:user,at:Date.now()}; renderPosts(); $(`.post[data-id="${id}"] .pt`)?.focus();
+  const it={t:"…",c:posts[id].c,by:user,at:posts[id].at};
+  try{ await fs.updateDoc(postRef(),{["items."+id]:it}); }catch{ await fs.setDoc(postRef(),{items:{[id]:it}},{merge:true}).catch(()=>{}); } });
 // ---------- Freie Seite (Editor.js): Text, Überschriften, Listen, Checklisten, Tabellen ----------
 // „/“ in einer leeren Zeile öffnet das Block-Menü (eingebaut in Editor.js). „@“ erwähnt, „+“ verlinkt eine Notiz.
 // Gespeichert in Firestore seiten/arbeitsbereich, pro Absatz: Wenn zwei gleichzeitig an verschiedenen Stellen schreiben, bleibt beides erhalten.
@@ -1273,6 +1351,11 @@ function applyNav(){
   document.body.classList.toggle("pinned",pin);
 }
 $("#ostack").onclick=()=>$("#drawer").show();
+const navW=+localStorage.getItem("navW")||248; $("#nav").style.setProperty("--nw",navW+"px");
+$("#navgrip").addEventListener("pointerdown",e=>{ if($("#nav").classList.contains("col")) return; e.preventDefault(); document.body.classList.add("dragging");
+  const mv=ev=>{ const w=Math.max(200,Math.min(440,ev.clientX)); $("#nav").style.setProperty("--nw",w+"px"); localStorage.setItem("navW",w); };
+  const up=()=>{ document.body.classList.remove("dragging"); removeEventListener("pointermove",mv); removeEventListener("pointerup",up); dispatchEvent(new Event("resize")); };
+  addEventListener("pointermove",mv); addEventListener("pointerup",up); });
 $("#pintog").onclick=()=>{ localStorage.setItem("navPin",navPinned()?"0":"1"); applyNav(); };
 const toggleCol=()=>{ const c=!$("#nav").classList.contains("col"); localStorage.setItem("navCol",c?"1":"0"); $("#nav").classList.toggle("col",c); };
 $("#nvcol").onclick=toggleCol;
