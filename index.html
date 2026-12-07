@@ -153,14 +153,43 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 #fbody .docx-wrapper{background:#f1f1ef;padding:12px}
 #fbody .fmsg{padding:3rem;text-align:center;color:var(--n-mut)}
 /* Chat + Online */
-#chat{max-height:420px;overflow:auto;border-top:1px solid var(--n-line)}
+/* Schwebender Gruppenchat */
+#chatwin{position:fixed;right:18px;bottom:18px;z-index:40;width:360px;height:min(520px,calc(100vh - 90px));background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(15,15,15,.22),0 0 0 1px rgba(15,15,15,.06);display:flex;flex-direction:column;overflow:hidden;font-size:.9rem;color:#37352f;--n-mut:rgba(55,53,47,.55);--n-line:rgba(55,53,47,.12);--n-hov:rgba(55,53,47,.06)}
+#chatwin.min{height:auto;width:auto;border-radius:99px}
+#chatwin.min .cbody{display:none}
+.chead{display:flex;align-items:center;gap:.5rem;padding:.6rem .9rem;cursor:pointer;user-select:none;border-bottom:1px solid var(--n-line)}
+#chatwin.min .chead{border:0;padding:.55rem 1rem}
+.chead .sp{flex:1}#chatwin.min .chead .sp{flex:0;margin-left:.2rem}
+#chatwin:not(.min) #carrow{transform:rotate(180deg)}
+.badge{background:#e03e3e;color:#fff;border-radius:99px;font-size:.7rem;font-weight:700;padding:0 .45rem;line-height:1.35rem;min-width:1.35rem;text-align:center}
+#conline{display:inline-flex;gap:.15rem}
+.cbody{flex:1;min-height:0;display:flex;flex-direction:column}
+#chat{flex:1;overflow:auto;padding:.2rem .5rem}
 #chat .day{font-size:.72rem;color:var(--n-mut);text-align:center;margin:.6rem 0 .2rem}
-#radd{position:relative}
-#lmenu{position:absolute;left:2.4rem;right:5.5rem;bottom:100%;margin-bottom:4px;background:#fff;border:1px solid var(--n-line);border-radius:8px;box-shadow:0 8px 24px rgba(15,15,15,.12);padding:.3rem;z-index:10;max-height:320px;overflow:auto}
-#lmenu .lh{font-size:.72rem;color:var(--n-mut);padding:.2rem .5rem}
-#lmenu .li{display:flex;gap:.5rem;align-items:baseline;padding:.35rem .5rem;border-radius:4px;cursor:pointer;font-size:.86rem}
-#lmenu .li.on,#lmenu .li:hover{background:var(--n-hov)}#lmenu .li i{font-style:normal;font-size:.7rem;font-weight:600;color:var(--tc);text-transform:uppercase;white-space:nowrap}
-#lmenu .li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chat .rem{padding:.4rem .3rem}
+#radd{display:flex;align-items:flex-end;gap:.3rem;padding:.5rem .6rem;border-top:1px solid var(--n-line)}
+#radd textarea{flex:1;border:1px solid var(--n-line);border-radius:10px;padding:.45rem .6rem;resize:none;max-height:140px;font-size:.9rem;outline:0}
+#radd sl-icon-button{font-size:1.2rem;color:#2383e2}
+.ment{background:rgba(35,131,226,.1);color:#2383e2;border-radius:3px;padding:0 .2rem;font-weight:500;text-decoration:none}
+@media(max-width:600px){#chatwin:not(.min){right:0;bottom:0;width:100vw;height:75vh;border-radius:14px 14px 0 0}}
+/* Menü für „+“ / „@“ */
+#amenu{position:fixed;z-index:60;width:340px;max-width:calc(100vw - 20px);background:#fff;border:1px solid rgba(55,53,47,.12);border-radius:8px;box-shadow:0 8px 24px rgba(15,15,15,.15);padding:.3rem;max-height:320px;overflow:auto;font-size:.86rem;color:#37352f}
+#amenu .lh{font-size:.72rem;color:rgba(55,53,47,.55);padding:.2rem .5rem}
+#amenu .li{display:flex;gap:.5rem;align-items:center;padding:.35rem .5rem;border-radius:4px;cursor:pointer}
+#amenu .li.on,#amenu .li:hover{background:rgba(55,53,47,.06)}#amenu .li i{font-style:normal;font-size:.7rem;font-weight:600;color:var(--tc);text-transform:uppercase;white-space:nowrap}
+#amenu .li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Freier Editor (Editor.js) */
+#editor{margin:1.4rem 0 .5rem;min-height:120px;font-size:1rem;line-height:1.6}
+#editor .ce-block__content,#editor .ce-toolbar__content{max-width:none}
+#editor .ce-paragraph{padding:.2em 0}
+#editor h2.ce-header{font:600 1.5rem Inter,system-ui,sans-serif;margin:.8rem 0 .2rem;padding:0}
+#editor h3.ce-header{font:600 1.2rem Inter,system-ui,sans-serif;margin:.6rem 0 .1rem;padding:0}
+#editor a[href^="#n:"]{background:#f1f1ef;border-radius:4px;padding:.05rem .35rem;color:#37352f;text-decoration:none;border-bottom:2px solid #b5532a;font-size:.92em}
+#editor a[href^="#p:"]{background:rgba(35,131,226,.1);color:#2383e2;border-radius:3px;padding:0 .2rem;text-decoration:none;font-weight:500}
+#editor .tc-table{font-size:.92rem}
+#editor .cdx-quote__text{min-height:0}
+#editor .cdx-quote__caption{display:none}
+.edsync{font-size:.75rem;color:rgba(55,53,47,.45);text-align:right;height:1rem}
 .nref{display:inline;background:#f1f1ef;border-radius:4px;padding:.05rem .35rem;color:var(--n-ink);text-decoration:none;border-bottom:2px solid var(--tc);cursor:pointer;font-size:.88rem}
 .nref:hover{background:#e9e7e1}
 .ostat{display:inline-flex;align-items:center;gap:.35rem;margin-right:.8rem;font-size:.85rem}
@@ -283,6 +312,8 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
       <span><b>L10</b>Projektende / Präsentation</span>
     </div>
 
+    <div id="editor"></div>
+
     <h2 class="nh">Aufgaben</h2>
     <div class="ndb">
       <div class="nrow nhead"><span></span><span><sl-icon name="fonts"></sl-icon>Aufgabe</span><span><sl-icon name="person"></sl-icon>Zuständig</span><span><sl-icon name="calendar3"></sl-icon>Fertig bis</span><span class="cstat"><sl-icon name="circle-half"></sl-icon>Status</span><span></span></div>
@@ -290,10 +321,6 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
       <label class="nadd"><sl-icon name="plus-lg"></sl-icon><input id="tnew" placeholder="Neu"></label>
     </div>
 
-    <h2 class="nh">Gruppenchat <span class="meta">„/“ oder „+“ tippen, um eine Notiz oder ein Zitat zu verlinken</span></h2>
-    <div id="chat"></div>
-    <form id="radd"><span id="rme"></span><textarea id="rnew" rows="1" placeholder="Nachricht an die Gruppe … (Enter = senden)"></textarea><sl-button size="small" type="submit" variant="primary">Senden</sl-button>
-      <div id="lmenu" class="hidden"></div></form>
 
     <h2 class="nh">Dateien <span class="meta">PDF, Word, PowerPoint, Bilder · nur für euch drei sichtbar</span></h2>
     <div id="files"></div>
@@ -326,6 +353,12 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
   <textarea id="pnote" rows="2" placeholder="Gedanke dazu (optional)"></textarea>
   <div class="acts"><sl-dropdown hoist placement="bottom-start"><sl-button slot="trigger" size="small" caret>🤖 KI</sl-button><sl-menu id="paimenu"><sl-menu-item value="gpt">ChatGPT schreiben lassen</sl-menu-item><sl-menu-item value="claude">Claude schreiben lassen</sl-menu-item></sl-menu></sl-dropdown><span class="sp"></span><sl-button size="small" variant="text" id="pcancel">Abbrechen</sl-button><sl-button size="small" variant="primary" id="psave">Speichern</sl-button></div>
 </div></sl-popup>
+<div id="chatwin" class="min">
+  <div class="chead" id="chead"><sl-icon name="chat-dots-fill"></sl-icon><b>Gruppenchat</b><span id="cbadge" class="badge hidden"></span><span id="conline"></span><span class="sp"></span><sl-icon name="chevron-up" id="carrow"></sl-icon></div>
+  <div class="cbody"><div id="chat"></div>
+    <form id="radd"><textarea id="rnew" rows="1" placeholder="Nachricht … (+ Notiz, @ Person)"></textarea><sl-icon-button name="send-fill" label="Senden" id="rsend"></sl-icon-button></form></div>
+</div>
+<div id="amenu" class="hidden"></div>
 <sl-dialog id="fview" label="Datei"><div id="fbody"></div></sl-dialog>
 <input type="file" id="fpick" class="hidden" accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg,.gif,.webp" multiple>
 
@@ -363,6 +396,7 @@ au.onAuthStateChanged(auth, u=>{
   fs.onSnapshot(fs.doc(db,"progress","gruppe"), d=>{ progress=d.data()||{}; renderProg(); });
   fs.onSnapshot(fs.query(fs.collection(db,"chat"),fs.orderBy("at","desc"),fs.limit(200)), s=>{ chat=s.docs.map(d=>({id:d.id,...d.data()})); renderChat(); }, e=>console.warn("chat",e.code));
   fs.onSnapshot(fs.collection(db,"online"), s=>{ online={}; s.docs.forEach(d=>online[d.id]=d.data()); renderOnline(); }, e=>console.warn("online",e.code));
+  fs.onSnapshot(pref(), d=>{ page=d.data()||{}; applyRemote(); }, e=>console.warn("seite",e.code));
   ping();
   fs.onSnapshot(fs.collection(db,"dateien"), s=>{ files=s.docs.map(d=>({id:d.id,...d.data()})); renderFiles(); }, e=>console.warn("dateien",e.code));
   localStorage.removeItem("book"); fetchBook();
@@ -710,7 +744,7 @@ $("#prodmenu").addEventListener("sl-select",e=>fs.setDoc(gref(),{produkt:{v:e.de
 let chat=[], refs=[];
 const shortQ=n=>{ const t=(n.quote||n.note||"").replace(/\s+/g," "); return t.length>42?t.slice(0,42)+"…":t; };
 const refHTML=id=>{ const n=notes.find(x=>x.id===id); return n?`<a class="nref" data-id="${id}" style="${tc(n.task)}" title="Im Buch zeigen">📌 ${esc(n.quote?"„"+shortQ(n)+"“":shortQ(n))}</a>`:`<span class="meta">(gelöschte Notiz)</span>`; };
-const fmtMsg=t=>esc(t).replace(/\[\[n:([\w-]+)\]\]/g,(_,id)=>refHTML(id));
+const fmtMsg=t=>esc(t).replace(/\[\[n:([\w-]+)\]\]/g,(_,id)=>refHTML(id)).replace(/(^|\s)@(Timothy|Nikolai|Luca)\b/g,'$1<span class="ment">@$2</span>');
 function renderChat(){
   const old=(progress.remarks||[]).map(r=>({...r,old:true})), M=[...old,...chat].sort((a,b)=>a.at-b.at);
   const el=$("#chat"), atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<40; let lastDay="";
@@ -718,46 +752,68 @@ function renderChat(){
     return sep+`<div class="rem">${ini(m.by)}<div class="rt"><b>${esc(m.by)}</b><span class="meta">${new Date(m.at).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})}</span><br>${fmtMsg(m.text)}</div>${m.by===user?`<sl-icon-button name="trash" label="Löschen" class="rdel" data-id="${m.id||""}" data-at="${m.at}"></sl-icon-button>`:""}</div>`; }).join("")
     :`<div class="meta" style="padding:.8rem .4rem">Noch keine Nachrichten. Schreib der Gruppe etwas!</div>`;
   if(atEnd||!renderChat.done){ el.scrollTop=el.scrollHeight; renderChat.done=true; }
-  $("#rme").innerHTML=user?ini(user):"";
+  badge();
 }
 const send=()=>{ let t=$("#rnew").value.trim(); if(!t) return;
   for(const r of refs) t=t.split(r.label).join(`[[n:${r.id}]]`);
   fs.addDoc(fs.collection(db,"chat"),{by:user,text:t,at:Date.now()}); $("#rnew").value=""; refs=[]; $("#rnew").style.height="auto"; };
 $("#radd").addEventListener("submit",e=>{ e.preventDefault(); send(); });
+$("#chat").addEventListener("click",e=>{ if(e.target.closest(".nref")&&innerWidth<600) setChat(false); },true);
 $("#chat").addEventListener("click",e=>{
   const r=e.target.closest(".nref"); if(r){ const n=notes.find(x=>x.id===r.dataset.id); if(!n) return; $("#filter").value=""; renderNotes(); show("read"); if(n.cfi) rendition?.display(n.cfi); setTimeout(()=>flashNote(n.id),300); return; }
   const b=e.target.closest(".rdel"); if(!b||!confirm("Nachricht löschen?")) return;
   if(b.dataset.id) fs.deleteDoc(fs.doc(db,"chat",b.dataset.id));
   else { const o=(progress.remarks||[]).find(x=>String(x.at)===b.dataset.at); if(o) fs.updateDoc(gref(),{remarks:fs.arrayRemove(o)}); }
 });
-// „/“ oder „+“ öffnet eine Liste der Notizen und Zitate (wie in Notion)
-let lm={on:false,i:0,list:[],start:0};
-function linkMenu(){
-  const ta=$("#rnew"), pos=ta.selectionStart, before=ta.value.slice(0,pos), m=before.match(/(^|\s)([\/+])([^\n\/+]{0,40})$/);
-  if(!m){ lm.on=false; $("#lmenu").classList.add("hidden"); return; }
-  const q=m[3].toLowerCase().trim(); lm.start=pos-m[3].length-1;
-  lm.list=notes.filter(n=>!q||(n.quote+" "+n.note+" "+catName(n.task)+" "+n.person).toLowerCase().includes(q)).sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,8);
-  lm.on=true; lm.i=Math.min(lm.i,Math.max(0,lm.list.length-1));
-  $("#lmenu").innerHTML=`<div class="lh">Notiz oder Zitat verlinken</div>`+(lm.list.length?lm.list.map((n,i)=>`<div class="li ${i===lm.i?"on":""}" data-i="${i}" style="${tc(n.task)}"><i>${SHORT[n.task]||""}</i><span>${esc(n.quote?"„"+shortQ(n)+"“":shortQ(n))}</span><span class="meta">${esc(n.person)}</span></div>`).join(""):`<div class="li meta">Keine passende Notiz</div>`);
-  $("#lmenu").classList.remove("hidden");
+// ---------- Auswahlmenü für „+“ (Notiz/Zitat verlinken) und „@“ (Person erwähnen) ----------
+// Gemeinsam für Chat und Editor. items: [{html, pick()}]
+const am={on:false,i:0,items:[]};
+function amShow(rect,title,items){
+  am.items=items; am.on=true; am.i=Math.min(am.i,Math.max(0,items.length-1));
+  const m=$("#amenu"); m.innerHTML=`<div class="lh">${title}</div>`+(items.length?items.map((it,i)=>`<div class="li ${i===am.i?"on":""}" data-i="${i}" ${it.style?`style="${it.style}"`:""}>${it.html}</div>`).join(""):`<div class="li meta">Nichts gefunden</div>`);
+  m.classList.remove("hidden");
+  const h=m.offsetHeight, w=m.offsetWidth, below=rect.bottom+6+h<innerHeight;
+  m.style.left=Math.max(10,Math.min(innerWidth-w-10,rect.left))+"px"; m.style.top=(below?rect.bottom+6:Math.max(10,rect.top-h-6))+"px";
 }
-function pickLink(i){
-  const n=lm.list[i]; if(!n) return; const ta=$("#rnew"), label=`📌„${shortQ(n)}“`;
-  refs.push({label,id:n.id});
-  ta.value=ta.value.slice(0,lm.start)+label+" "+ta.value.slice(ta.selectionStart);
-  const p=lm.start+label.length+1; ta.setSelectionRange(p,p); ta.focus(); lm.on=false; $("#lmenu").classList.add("hidden");
+function amHide(){ am.on=false; am.i=0; $("#amenu").classList.add("hidden"); }
+function amKey(e){ if(!am.on) return false;
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); am.i=(am.i+(e.key==="ArrowDown"?1:-1)+am.items.length)%Math.max(1,am.items.length); $("#amenu").querySelectorAll(".li").forEach((x,i)=>x.classList.toggle("on",i===am.i)); return true; }
+  if((e.key==="Enter"||e.key==="Tab")&&am.items.length){ e.preventDefault(); e.stopPropagation(); am.items[am.i].pick(); amHide(); return true; }
+  if(e.key==="Escape"){ amHide(); return true; }
+  return false; }
+$("#amenu").addEventListener("mousedown",e=>{ const li=e.target.closest(".li[data-i]"); if(li){ e.preventDefault(); am.items[+li.dataset.i].pick(); amHide(); } });
+const noteLabel=n=>esc(n.quote?"„"+shortQ(n)+"“":shortQ(n));
+const noteItems=(q,pick)=>notes.filter(n=>!q||(n.quote+" "+n.note+" "+catName(n.task)+" "+n.person).toLowerCase().includes(q)).sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,8)
+  .map(n=>({style:tc(n.task),html:`<i>${SHORT[n.task]||""}</i><span>${noteLabel(n)}</span><span class="meta">${esc(n.person)}</span>`,pick:()=>pick({kind:"n",n})}));
+const personItems=(q,pick)=>PEOPLE.filter(p=>p.toLowerCase().startsWith(q)).map(p=>({html:`${ini(p)}<span>${p}</span><span class="meta">${isOn(p)?"online":""}</span>`,pick:()=>pick({kind:"p",p})}));
+function trigger(before){ const m=before.match(/(^|\s)([@+])([^\s@+]{0,30})$/); if(!m) return null; return {ch:m[2],q:m[3].toLowerCase(),len:m[3].length+1}; }
+
+// Chat: „+“ oder „/“ → Notiz, „@“ → Person
+function chatMenu(){
+  const ta=$("#rnew"), pos=ta.selectionStart, t=trigger(ta.value.slice(0,pos).replace(/(^|\s)\/(\S*)$/,"$1+$2"));
+  if(!t) return amHide();
+  const put=x=>{ const label=x.kind==="n"?`📌„${shortQ(x.n)}“`:"@"+x.p; if(x.kind==="n") refs.push({label,id:x.n.id});
+    ta.value=ta.value.slice(0,pos-t.len)+label+" "+ta.value.slice(pos); const p=pos-t.len+label.length+1; ta.setSelectionRange(p,p); ta.focus(); };
+  const r=ta.getBoundingClientRect();
+  amShow({left:r.left,top:r.top,bottom:r.top-9999}, t.ch==="@"?"Person erwähnen":"Notiz oder Zitat verlinken", t.ch==="@"?personItems(t.q,put):noteItems(t.q,put));
+  const m=$("#amenu"); m.style.top=Math.max(10,r.top-m.offsetHeight-6)+"px";
 }
-$("#rnew").addEventListener("input",e=>{ e.target.style.height="auto"; e.target.style.height=e.target.scrollHeight+"px"; linkMenu(); });
-$("#rnew").addEventListener("keydown",e=>{
-  if(lm.on&&lm.list.length){
-    if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); lm.i=(lm.i+(e.key==="ArrowDown"?1:-1)+lm.list.length)%lm.list.length; linkMenu(); return; }
-    if(e.key==="Enter"||e.key==="Tab"){ e.preventDefault(); pickLink(lm.i); return; }
-  }
-  if(e.key==="Escape"){ lm.on=false; $("#lmenu").classList.add("hidden"); return; }
-  if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send(); }
-});
-$("#lmenu").addEventListener("mousedown",e=>{ const li=e.target.closest(".li[data-i]"); if(li){ e.preventDefault(); pickLink(+li.dataset.i); } });
-$("#rnew").addEventListener("blur",()=>setTimeout(()=>{ lm.on=false; $("#lmenu").classList.add("hidden"); },150));
+$("#rnew").addEventListener("input",e=>{ e.target.style.height="auto"; e.target.style.height=e.target.scrollHeight+"px"; chatMenu(); });
+$("#rnew").addEventListener("keydown",e=>{ if(amKey(e)) return; if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send(); } });
+$("#rnew").addEventListener("blur",()=>setTimeout(amHide,150));
+$("#rsend").onclick=()=>send();
+
+// Chat-Fenster: einklappbar, merkt sich den Zustand, zählt Ungelesenes
+let chatOpen=localStorage.getItem("chatOpen")==="1";
+const seenKey=()=>"chatSeen-"+user;
+function setChat(o){ chatOpen=o; localStorage.setItem("chatOpen",o?"1":"0"); $("#chatwin").classList.toggle("min",!o); if(o){ renderChat.done=false; renderChat(); setTimeout(()=>$("#rnew").focus(),50); } badge(); }
+$("#chead").onclick=()=>setChat(!chatOpen);
+function badge(){
+  if(!user) return; if(chatOpen&&document.visibilityState==="visible") localStorage.setItem(seenKey(),Date.now());
+  const seen=+localStorage.getItem(seenKey())||0, n=chat.filter(m=>m.by!==user&&m.at>seen).length;
+  $("#cbadge").textContent=n; $("#cbadge").classList.toggle("hidden",!n);
+}
+$("#chatwin").classList.toggle("min",!chatOpen);
 
 // ---------- Wer ist online? ----------
 let online={}, where="liest im Buch";
@@ -765,12 +821,79 @@ const isOn=p=>online[p]?.at && Date.now()-online[p].at<120000;
 function ping(){ if(user) fs.setDoc(fs.doc(db,"online",user),{at:Date.now(),wo:where}).catch(()=>{}); }
 function setWhere(w){ if(w===where) return; where=w; ping(); }
 setInterval(ping,45000); setInterval(renderOnline,30000);
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") ping(); else if(user) fs.setDoc(fs.doc(db,"online",user),{at:0,wo:where}).catch(()=>{}); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ ping(); badge(); } else if(user) fs.setDoc(fs.doc(db,"online",user),{at:0,wo:where}).catch(()=>{}); });
 function renderOnline(){
   const avw=p=>`<span class="avw ${isOn(p)?"on":""}">${ini(p)}</span>`;
+  $("#conline").innerHTML=PEOPLE.filter(p=>p!==user&&isOn(p)).map(p=>`<span title="${p} ist online">${avw(p)}</span>`).join("");
   $("#online").innerHTML=PEOPLE.filter(p=>p!==user).map(p=>`<span title="${p}: ${isOn(p)?esc(online[p].wo):"offline"}">${avw(p)}</span>`).join("");
   $("#grp").innerHTML=PEOPLE.map(p=>`<span class="ostat">${avw(p)}<span>${p}${p===user?" (du)":""}</span><span class="meta">${isOn(p)||p===user?esc(p===user?where:online[p].wo):"offline"}</span></span>`).join("");
 }
+// ---------- Freie Seite (Editor.js): Text, Überschriften, Listen, Checklisten, Tabellen ----------
+// „/“ in einer leeren Zeile öffnet das Block-Menü (eingebaut in Editor.js). „@“ erwähnt, „+“ verlinkt eine Notiz.
+// Gespeichert in Firestore seiten/arbeitsbereich, pro Absatz: Wenn zwei gleichzeitig an verschiedenen Stellen schreiben, bleibt beides erhalten.
+const EJ="https://cdn.jsdelivr.net/npm/@editorjs/";
+let ed=null, edReady=null, page={}, synced={order:[],b:{}}, lastLocal=0, applying=false, saveT=null;
+const pref=()=>fs.doc(db,"seiten","arbeitsbereich");
+const pageData=p=>{ const b=p.b||{}, order=(p.order||[]).filter(id=>b[id]); Object.keys(b).forEach(id=>{ if(!order.includes(id)) order.push(id); }); return {order,b}; };
+const toBlocks=d=>d.order.map(id=>({id,...d.b[id]}));
+function initEditor(){
+  if(edReady) return edReady;
+  edReady=(async()=>{
+    for(const f of ["editorjs@2.31.7/dist/editorjs.umd.js","header@2.8.9/dist/header.umd.js","list@2.0.9/dist/editorjs-list.umd.js","table@2.4.6/dist/table.umd.js","quote@2.7.6/dist/quote.umd.js","delimiter@1.4.2/dist/delimiter.umd.js"]) await loadScript(EJ+f);
+    synced=pageData(page);
+    ed=new EditorJS({holder:"editor", minHeight:60, autofocus:false,
+      placeholder:"Schreib einfach los … „/“ für Überschrift, Liste, Checkliste oder Tabelle · „@“ erwähnt jemanden · „+“ verlinkt eine Notiz",
+      data:{blocks:toBlocks(synced)},
+      tools:{
+        header:{class:Header,inlineToolbar:true,config:{levels:[2,3],defaultLevel:2},toolbox:[{title:"Überschrift",data:{level:2}},{title:"Kleine Überschrift",data:{level:3}}]},
+        list:{class:EditorjsList,inlineToolbar:true,config:{defaultStyle:"unordered"},toolbox:[{title:"Aufzählung",data:{style:"unordered"}},{title:"Nummerierte Liste",data:{style:"ordered"}},{title:"Checkliste",data:{style:"checklist"}}]},
+        table:{class:Table,inlineToolbar:true,config:{rows:3,cols:3,withHeadings:true},toolbox:{title:"Tabelle"}},
+        quote:{class:Quote,inlineToolbar:true,toolbox:{title:"Zitat"}},
+        delimiter:{class:Delimiter,toolbox:{title:"Trennlinie"}}
+      },
+      i18n:{messages:{ui:{blockTunes:{toggler:{"Click to tune":"Einstellungen","or drag to move":"oder ziehen zum Verschieben"}},inlineToolbar:{converter:{"Convert to":"Umwandeln in"}},toolbar:{toolbox:{Add:"Hinzufügen"}},popover:{Filter:"Suchen","Nothing found":"Nichts gefunden","Convert to":"Umwandeln in"}},
+        toolNames:{Text:"Text",Bold:"Fett",Italic:"Kursiv",Link:"Link"},
+        tools:{link:{"Add a link":"Link einfügen"},table:{"With headings":"Mit Kopfzeile","Without headings":"Ohne Kopfzeile","Add column to left":"Spalte links","Add column to right":"Spalte rechts","Delete column":"Spalte löschen","Add row above":"Zeile oberhalb","Add row below":"Zeile unterhalb","Delete row":"Zeile löschen"},list:{Unordered:"Aufzählung",Ordered:"Nummeriert",Checklist:"Checkliste"},header:{"Heading 2":"Überschrift","Heading 3":"Kleine Überschrift"}},
+        blockTunes:{delete:{Delete:"Löschen","Click to delete":"Nochmal klicken zum Löschen"},moveUp:{"Move up":"Nach oben"},moveDown:{"Move down":"Nach unten"}}}},
+      onChange:()=>{ if(applying) return; lastLocal=Date.now(); clearTimeout(saveT); saveT=setTimeout(saveEd,700); }
+    });
+    await ed.isReady;
+  })().catch(e=>{ console.error(e); $("#editor").innerHTML=`<p class="meta">Editor konnte nicht laden. Seite neu laden.</p>`; edReady=null; });
+  return edReady;
+}
+async function saveEd(){
+  if(!ed) return; const out=await ed.save(), order=out.blocks.map(b=>b.id), patch={}, nb={};
+  out.blocks.forEach(b=>{ const v={type:b.type,data:b.data}; nb[b.id]=v; if(JSON.stringify(synced.b[b.id])!==JSON.stringify(v)) patch["b."+b.id]=v; });
+  synced.order.filter(id=>!nb[id]).forEach(id=>patch["b."+id]=fs.deleteField());
+  if(JSON.stringify(order)!==JSON.stringify(synced.order)) patch.order=order;
+  if(!Object.keys(patch).length) return;
+  synced={order,b:nb}; patch.by=user; patch.at=Date.now();
+  await fs.updateDoc(pref(),patch).catch(()=>fs.setDoc(pref(),{order,b:nb,by:user,at:Date.now()}));
+}
+function applyRemote(){
+  if(!ed) return; const d=pageData(page);
+  if(JSON.stringify(d)===JSON.stringify(synced)) return;
+  if(Date.now()-lastLocal<2500){ clearTimeout(applyRemote.t); applyRemote.t=setTimeout(applyRemote,1500); return; } // nicht beim Tippen stören
+  synced=d; applying=true; const y=$("#v-prog").scrollTop;
+  ed.render({blocks:toBlocks(d)}).then(()=>{ $("#v-prog").scrollTop=y; setTimeout(()=>applying=false,200); });
+}
+// „@“ und „+“ im Editor
+$("#editor").addEventListener("input",()=>{
+  const sel=getSelection(); if(!sel.rangeCount||!sel.isCollapsed) return amHide();
+  const node=sel.anchorNode, off=sel.anchorOffset; if(node?.nodeType!==3) return amHide();
+  const t=trigger(node.textContent.slice(0,off)); if(!t) return amHide();
+  const r=sel.getRangeAt(0).getBoundingClientRect();
+  const put=x=>{ const rg=document.createRange(); rg.setStart(node,off-t.len); rg.setEnd(node,off); sel.removeAllRanges(); sel.addRange(rg);
+    const html=x.kind==="n"?`<a href="#n:${x.n.id}">📌 ${noteLabel(x.n)}</a>&nbsp;`:`<a href="#p:${x.p}">@${x.p}</a>&nbsp;`;
+    document.execCommand("insertHTML",false,html); };
+  amShow(r, t.ch==="@"?"Person erwähnen":"Notiz oder Zitat verlinken", t.ch==="@"?personItems(t.q,put):noteItems(t.q,put));
+});
+$("#editor").addEventListener("keydown",e=>{ amKey(e); },true);
+$("#editor").addEventListener("focusout",()=>setTimeout(amHide,150));
+$("#editor").addEventListener("click",e=>{ const a=e.target.closest('a[href^="#n:"]'); if(!a) return; e.preventDefault();
+  const n=notes.find(x=>x.id===a.getAttribute("href").slice(3)); if(!n) return alert("Diese Notiz gibt es nicht mehr.");
+  $("#filter").value=""; renderNotes(); show("read"); if(n.cfi) rendition?.display(n.cfi); setTimeout(()=>flashNote(n.id),300); });
+
 // ---------- Dateien (geschützt in Firestore, in Stücken; nur für die Gruppe lesbar) ----------
 // Das Repo ist öffentlich, Firebase Storage bräuchte eine Kreditkarte. Darum liegen Dateien als
 // Stücke (je ~700 KB) in Firestore, das gratis ist und nur angemeldete Gruppenmitglieder lesen lässt.
@@ -830,7 +953,7 @@ $("#back").onclick=()=>show("read");
 // ---------- Menü (Hamburger) ----------
 $("#lf2").textContent=LEITFRAGE;
 $("#burger").onclick=()=>$("#drawer").show();
-function show(v){ $("#v-read").classList.toggle("hidden",v!=="read"); $("#v-prog").classList.toggle("hidden",v!=="prog"); if(v==="prog"){ $("#v-prog").scrollTop=0; setWhere("im Arbeitsbereich"); renderChat.done=false; renderChat(); } else setWhere($("#chap").textContent?`liest „${$("#chap").textContent.slice(0,40)}“`:"liest im Buch"); }
+function show(v){ $("#v-read").classList.toggle("hidden",v!=="read"); $("#v-prog").classList.toggle("hidden",v!=="prog"); if(v==="prog"){ $("#v-prog").scrollTop=0; setWhere("im Arbeitsbereich"); initEditor(); } else setWhere($("#chap").textContent?`liest „${$("#chap").textContent.slice(0,40)}“`:"liest im Buch"); }
 $("#dmenu").addEventListener("sl-select",e=>{
   const v=e.detail.item.value; $("#drawer").hide();
   if(v==="read"||v==="prog") show(v);
