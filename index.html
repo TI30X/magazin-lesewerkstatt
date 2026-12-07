@@ -344,6 +344,24 @@ html.dark .tc-wrap{--color-border:var(--line);--color-background:var(--soft)}
 html.dark .tc-row--selected,html.dark .tc-add-row:hover,html.dark .tc-add-column:hover{background:var(--soft)}
 html.dark .cdx-input{border-color:var(--line);box-shadow:none}
 .kiq textarea{min-height:110px}.kiq .kopts{display:flex;flex-direction:column;gap:.4rem;margin:.8rem 0}.kiq .kbtn{display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* Logo + Gruppe in der Seitenleiste */
+.logo{width:30px;height:30px;flex:0 0 auto;display:block}
+header{height:54px;padding:0 1rem;gap:.6rem}header .sp{flex:1}
+body.pinned header{display:none}
+.ostack{display:flex;align-items:center;gap:.2rem;border:0;background:none;padding:.2rem}
+.nvuser{padding:1rem .8rem .7rem;gap:.6rem}.nvuser .brand{font-size:1.15rem;line-height:1.1}
+.ogrp{display:flex;flex-direction:column;gap:1px}.ogrp sl-dropdown{display:block}
+.orow{display:flex;align-items:center;gap:.6rem;width:100%;border:0;background:none;border-radius:6px;padding:.3rem .55rem;text-align:left;color:var(--ink);font-size:.88rem;min-height:40px}
+button.orow:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.orow .av{width:28px;height:28px;font-size:.8rem}
+.orow .otx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.orow .otx b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orow small{font-size:.72rem;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orow .ost{font-style:normal;font-size:.72rem;color:var(--mut);white-space:nowrap;flex:0 0 auto}
+.orow .ost.on{width:8px;height:8px;border-radius:50%;background:#4cc27a}
+.orow.off .otx b{color:var(--mut)}.orow.off .av{filter:grayscale(1);opacity:.6}
+#nav.col .orow{justify-content:center;padding:.3rem 0}#nav.col .orow .otx,#nav.col .orow .ost{display:none}
+#nav.col .nvuser{flex-direction:column}#nav.col .nvuser sl-tooltip{display:none}
 </style>
 </head>
 <body>
@@ -360,14 +378,14 @@ html.dark .cdx-input{border-color:var(--line);box-shadow:none}
 
 <header>
   <sl-icon-button name="list" label="Menü" id="burger" style="font-size:1.5rem;color:var(--ink)"></sl-icon-button>
-  <span class="brand">Магазин</span>
-  <span class="lf" id="lf"></span>
-  <span class="user"><span id="online"></span><span class="dot" id="dot" title="Verbindung"></span><span id="who"></span></span>
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--acc)"/><path d="M5 8h22v3.2a2.75 2.75 0 0 1-5.5 0 2.75 2.75 0 0 1-5.5 0 2.75 2.75 0 0 1-5.5 0 2.75 2.75 0 0 1-5.5 0z" fill="var(--onacc)"/><path d="M10.5 8h5.5v3.2a2.75 2.75 0 0 1-5.5 0zM21.5 8H27v3.2a2.75 2.75 0 0 1-5.5 0z" fill="var(--acc)" opacity=".35"/><path d="M6.5 17.5c3.3-1.3 6.4-1 9.5.9v7.4c-3.1-1.9-6.2-2.2-9.5-.9zM25.5 17.5c-3.3-1.3-6.4-1-9.5.9v7.4c3.1-1.9 6.2-2.2 9.5-.9z" fill="none" stroke="var(--onacc)" stroke-width="1.7" stroke-linejoin="round"/></svg><span class="brand">Магазин</span>
+  <span class="sp"></span>
+  <button class="ostack" id="ostack" title="Gruppe"></button><span class="dot hidden" id="dot"></span>
 </header>
 
 <sl-drawer label="Магазин" placement="start" id="drawer" style="--size:280px">
   <div id="navbody">
-    <div class="nvuser"><span id="nvav"></span><div class="nvt"><b id="who2"></b><small>Lesewerkstatt · Kapitelman</small></div>
+    <div class="nvuser"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--acc)"/><path d="M5 8h22v3.2a2.75 2.75 0 0 1-5.5 0 2.75 2.75 0 0 1-5.5 0 2.75 2.75 0 0 1-5.5 0 2.75 2.75 0 0 1-5.5 0z" fill="var(--onacc)"/><path d="M10.5 8h5.5v3.2a2.75 2.75 0 0 1-5.5 0zM21.5 8H27v3.2a2.75 2.75 0 0 1-5.5 0z" fill="var(--acc)" opacity=".35"/><path d="M6.5 17.5c3.3-1.3 6.4-1 9.5.9v7.4c-3.1-1.9-6.2-2.2-9.5-.9zM25.5 17.5c-3.3-1.3-6.4-1-9.5.9v7.4c3.1-1.9 6.2-2.2 9.5-.9z" fill="none" stroke="var(--onacc)" stroke-width="1.7" stroke-linejoin="round"/></svg><div class="nvt"><b class="brand">Магазин</b><small>Russische Spezialitäten</small></div>
       <sl-tooltip content="Seitenleiste anheften / lösen"><sl-icon-button name="pin-angle" id="pintog" label="Anheften"></sl-icon-button></sl-tooltip></div>
     <div class="nvlist" id="dmenu">
       <div class="nvsec">Arbeiten</div>
@@ -375,6 +393,8 @@ html.dark .cdx-input{border-color:var(--line);box-shadow:none}
       <button class="nvi" data-v="prog" title="Arbeitsbereich"><sl-icon name="kanban"></sl-icon><span>Arbeitsbereich</span></button>
       <button class="nvi" data-v="chat" title="Gruppenchat"><sl-icon name="chat-dots"></sl-icon><span>Gruppenchat</span><i class="nvbadge hidden" id="nvbadge"></i></button>
       <button class="nvi" data-v="ki" title="KI fragen"><sl-icon name="stars"></sl-icon><span>KI fragen</span></button>
+      <div class="nvsec">Gruppe</div>
+      <div class="ogrp" id="online"></div>
       <div class="nvsec">Hilfe</div>
       <button class="nvi" data-v="theme" title="Hell / Dunkel"><sl-icon name="moon-stars"></sl-icon><span>Dunkler Modus</span></button>
       <button class="nvi" data-v="help" title="Kurzanleitung"><sl-icon name="question-circle"></sl-icon><span>Kurzanleitung</span></button>
@@ -548,7 +568,7 @@ const catName = id => (CATS.find(c=>c[0]===id)||[,id])[1];
 const tc = id => `--tc:var(--c-${CATS.some(c=>c[0]===id)?id:"allgemein"})`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-$("#lf").textContent = LEITFRAGE;
+
 
 // ---------- Firebase: Anmeldung + Daten ----------
 const V="10.12.2", G=`https://www.gstatic.com/firebasejs/${V}/`;
@@ -562,7 +582,7 @@ au.onAuthStateChanged(auth, u=>{
   user = u ? PEOPLE.find(p=>EMAIL(p)===u.email) : null;
   $("#login").classList.toggle("hidden", !!user);
   if(!user) return;
-  $("#who").textContent = user; $("#who2").textContent = user; $("#nvav").innerHTML=`<span class="av ${user}">${user[0]}</span>`;
+  
   fs.onSnapshot(fs.collection(db,"notes"), s=>{ notes=s.docs.map(d=>({id:d.id,...d.data()})); $("#dot").classList.add("on"); renderNotes(); syncHL(); renderProg(); },
     e=>{ $("#dot").classList.remove("on"); console.error(e); });
   fs.onSnapshot(fs.doc(db,"progress","gruppe"), d=>{ progress=d.data()||{}; renderProg(); });
@@ -625,6 +645,15 @@ function themeBtn(){ const b=document.querySelector('.nvi[data-v="theme"]'); if(
 function setZoom(z){ fsz=Math.max(70,Math.min(200,z)); localStorage.setItem("fsz3",fsz); $("#zval").textContent=fsz+" %"; rendition?.themes.fontSize(fsz+"%"); }
 $("#zminus").onclick=()=>setZoom(fsz-10); $("#zplus").onclick=()=>setZoom(fsz+10); $("#zval").onclick=()=>setZoom(100);
 $("#zval").textContent=fsz+" %";
+// Mausrad / Trackpad blättert Seiten um
+let wAcc=0, wLock=0;
+function wheelNav(e){
+  if(e.ctrlKey) return; e.preventDefault();
+  const d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX; wAcc+=e.deltaMode?d*40:d;
+  const now=Date.now(); if(now<wLock){ wAcc=0; return; }
+  if(Math.abs(wAcc)>=50){ wAcc>0?rendition?.next():rendition?.prev(); wAcc=0; wLock=now+380; }
+}
+document.getElementById("reader").addEventListener("wheel",wheelNav,{passive:false});
 async function openBook(data){
   book = ePub(data);
   fit();
@@ -643,6 +672,7 @@ async function openBook(data){
   rendition.hooks.content.register(c=>{
     c.addStylesheet("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Literata:ital,opsz@0,7..72;1,7..72&display=swap");
     c.document.addEventListener("keydown",keyNav);
+    c.document.addEventListener("wheel",wheelNav,{passive:false});
     let x0=null; c.document.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
     c.document.addEventListener("touchend",e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>50 && !c.window.getSelection().toString()) dx<0?rendition.next():rendition.prev(); x0=null; });
   });
@@ -1093,13 +1123,15 @@ const woShort=p=>{ const o=online[p]||{}; return String(o.wo||"").startsWith("li
 function renderOnline(){
   const avw=p=>`<span class="avw ${isOn(p)?"on":"off"}">${ini(p)}</span>`;
   $("#conline").innerHTML=PEOPLE.filter(p=>p!==user&&isOn(p)).map(p=>`<span title="${p} ist online">${avw(p)}</span>`).join("");
-  // Kopfzeile: jede Person mit Status, Klick zeigt Details und springt zur Stelle
-  $("#online").innerHTML=PEOPLE.filter(p=>p!==user).map(p=>{ const o=online[p]||{}, on=isOn(p);
-    return `<sl-dropdown hoist placement="bottom-end" class="odd"><button slot="trigger" class="ochip ${on?"on":"off"}">${avw(p)}<span class="otx"><b>${p}</b><small>${esc(on?woShort(p):"offline")}</small></span></button>
+  // Seitenleiste „Gruppe“: jede Person mit Status, Klick zeigt Details und springt zur Stelle
+  const st=p=>isOn(p)?`<i class="ost on" title="online"></i>`:`<i class="ost">${online[p]?.at?ago(online[p].at):"noch nie"}</i>`;
+  $("#online").innerHTML=`<div class="orow on" title="${user} (du)">${ini(user)}<span class="otx"><b>${user} (du)</b><small>${esc(where||"online")}</small></span><i class="ost on"></i></div>`+PEOPLE.filter(p=>p!==user).map(p=>{ const o=online[p]||{}, on=isOn(p);
+    return `<sl-dropdown hoist placement="right-start" class="odd"><button slot="trigger" class="orow ${on?"on":"off"}" title="${p}">${ini(p)}<span class="otx"><b>${p}</b>${on?`<small>${esc(woShort(p))}</small>`:""}</span>${st(p)}</button>
       <sl-menu><sl-menu-label>${p}</sl-menu-label><div class="odet">${esc(wo(p))}</div>
       ${on&&o.cfi?`<sl-menu-item value="jump" data-p="${p}"><sl-icon slot="prefix" name="geo-alt"></sl-icon>Zu ${p}s Stelle im Buch</sl-menu-item>`:""}
       ${on&&o.wo==="im Arbeitsbereich"?`<sl-menu-item value="prog"><sl-icon slot="prefix" name="kanban"></sl-icon>Arbeitsbereich öffnen</sl-menu-item>`:""}
       <sl-menu-item value="chat" data-p="${p}"><sl-icon slot="prefix" name="chat-dots"></sl-icon>Nachricht an ${p}</sl-menu-item></sl-menu></sl-dropdown>`; }).join("");
+  $("#ostack").innerHTML=PEOPLE.filter(p=>p!==user&&isOn(p)).map(p=>avw(p)).join("")||`<span class="meta">Gruppe</span>`;
   $("#grp").innerHTML=PEOPLE.map(p=>`<span class="ostat">${avw(p)}<span>${p}${p===user?" (du)":""}</span><span class="meta">${esc(p===user?where:wo(p))}</span></span>`).join("");
 }
 $("#online").addEventListener("sl-select",e=>{ const it=e.detail.item, p=it.dataset.p;
@@ -1238,7 +1270,9 @@ function applyNav(){
   if(pin){ $("#nav").append(body); $("#drawer").hide(); } else $("#drawer").append(body);
   $("#nav").classList.toggle("hidden",!pin); $("#nav").classList.toggle("col",localStorage.getItem("navCol")==="1");
   $("#pintog").name=pin?"pin-angle-fill":"pin-angle";
+  document.body.classList.toggle("pinned",pin);
 }
+$("#ostack").onclick=()=>$("#drawer").show();
 $("#pintog").onclick=()=>{ localStorage.setItem("navPin",navPinned()?"0":"1"); applyNav(); };
 const toggleCol=()=>{ const c=!$("#nav").classList.contains("col"); localStorage.setItem("navCol",c?"1":"0"); $("#nav").classList.toggle("col",c); };
 $("#nvcol").onclick=toggleCol;
