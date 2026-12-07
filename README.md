@@ -1,7 +1,7 @@
 # Магазин · Lesewerkstatt
 
 Notiz-App für Kapitelmans „Russische Spezialitäten“ (Timothy, Nikolai, Luca).
-Das Buch (.txt) lädt jede Person selbst in die App. Es kommt nie ins Internet.
+Das Buch liegt NICHT im Repo. Es wird einmal hochgeladen und liegt geschützt in Firebase. Lesen kann es nur, wer den Gruppen-Code kennt.
 
 ## Einmal einrichten (Timo, ca. 10 Min)
 1. **Firebase:** console.firebase.google.com → Projekt erstellen → „Firestore Database“ → erstellen (Europa).
@@ -18,8 +18,8 @@ Das Buch (.txt) lädt jede Person selbst in die App. Es kommt nie ins Internet.
 3. In der App einmal „Vorarbeit-Zitate übernehmen“ klicken.
 
 ## Benutzen (alle)
-1. Link öffnen, oben „Ich bin“ wählen, „Buch (.txt) laden“.
-2. Text markieren → „Als Zitat notieren“ → Aufgabe wählen, Notiz schreiben, speichern.
+1. Link öffnen, oben „Ich bin“ wählen, Gruppen-Code eingeben (nur beim ersten Mal).
+2. Text im Buch markieren → Aufgabe wählen → „Markieren“ (sofort gespeichert) oder „Mit Notiz“.
 3. Seitenzahl aus dem gedruckten Buch nachtragen.
 4. „Fortschritt“: eigene Aufgaben abhaken.
 5. ChatGPT/Claude-Knöpfe öffnen den Chat daneben, mit Zitat und Leitfrage schon drin.
