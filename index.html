@@ -1396,7 +1396,10 @@ $("#wbhide").addEventListener("click",()=>sideTog(false));
     addEventListener("pointermove",mv); addEventListener("pointerup",up); }); } sideTog(localStorage.getItem("wbSide")!=="0");
 renderTabs();
 const pageData=p=>{ const b=p.b||{}, order=(p.order||[]).filter(id=>b[id]); Object.keys(b).forEach(id=>{ if(!order.includes(id)) order.push(id); }); return {order,b}; };
-const toBlocks=d=>d.order.map(id=>({id,...d.b[id]}));
+// Firestore kennt keine verschachtelten Listen (Tabellen) und kein undefined: Tabelleninhalt als JSON-Text speichern
+const enc=v=>{ const d=JSON.parse(JSON.stringify(v.data||{})); if(v.type==="table"&&Array.isArray(d.content)){ d.contentJson=JSON.stringify(d.content); delete d.content; } return {type:v.type,data:d}; };
+const dec=v=>{ if(v&&v.type==="table"&&v.data&&typeof v.data.contentJson==="string"){ const d={...v.data}; try{ d.content=JSON.parse(d.contentJson); }catch(e){ d.content=[[""]]; } delete d.contentJson; return {type:v.type,data:d}; } return v; };
+const toBlocks=d=>d.order.map(id=>({id,...dec(d.b[id])}));
 function initEditor(){
   if(edReady) return edReady;
   edReady=(async()=>{
@@ -1424,7 +1427,7 @@ function initEditor(){
 }
 async function saveEd(){
   if(!ed) return; const out=await ed.save(), order=out.blocks.map(b=>b.id), patch={}, nb={};
-  out.blocks.forEach(b=>{ const v={type:b.type,data:b.data}; nb[b.id]=v; if(JSON.stringify(synced.b[b.id])!==JSON.stringify(v)) patch["b."+b.id]=v; });
+  out.blocks.forEach(b=>{ const v=enc(b); nb[b.id]=v; if(JSON.stringify(synced.b[b.id])!==JSON.stringify(v)) patch["b."+b.id]=v; });
   synced.order.filter(id=>!nb[id]).forEach(id=>patch["b."+id]=fs.deleteField());
   if(JSON.stringify(order)!==JSON.stringify(synced.order)) patch.order=order;
   if(!Object.keys(patch).length) return;
