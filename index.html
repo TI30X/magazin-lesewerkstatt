@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Магазин · Lesewerkstatt</title>
-<!-- UI-Bausteine: Shoelace (shoelace.style), Hervorheben: mark.js, Daten: Firebase -->
+<!-- UI: Shoelace (shoelace.style) · Reader: epub.js (futurepress) · Daten/Anmeldung: Firebase -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/light.css">
 <script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,7 +44,12 @@ main{flex:1;min-height:0;display:flex}
 #text.only-me mark.hl:not(.mine){background:none;border-bottom-color:transparent}
 #text.off-kontext mark.hl[data-t=kontext],#text.off-sprache mark.hl[data-t=sprache],#text.off-humor mark.hl[data-t=humor],#text.off-wirkung mark.hl[data-t=wirkung],#text.off-material mark.hl[data-t=material],#text.off-allgemein mark.hl[data-t=allgemein]{background:none;border-bottom-color:transparent}
 .rprog{height:3px;background:#ece5d8}.rprog i{display:block;height:100%;width:0;background:var(--acc)}
-#reader{flex:1;overflow:auto;padding:1.5rem 1rem 40vh}
+#reader{flex:1;min-height:0;position:relative;background:var(--paper)}
+#viewer{position:absolute;inset:28px 56px 20px}
+.parrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:88px;border:0;background:none;font-size:2.4rem;color:#b8ae9c;z-index:5}.parrow:hover{color:var(--acc);background:#00000008}.parrow.l{left:6px}.parrow.r{right:6px}
+.rfoot{display:flex;align-items:center;gap:1rem;padding:.35rem 1.2rem;border-top:1px solid var(--line);background:var(--paper)}.rfoot sl-range{flex:1}.rfoot span{white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+#reader .help{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:6;width:min(560px,90%);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+#reader .gate{position:absolute;inset:0;background:var(--paper);z-index:4;padding-top:3rem}
 #text{max-width:44rem;margin:auto;font:var(--fs,1.1rem)/1.85 Literata,Georgia,serif}
 #text p{margin:0 0 .9rem}
 #text h2{font:700 1.7rem Fraunces,serif;text-align:center;color:var(--acc);margin:3rem 0 2rem}
@@ -60,7 +65,7 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 /* Seitenleiste Notizen */
 #side{width:400px;flex:0 0 400px;display:flex;flex-direction:column;min-height:0}
 .shead{display:flex;gap:.4rem;align-items:center;padding:.5rem .8rem;border-bottom:1px solid var(--line)}
-.shead h3{margin:0;font:700 1.05rem Fraunces,serif;margin-right:auto}
+.shead{flex-wrap:wrap}.shead h3{margin:0;font:700 1.05rem Fraunces,serif;margin-right:auto}
 .shead select{padding:.3rem .4rem;font-size:.85rem;max-width:170px}
 #notes{flex:1;overflow:auto;padding:.6rem .8rem 3rem}
 .note{background:#fff;border:1px solid var(--line);border-left:4px solid var(--tc);border-radius:10px;padding:.6rem .75rem;margin-bottom:.6rem}
@@ -86,6 +91,8 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 #pop .chips{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.5rem}
 .chip{border:1.5px solid var(--tc);color:var(--tc);background:#fff;border-radius:99px;padding:.2rem .6rem;font-size:.8rem;font-weight:600}
 .chip.on{background:var(--tc);color:#fff}
+#dlgNote .chips{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.6rem}
+.imp{display:grid;grid-template-columns:170px 1fr;gap:.6rem;align-items:start;border-top:1px solid var(--line);padding:.5rem 0}.imp q{font:italic .9rem Literata,serif;display:block}.imp .meta{display:block}
 #pop .acts{display:flex;gap:.4rem;margin-top:.5rem;align-items:center}
 #aibox{border-top:1px solid var(--line);padding:.7rem .8rem;background:#fff6e5}#aibox q{font:italic .85rem Literata,serif;display:block;margin:.2rem 0 .4rem;max-height:3.2em;overflow:hidden}#aibox .acts{display:flex;gap:.4rem;margin-top:.4rem;flex-wrap:wrap}
 
@@ -166,32 +173,37 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
   <section class="view" id="v-read">
     <div id="readwrap">
       <div class="rtool">
-        <sl-dropdown id="navdd"><sl-button slot="trigger" size="small" caret><sl-icon slot="prefix" name="bookmark"></sl-icon><span id="where">Anfang · 0 %</span></sl-button>
+        <sl-dropdown id="navdd"><sl-button slot="trigger" size="small" caret><sl-icon slot="prefix" name="list-ul"></sl-icon>Inhalt</sl-button>
           <sl-menu id="navmenu"></sl-menu></sl-dropdown>
         <sl-input id="q" size="small" placeholder="Im Buch suchen" clearable pill><sl-icon name="search" slot="prefix"></sl-icon></sl-input>
         <span id="qnav" class="hidden"><span id="qinfo" class="meta"></span><sl-icon-button name="chevron-up" label="Vorheriger Treffer" id="qprev"></sl-icon-button><sl-icon-button name="chevron-down" label="Nächster Treffer" id="qnext"></sl-icon-button></span>
         <span class="sp"></span>
-        <sl-tooltip content="Vorherige Markierung"><sl-icon-button name="arrow-up-circle" label="Vorherige Markierung" id="hprev"></sl-icon-button></sl-tooltip>
-        <sl-tooltip content="Nächste Markierung"><sl-icon-button name="arrow-down-circle" label="Nächste Markierung" id="hnext"></sl-icon-button></sl-tooltip>
+        <sl-tooltip content="Vorherige Markierung"><sl-icon-button name="arrow-left-circle" label="Vorherige Markierung" id="hprev"></sl-icon-button></sl-tooltip>
+        <sl-tooltip content="Nächste Markierung"><sl-icon-button name="arrow-right-circle" label="Nächste Markierung" id="hnext"></sl-icon-button></sl-tooltip>
         <sl-dropdown stay-open-on-select><sl-tooltip content="Markierungen anzeigen" slot="trigger"><sl-icon-button name="highlighter" label="Markierungen anzeigen"></sl-icon-button></sl-tooltip>
           <sl-menu id="hlmenu"></sl-menu></sl-dropdown>
         <sl-dropdown stay-open-on-select><sl-tooltip content="Schrift" slot="trigger"><sl-icon-button name="fonts" label="Schrift"></sl-icon-button></sl-tooltip>
           <sl-menu id="fontmenu"><sl-menu-item value="minus">Schrift kleiner</sl-menu-item><sl-menu-item value="plus">Schrift grösser</sl-menu-item><sl-menu-item value="reset">Standardgrösse</sl-menu-item></sl-menu></sl-dropdown>
       </div>
-      <div class="rprog"><i id="rbar"></i></div>
       <div id="reader">
+        <div id="viewer"></div>
+        <button class="parrow l" id="prevp" aria-label="Vorherige Seite">‹</button>
+        <button class="parrow r" id="nextp" aria-label="Nächste Seite">›</button>
+        <div class="gate" id="gate"><h2>Das Buch</h2><p id="gmsg">Wird geladen …</p></div>
         <div class="help" id="help"><div><b>So geht's</b><ol>
-          <li>Text im Buch mit der Maus markieren.</li>
+          <li>Text im Buch markieren.</li>
           <li>Aufgabe antippen und einen Gedanken dazuschreiben, oder „KI schreiben lassen“.</li>
-          <li>„Speichern“: Die Stelle ist jetzt für alle markiert und steht rechts.</li></ol></div>
+          <li>„Speichern“: Die Stelle ist für alle markiert und steht rechts.</li></ol>
+          <span class="meta">Umblättern: Pfeile am Rand, Pfeiltasten oder Wischen.</span></div>
           <button class="link" id="helpx" title="Ausblenden">✕</button></div>
-        <div id="text"><div class="gate" id="gate"><h2>Das Buch</h2><p id="gmsg">Wird geladen …</p>
-</div></div>
       </div>
+      <div class="rfoot"><span id="chap" class="meta"></span><sl-range id="slider" min="0" max="1000" step="1" tooltip="none"></sl-range><span id="pageno" class="meta"></span></div>
     </div>
     <aside id="side">
       <div class="shead">
         <h3>Notizen</h3>
+        <sl-button size="small" variant="primary" id="addnote"><sl-icon slot="prefix" name="plus-lg"></sl-icon>Notiz</sl-button>
+        <sl-tooltip content="KI-Antwort oder beliebigen Text einfügen und in Notizen umwandeln"><sl-button size="small" id="importbtn"><sl-icon slot="prefix" name="clipboard-plus"></sl-icon>Einfügen</sl-button></sl-tooltip>
         <select id="filter"></select>
       </div>
       <div id="notes"></div>
@@ -234,13 +246,28 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
   </div></section>
 </main>
 
+<sl-dialog id="dlgNote" label="Neue Notiz">
+  <div class="chips" id="nchips"></div>
+  <sl-textarea id="nquote" label="Zitat aus dem Buch (optional)" rows="2" resize="auto"></sl-textarea>
+  <sl-textarea id="ntext" label="Dein Gedanke" rows="3" resize="auto" style="margin-top:.6rem"></sl-textarea>
+  <sl-input id="npage" label="Seite im Buch (optional)" style="margin-top:.6rem;width:160px"></sl-input>
+  <sl-button slot="footer" variant="primary" id="nsave">Speichern</sl-button>
+</sl-dialog>
+<sl-dialog id="dlgImp" label="Text einfügen und in Notizen umwandeln" style="--width:720px">
+  <p class="meta" style="margin-top:0">Füge eine Antwort von ChatGPT/Claude oder eigene Stichpunkte ein, so wie sie ist. Die App teilt sie in einzelne Notizen auf, erkennt Zitate („…“) und Seitenzahlen (S. 12) und sucht die Zitate im Buch.</p>
+  <sl-textarea id="imptext" rows="8" resize="auto" placeholder="Hier einfügen (Strg/Cmd+V)"></sl-textarea>
+  <div id="impprev" style="margin-top:.8rem"></div>
+  <sl-button slot="footer" id="imppaste"><sl-icon slot="prefix" name="clipboard"></sl-icon>Aus Zwischenablage</sl-button>
+  <sl-button slot="footer" variant="primary" id="impsave" disabled>Notizen speichern</sl-button>
+</sl-dialog>
 <div id="pop">
   <div class="chips" id="pchips"></div>
   <textarea id="pnote" rows="2" placeholder="Gedanke dazu (optional)"></textarea>
   <div class="acts"><sl-dropdown><sl-button slot="trigger" size="small" caret>🤖 KI schreiben lassen</sl-button><sl-menu id="paimenu"><sl-menu-item value="gpt">ChatGPT</sl-menu-item><sl-menu-item value="claude">Claude</sl-menu-item></sl-menu></sl-dropdown><span style="flex:1"></span><button class="link" id="pcancel">Abbrechen</button><button class="pri" id="psave">Speichern</button></div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
 <script src="config.js"></script>
 <script type="module">
 const LEITFRAGE = "Wie erzählt Kapitelman den Krieg als Konflikt innerhalb einer Familie, und wie prägen Sprache und Humor dabei die Frage, wo man hingehört?";
@@ -268,11 +295,10 @@ au.onAuthStateChanged(auth, u=>{
   $("#login").classList.toggle("hidden", !!user);
   if(!user) return;
   $("#who").textContent = user; $("#who2").textContent = user;
-  fs.onSnapshot(fs.collection(db,"notes"), s=>{ notes=s.docs.map(d=>({id:d.id,...d.data()})); $("#dot").classList.add("on"); renderNotes(); markNotes(); renderProg(); },
+  fs.onSnapshot(fs.collection(db,"notes"), s=>{ notes=s.docs.map(d=>({id:d.id,...d.data()})); $("#dot").classList.add("on"); renderNotes(); syncHL(); renderProg(); },
     e=>{ $("#dot").classList.remove("on"); console.error(e); });
   fs.onSnapshot(fs.doc(db,"progress","gruppe"), d=>{ progress=d.data()||{}; renderProg(); });
-  const cached = localStorage.getItem("book");
-  if (cached) loadBook(cached); else fetchBook();
+  localStorage.removeItem("book"); fetchBook();
 });
 
 let pick=null;
@@ -288,119 +314,135 @@ $("#lform").onsubmit = async e=>{
          catch(e2){ m.textContent = e2.code==="auth/email-already-in-use" ? "Falsches Passwort." : "Fehler: "+e2.code; } }
 };
 
-// ---------- Buch ----------
-let paras = [];
-function parseBook(raw){
-  const out=[]; let cur="";
-  const flush=()=>{ if(cur.trim()) out.push(cur.trim()); cur=""; };
-  raw.replace(/\r/g,"").split("\n").forEach(l=>{
-    const s=l.trim(); if(!s) return;
-    if(/^Teil [IVX]+$/.test(s)){ flush(); out.push(s); return; }
-    cur = cur.endsWith("-") && /^[a-zäöüß]/.test(s) ? cur.slice(0,-1)+s : cur+(cur?" ":"")+s;
-    if(s.length<48 && /[.!?«»…:"“]$/.test(s)) flush();
-  });
-  flush(); return out;
-}
-// Das Buch liegt verschlüsselt (AES-GCM) als book.enc im Repo. Den Schlüssel gibt Firebase nur
+// ---------- Buch: epub.js (github.com/futurepress/epub.js) ----------
+// Das Buch liegt als verschlüsseltes EPUB (AES-GCM) im Repo. Den Schlüssel gibt Firebase nur
 // an angemeldete Gruppenmitglieder heraus. Ohne Anmeldung ist book.enc unlesbar.
+let book=null, rendition=null, toc=[];
 async function fetchBook(){
   try{
     const k = await fs.getDoc(fs.doc(db,"buch","key"));
     if(!k.exists()){ $("#gmsg").textContent="Das Buch wird gleich freigeschaltet."; return; }
-    const raw = Uint8Array.from(atob(k.data().k),c=>c.charCodeAt(0));
-    const key = await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
-    const buf = new Uint8Array(await (await fetch("book.enc")).arrayBuffer());
-    const txt = new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12)));
-    try{localStorage.setItem("book",txt);}catch{} loadBook(txt);
+    const key = await crypto.subtle.importKey("raw",Uint8Array.from(atob(k.data().k),c=>c.charCodeAt(0)),"AES-GCM",false,["decrypt"]);
+    const buf = new Uint8Array(await (await fetch("book.enc",{cache:"no-cache"})).arrayBuffer());
+    openBook(await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12)));
   }catch(e){ console.error(e); $("#gmsg").textContent="Konnte das Buch nicht laden. Bitte Seite neu laden."; }
 }
-function loadBook(raw){
-  paras = parseBook(raw);
-  $("#text").innerHTML = paras.map((p,i)=>/^Teil [IVX]+$/.test(p)?`<h2 data-i="${i}">${p}</h2>`:`<p data-i="${i}">${esc(p)}</p>`).join("");
-  $("#navmenu").innerHTML = `<sl-menu-item value="mark"><sl-icon slot="prefix" name="bookmark-fill"></sl-icon>Weiterlesen, wo ich war</sl-menu-item><sl-divider></sl-divider><sl-menu-item value="0">Anfang</sl-menu-item>`+paras.map((p,i)=>/^Teil [IVX]+$/.test(p)?`<sl-menu-item value="${i}">${p}</sl-menu-item>`:"").join("")+`<sl-menu-item value="end">Schluss</sl-menu-item>`;
-  markNotes();
-  requestAnimationFrame(()=>{ $("#reader").scrollTop=+localStorage.getItem("readpos-"+user)||0; updWhere(); });
+let fsz=+localStorage.getItem("fsz2")||100;
+async function openBook(data){
+  book = ePub(data);
+  rendition = book.renderTo("viewer",{width:"100%",height:"100%",flow:"paginated",spread:"auto",minSpreadWidth:820,allowScriptedContent:false});
+  rendition.themes.default({
+    "body":{"font-family":"Literata, Georgia, serif !important","line-height":"1.75 !important","color":"#1d2433","padding":"0 .5rem !important"},
+    "h1":{"font-family":"Fraunces, Georgia, serif","font-size":"1.6em","text-align":"center","margin":"2.5em 0 1.5em","line-height":"1.25"},
+    ".part":{"text-align":"center","text-transform":"uppercase","letter-spacing":".2em","color":"#b5532a","font-size":".85em","margin-top":"3em"},
+    "p":{"margin":"0 0 .2em","text-indent":"1.2em","text-align":"justify","hyphens":"auto"},
+    "h1 + p":{"text-indent":"0"},
+    "::selection":{"background":"#ffd27a"}
+  });
+  rendition.themes.fontSize(fsz+"%");
+  rendition.hooks.content.register(c=>{
+    c.addStylesheet("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Literata:ital,opsz@0,7..72;1,7..72&display=swap");
+    c.document.addEventListener("keydown",keyNav);
+    let x0=null; c.document.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
+    c.document.addEventListener("touchend",e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>50 && !c.window.getSelection().toString()) dx<0?rendition.next():rendition.prev(); x0=null; });
+  });
+  const nav = await book.loaded.navigation; toc = nav.toc;
+  $("#navmenu").innerHTML = `<sl-menu-item value="mark"><sl-icon slot="prefix" name="bookmark-fill"></sl-icon>Weiterlesen, wo ich war</sl-menu-item><sl-divider></sl-divider>`+toc.map(t=>`<sl-menu-item value="${t.href}">${esc(t.label.trim())}</sl-menu-item>`).join("");
+  rendition.on("relocated", onMove);
+  rendition.on("selected", onSelect);
+  await rendition.display(localStorage.getItem("cfi-"+user)||undefined);
+  $("#gate").classList.add("hidden");
+  syncHL();
+  book.ready.then(()=>book.locations.generate(1200)).then(()=>{ onMove(rendition.currentLocation()); });
 }
-$("#navmenu").addEventListener("sl-select",e=>{ const v=e.detail.item.value;
-  if(v==="end") $("#reader").scrollTop=1e9; else if(v==="mark") $("#reader").scrollTop=+localStorage.getItem("readpos-"+user)||0; else goPara(+v,false); });
-// Wo bin ich? (Teil und Prozent) + Lesezeichen pro Person automatisch
-function updWhere(){
-  const r=$("#reader"), pct=Math.round(100*r.scrollTop/Math.max(1,r.scrollHeight-r.clientHeight));
-  let part="Anfang"; document.querySelectorAll("#text h2").forEach(h=>{ if(h.offsetTop<r.scrollTop+120) part=h.textContent; });
-  $("#where").textContent=`${part} · ${pct} %`; $("#rbar").style.width=pct+"%";
+function keyNav(e){ if(e.target.closest?.("input,textarea,sl-input,sl-textarea")) return; if(e.key==="ArrowRight") rendition?.next(); if(e.key==="ArrowLeft") rendition?.prev(); }
+document.addEventListener("keydown",keyNav);
+$("#prevp").onclick=()=>rendition?.prev(); $("#nextp").onclick=()=>rendition?.next();
+function onMove(loc){
+  if(!loc?.start) return; hidePop();
+  localStorage.setItem("cfi-"+user, loc.start.cfi);
+  const href=loc.start.href, t=toc.find(t=>href.endsWith(t.href.split("#")[0]));
+  $("#chap").textContent = t ? t.label.trim() : "";
+  if(book.locations.length()){
+    const i=book.locations.locationFromCfi(loc.start.cfi), n=book.locations.length();
+    $("#pageno").textContent=`Seite ${i+1} von ${n} · ${Math.round(100*loc.start.percentage)} %`;
+    if(!sliding) $("#slider").value=Math.round(1000*loc.start.percentage);
+  }
 }
-let st; $("#reader").addEventListener("scroll",()=>{ hidePop(); updWhere(); clearTimeout(st); st=setTimeout(()=>{ if($("#reader").scrollTop>50) localStorage.setItem("readpos-"+user,$("#reader").scrollTop); },400); });
-function goPara(i,flash=true){ const el=$(`#text [data-i="${i}"]`); if(!el) return; el.scrollIntoView({behavior:"smooth",block:"center"}); if(flash){ el.style.background="#fff3c4"; setTimeout(()=>el.style.background="",1600);} }
-let fsz=+localStorage.getItem("fsz")||1.1; const setF=()=>{document.documentElement.style.setProperty("--fs",fsz+"rem");localStorage.setItem("fsz",fsz);}; setF();
-$("#fontmenu").addEventListener("sl-select",e=>{ const v=e.detail.item.value; fsz= v==="plus"?Math.min(1.6,fsz+.08): v==="minus"?Math.max(.85,fsz-.08):1.1; setF(); });
+let sliding=false;
+$("#slider").addEventListener("sl-input",()=>sliding=true);
+$("#slider").addEventListener("sl-change",e=>{ sliding=false; if(book?.locations.length()) rendition.display(book.locations.cfiFromPercentage(e.target.value/1000)); });
+$("#navmenu").addEventListener("sl-select",e=>{ const v=e.detail.item.value; rendition?.display(v==="mark"?localStorage.getItem("cfi-"+user)||undefined:v); });
+$("#fontmenu").addEventListener("sl-select",e=>{ const v=e.detail.item.value; fsz= v==="plus"?Math.min(160,fsz+10): v==="minus"?Math.max(80,fsz-10):100; localStorage.setItem("fsz2",fsz); rendition?.themes.fontSize(fsz+"%"); });
 if(localStorage.getItem("helpoff")) $("#help").classList.add("hidden");
 $("#helpx").onclick=()=>{ $("#help").classList.add("hidden"); localStorage.setItem("helpoff",1); };
 
-// ---------- Markierungen und Suche (mark.js) ----------
-function markNotes(){
-  if(!paras.length) return;
-  new Mark($("#text")).unmark({className:"hl"});
-  notes.forEach(n=>{
-    const el=$(`#text p[data-i="${n.para}"]`); if(!el||!n.quote) return;
-    new Mark(el).mark(n.quote,{separateWordSearch:false,acrossElements:true,className:"hl",
-      each:m=>{ m.dataset.note=n.id; m.dataset.t=n.task; if(n.person===user) m.classList.add("mine"); m.style.cssText=tc(n.task); m.title=`${n.person} · ${catName(n.task)}${n.note?": "+n.note:""}`; }});
+// ---------- Markierungen (epub.js Annotations) ----------
+const COL={kontext:"#c0392b",sprache:"#2f7d4f",humor:"#1f6aa8",wirkung:"#8a3fa0",material:"#b7791f",allgemein:"#6b6f7a"};
+let shown=new Map(), hlOff=new Set(JSON.parse(localStorage.getItem("hloff")||"[]")), onlyMe=false;
+const hlVisible=n=>n.cfi && !hlOff.has(n.task) && (!onlyMe||n.person===user);
+function syncHL(){
+  if(!rendition) return;
+  shown.forEach((cfi,id)=>{ rendition.annotations.remove(cfi,"highlight"); }); shown.clear();
+  notes.filter(hlVisible).forEach(n=>{
+    rendition.annotations.highlight(n.cfi,{id:n.id},()=>flashNote(n.id),"hl",{fill:COL[n.task]||COL.allgemein,"fill-opacity":"0.28","mix-blend-mode":"multiply"});
+    shown.set(n.id,n.cfi);
   });
 }
-let hits=[], hi=-1;
-function doSearch(){
-  const mk=new Mark($("#text")); hits=[]; hi=-1;
-  mk.unmark({className:"find",done:()=>{
-    const q=$("#q").value.trim(); $("#qnav").classList.toggle("hidden",q.length<2); if(q.length<2) return;
-    mk.mark(q,{className:"find",separateWordSearch:false,done:()=>{ hits=[...document.querySelectorAll("#text mark.find")]; $("#qinfo").textContent=hits.length?"":"0 Treffer"; step(1); }});
-  }});
+function flashNote(id){ const c=$(`.note[data-id="${id}"]`); if(!c) return; c.scrollIntoView({behavior:"smooth",block:"center"}); c.classList.add("flash"); setTimeout(()=>c.classList.remove("flash"),1500); }
+$("#hlmenu").innerHTML=`<sl-menu-item type="checkbox" value="me">Nur meine</sl-menu-item><sl-divider></sl-divider>`+CATS.map(([id,n])=>`<sl-menu-item type="checkbox" value="${id}" ${hlOff.has(id)?"":"checked"}><span style="color:${COL[id]}">●</span> ${n}</sl-menu-item>`).join("");
+$("#hlmenu").addEventListener("sl-select",e=>{ const it=e.detail.item;
+  if(it.value==="me") onlyMe=it.checked; else { it.checked?hlOff.delete(it.value):hlOff.add(it.value); localStorage.setItem("hloff",JSON.stringify([...hlOff])); }
+  syncHL(); });
+const cfiCmp=(a,b)=>new ePub.CFI().compare(a,b);
+function jumpHL(d){
+  const cur=rendition?.currentLocation()?.start?.cfi; if(!cur) return;
+  const list=notes.filter(hlVisible).map(n=>n.cfi).sort(cfiCmp);
+  const t = d>0 ? list.find(c=>cfiCmp(c,rendition.currentLocation().end.cfi)>0) : list.reverse().find(c=>cfiCmp(c,cur)<0);
+  if(t) rendition.display(t);
 }
-function step(d){ if(!hits.length) return; hits[hi]?.classList.remove("cur"); hi=(hi+d+hits.length)%hits.length; hits[hi].classList.add("cur"); hits[hi].scrollIntoView({behavior:"smooth",block:"center"}); $("#qinfo").textContent=`${hi+1} / ${hits.length}`; }
-let qt; $("#q").addEventListener("sl-input",()=>{clearTimeout(qt);qt=setTimeout(doSearch,300);});
+$("#hnext").onclick=()=>jumpHL(1); $("#hprev").onclick=()=>jumpHL(-1);
+
+// ---------- Suche im ganzen Buch ----------
+let hits=[], hi=-1, hitMark=null;
+async function doSearch(){
+  const q=$("#q").value.trim(); hits=[]; hi=-1; if(hitMark){ rendition.annotations.remove(hitMark,"highlight"); hitMark=null; }
+  $("#qnav").classList.toggle("hidden",q.length<2); if(q.length<2||!book) return;
+  $("#qinfo").textContent="…";
+  const res=await Promise.all(book.spine.spineItems.map(it=>it.load(book.load.bind(book)).then(()=>{ const r=it.find(q); it.unload(); return r; })));
+  hits=res.flat(); $("#qinfo").textContent=hits.length?"":"0 Treffer"; step(1);
+}
+function step(d){ if(!hits.length) return; hi=(hi+d+hits.length)%hits.length; $("#qinfo").textContent=`${hi+1} / ${hits.length}`;
+  if(hitMark) rendition.annotations.remove(hitMark,"highlight");
+  hitMark=hits[hi].cfi; rendition.display(hitMark).then(()=>rendition.annotations.highlight(hitMark,{},()=>{},"find",{fill:"#ffb347","fill-opacity":"0.5"})); }
+let qt; $("#q").addEventListener("sl-input",()=>{clearTimeout(qt);qt=setTimeout(doSearch,400);});
 $("#q").addEventListener("sl-clear",doSearch);
 $("#q").addEventListener("keydown",e=>{ if(e.key==="Enter") step(e.shiftKey?-1:1); });
 $("#qnext").onclick=()=>step(1); $("#qprev").onclick=()=>step(-1);
-
-
-// Markierungen ein-/ausblenden und von Markierung zu Markierung springen
-$("#hlmenu").innerHTML=`<sl-menu-item type="checkbox" value="me">Nur meine</sl-menu-item><sl-divider></sl-divider>`+CATS.map(([id,n])=>`<sl-menu-item type="checkbox" value="${id}" checked><span style="color:var(--c-${id})">●</span> ${n}</sl-menu-item>`).join("");
-$("#hlmenu").addEventListener("sl-select",e=>{ const it=e.detail.item; $("#text").classList.toggle(it.value==="me"?"only-me":"off-"+it.value, it.value==="me"?it.checked:!it.checked); });
-function jumpHL(d){
-  const r=$("#reader"), mid=r.getBoundingClientRect().top+r.clientHeight/2;
-  const ms=[...document.querySelectorAll("#text mark.hl")].filter(m=>getComputedStyle(m).borderBottomColor!=="rgba(0, 0, 0, 0)");
-  const t = d>0 ? ms.find(m=>m.getBoundingClientRect().top>mid+5) : ms.reverse().find(m=>m.getBoundingClientRect().top<mid-5);
-  if(t){ t.scrollIntoView({behavior:"smooth",block:"center"}); t.animate([{outline:"3px solid var(--acc)"},{outline:"3px solid transparent"}],{duration:1200}); }
-}
-$("#hnext").onclick=()=>jumpHL(1); $("#hprev").onclick=()=>jumpHL(-1);
 
 // ---------- Auswahl → Popup → Speichern ----------
 let sel=null, cat=localStorage.getItem("cat")||"kontext";
 const drawChips=()=>{ $("#pchips").innerHTML=CATS.map(([id,n])=>`<button class="chip ${id===cat?"on":""}" style="${tc(id)}" data-c="${id}">${n}</button>`).join(""); };
 $("#pchips").onclick=e=>{ const b=e.target.closest(".chip"); if(!b) return; cat=b.dataset.c; localStorage.setItem("cat",cat); drawChips(); };
 function hidePop(){ $("#pop").style.display="none"; }
-$("#text").addEventListener("mouseup",()=>setTimeout(()=>{
-  const s=getSelection(), t=s.toString().replace(/\s+/g," ").trim();
-  const p=s.anchorNode && (s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement).closest("#text p");
-  if(!p||t.length<3) return;
-  sel={quote:t,para:+p.dataset.i};
-  const r=s.getRangeAt(0).getBoundingClientRect(), pop=$("#pop");
-  drawChips(); $("#pnote").value="";
-  pop.style.display="block";
-  pop.style.left=Math.min(innerWidth-pop.offsetWidth-10,Math.max(10,r.left))+"px";
-  pop.style.top=Math.max(10,Math.min(innerHeight-pop.offsetHeight-10, r.bottom+8+pop.offsetHeight>innerHeight ? r.top-pop.offsetHeight-8 : r.bottom+8))+"px";
-},10));
-document.addEventListener("mousedown",e=>{ if(!e.target.closest("#pop")&&!e.target.closest("#text")) hidePop(); });
-$("#pcancel").onclick=()=>{ hidePop(); getSelection().removeAllRanges(); };
+function onSelect(cfi, contents){
+  const range=rendition.getRange(cfi), quote=range.toString().replace(/\s+/g," ").trim();
+  if(quote.length<3) return;
+  sel={cfi,quote,contents};
+  const fr=contents.window.frameElement.getBoundingClientRect(), r=range.getBoundingClientRect(), pop=$("#pop");
+  drawChips(); $("#pnote").value=""; pop.style.display="block";
+  const left=fr.left+r.left, top=fr.top+r.top, bottom=fr.top+r.bottom;
+  pop.style.left=Math.min(innerWidth-pop.offsetWidth-10,Math.max(10,left))+"px";
+  pop.style.top=Math.max(10,Math.min(innerHeight-pop.offsetHeight-10, bottom+8+pop.offsetHeight>innerHeight ? top-pop.offsetHeight-8 : bottom+8))+"px";
+}
+const clearSel=()=>{ try{ sel?.contents?.window.getSelection().removeAllRanges(); }catch{} };
+document.addEventListener("mousedown",e=>{ if(!e.target.closest("#pop")&&!e.target.closest("sl-menu")) hidePop(); });
+$("#pcancel").onclick=()=>{ hidePop(); clearSel(); };
 $("#psave").onclick=async()=>{
-  if(!sel) return; hidePop(); getSelection().removeAllRanges();
-  await fs.addDoc(fs.collection(db,"notes"),{quote:sel.quote,para:sel.para,task:cat,note:$("#pnote").value.trim(),page:"",person:user,created:Date.now()});
+  if(!sel) return; hidePop(); clearSel();
+  await fs.addDoc(fs.collection(db,"notes"),{cfi:sel.cfi,quote:sel.quote,task:cat,note:$("#pnote").value.trim(),page:"",person:user,created:Date.now()});
 };
 $("#pnote").onkeydown=e=>{ if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)) $("#psave").click(); };
-$("#text").addEventListener("click",e=>{
-  const m=e.target.closest("mark.hl"); if(!m||getSelection().toString()) return;
-  const c=$(`.note[data-id="${m.dataset.note}"]`); if(!c) return;
-  c.scrollIntoView({behavior:"smooth",block:"center"}); c.classList.add("flash"); setTimeout(()=>c.classList.remove("flash"),1500);
-});
-
 
 // ---------- KI schreibt die Notiz ----------
 // Auswahl → "KI schreiben lassen" → Chat öffnet sich mit fester Antwortform → Antwort einfügen → fertig.
@@ -416,7 +458,7 @@ Antworte NUR in genau diesem Format, ohne weiteren Text:
 KATEGORIE: <Kategorie>
 NOTIZ: <Notiz>`;
 $("#paimenu").addEventListener("sl-select",e=>{
-  if(!sel) return; pending={...sel}; hidePop(); getSelection().removeAllRanges();
+  if(!sel) return; pending={cfi:sel.cfi,quote:sel.quote}; hidePop(); clearSel();
   $("#aiq").textContent=pending.quote; $("#aians").value=""; $("#aibox").classList.remove("hidden");
   ai(askNote(pending.quote),e.detail.item.value);
 });
@@ -430,14 +472,62 @@ $("#aicancel").onclick=()=>{ pending=null; $("#aibox").classList.add("hidden"); 
 $("#aisave").onclick=async()=>{
   if(!pending||!$("#aians").value.trim()) return;
   const {task,note}=parseAI($("#aians").value);
-  await fs.addDoc(fs.collection(db,"notes"),{quote:pending.quote,para:pending.para,task,note,page:"",person:user,created:Date.now(),ki:true});
+  await fs.addDoc(fs.collection(db,"notes"),{quote:pending.quote,cfi:pending.cfi,task,note,page:"",person:user,created:Date.now(),ki:true});
   pending=null; $("#aibox").classList.add("hidden");
+};
+
+
+// ---------- Notiz ohne Markierung + Text einfügen ----------
+async function findCfi(q){
+  if(!book||!q) return null; const k=q.replace(/\s+/g," ").trim().slice(0,60);
+  for(const it of book.spine.spineItems){ await it.load(book.load.bind(book)); const r=it.find(k); it.unload(); if(r.length) return r[0].cfi; }
+  return null;
+}
+let ncat=cat;
+const drawN=()=>{ $("#nchips").innerHTML=CATS.map(([id,n])=>`<button class="chip ${id===ncat?"on":""}" style="${tc(id)}" data-c="${id}">${n}</button>`).join(""); };
+$("#nchips").onclick=e=>{ const b=e.target.closest(".chip"); if(b){ ncat=b.dataset.c; drawN(); } };
+$("#addnote").onclick=()=>{ ncat=cat; drawN(); ["#nquote","#ntext","#npage"].forEach(x=>$(x).value=""); $("#dlgNote").show(); };
+$("#nsave").onclick=async()=>{
+  const quote=$("#nquote").value.trim(), note=$("#ntext").value.trim(); if(!quote&&!note) return;
+  $("#nsave").loading=true; const cfi=await findCfi(quote);
+  await fs.addDoc(fs.collection(db,"notes"),{quote,note,cfi,task:ncat,page:$("#npage").value.trim(),person:user,created:Date.now()});
+  $("#nsave").loading=false; $("#dlgNote").hide();
+};
+const KEYW={kontext:/propaganda|kontext|histor|krieg|krim|butscha|fernseh|putin|invasion|2014|2022/i,sprache:/sprach|russisch|ukrainisch|zugehör|wort|herkunft|mehrsprach/i,humor:/humor|ironi|komi|witz|erzähl|perspektiv|ich-erz/i,wirkung:/wirkung|leser|effekt|emotion|wirkt/i,material:/eigene|material|schweiz|interview/i};
+function guessCat(t){ const m=t.match(/KATEGORIE:\s*(.+)/i); const src=m?m[1]:t; for(const [id,re] of Object.entries(KEYW)) if(re.test(src)) return id; return "allgemein"; }
+function parseItems(raw){
+  let t=raw.replace(/\r/g,"").trim(); if(!t) return [];
+  let parts;
+  if(/^\s*KATEGORIE:/im.test(t)&&/^\s*NOTIZ:/im.test(t)&&!/\n\s*\n\s*KATEGORIE:/i.test(t)) parts=[t];
+  else if(/^\s*([-*•]|\d+[.)])\s+/m.test(t)) parts=t.split(/\n(?=\s*(?:[-*•]|\d+[.)])\s+)/);
+  else parts=t.split(/\n\s*\n/);
+  return parts.map(p=>p.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,"").replace(/\*\*/g,"").trim()).filter(p=>p.length>8 && !/^#+\s/.test(p)).map(p=>{
+    const q=(p.match(/[„"»“]([^“"«”]{8,})[“"«”]/)||[])[1]||"";
+    const pg=(p.match(/\bS(?:eite|\.)\s*(\d+)/i)||[])[1]||"";
+    const note=p.replace(/KATEGORIE:\s*.+\n?/i,"").replace(/^NOTIZ:\s*/im,"").trim();
+    return {quote:q.trim(),note,page:pg,task:guessCat(p)};
+  });
+}
+let items=[];
+function drawImp(){
+  items=parseItems($("#imptext").value);
+  $("#impsave").disabled=!items.length; $("#impsave").textContent=items.length?`${items.length} Notiz${items.length===1?"":"en"} speichern`:"Notizen speichern";
+  $("#impprev").innerHTML=items.map((it,i)=>`<div class="imp"><sl-select size="small" data-i="${i}" value="${it.task}">${CATS.map(([id,n])=>`<sl-option value="${id}">${n}</sl-option>`).join("")}</sl-select><div>${it.quote?`<q>${esc(it.quote)}</q>`:""}<span class="meta">${esc(it.note.slice(0,180))}${it.note.length>180?"…":""}${it.page?` · S. ${esc(it.page)}`:""}</span></div></div>`).join("");
+}
+$("#importbtn").onclick=()=>{ $("#imptext").value=""; drawImp(); $("#dlgImp").show(); };
+$("#imptext").addEventListener("sl-input",drawImp);
+$("#imppaste").onclick=async()=>{ try{ $("#imptext").value=await navigator.clipboard.readText(); drawImp(); }catch{ $("#imptext").focus(); } };
+$("#impprev").addEventListener("sl-change",e=>{ const i=e.target.dataset.i; if(i!=null) items[i].task=e.target.value; });
+$("#impsave").onclick=async()=>{
+  $("#impsave").loading=true;
+  for(const it of items){ const cfi=await findCfi(it.quote); await fs.addDoc(fs.collection(db,"notes"),{...it,cfi,person:user,created:Date.now(),ki:true}); }
+  $("#impsave").loading=false; $("#dlgImp").hide();
 };
 
 // ---------- Notizliste ----------
 $("#filter").innerHTML=`<option value="">Alle</option><option value="me">Nur meine</option>`+CATS.map(([id,n])=>`<option value="${id}">${n}</option>`).join("");
 $("#filter").onchange=()=>renderNotes();
-const visible=()=>{ const f=$("#filter").value; return notes.filter(n=>!f||(f==="me"?n.person===user:n.task===f)).sort((a,b)=>(a.para??1e9)-(b.para??1e9)); };
+const visible=()=>{ const f=$("#filter").value; return notes.filter(n=>!f||(f==="me"?n.person===user:n.task===f)).sort((a,b)=>a.cfi&&b.cfi?cfiCmp(a.cfi,b.cfi):0); };
 function renderNotes(){
   const list=visible();
   $("#notes").innerHTML = list.length ? list.map(n=>`
@@ -454,7 +544,7 @@ function renderNotes(){
     </div>`).join("") : `<div class="empty">Noch keine Notizen.<br>Markiere eine Stelle im Buch, um zu beginnen.</div>`;
   document.querySelectorAll("#notes .note").forEach(el=>{
     const n=notes.find(x=>x.id===el.dataset.id), ref=fs.doc(db,"notes",n.id);
-    el.querySelector("q")?.addEventListener("click",()=>goPara(n.para));
+    el.querySelector("q")?.addEventListener("click",()=>n.cfi&&rendition?.display(n.cfi));
     el.querySelector(".pg").onchange=e=>fs.updateDoc(ref,{page:e.target.value.trim()});
     el.querySelector(".b-edit")?.addEventListener("click",()=>{ const t=window.prompt("Dein Gedanke zu dieser Stelle:",n.note||""); if(t!==null) fs.updateDoc(ref,{note:t.trim()}); });
     el.querySelector(".b-del")?.addEventListener("click",()=>{ if(confirm("Notiz löschen?")) fs.deleteDoc(ref); });
