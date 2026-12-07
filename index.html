@@ -366,7 +366,9 @@ button.orow:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 /* Seitenleiste: kein Querscrollen, Breite ziehbar */
 .nvlist{overflow-x:hidden}
 #navgrip{position:absolute;top:0;right:-4px;width:8px;height:100%;cursor:col-resize;z-index:5}
-#navgrip:hover,body.dragging #navgrip{background:color-mix(in srgb,var(--acc) 35%,transparent)}
+#wbgrip{flex:0 0 6px;margin-right:-6px;position:relative;z-index:5;cursor:col-resize}
+#v-prog.noside #wbgrip{display:none}
+#wbgrip:hover,body.dragging #wbgrip,#navgrip:hover,body.dragging #navgrip{background:color-mix(in srgb,var(--acc) 35%,transparent)}
 #nav.col #navgrip{display:none}
 body.dragging{user-select:none}
 .orw{position:relative}
@@ -426,7 +428,7 @@ body.dragging{user-select:none}
 .wbtitle{font:700 2.4rem/1.2 Fraunces,Georgia,serif;margin:0 0 1.2rem;outline:0;letter-spacing:-.01em}
 .wbtitle:focus{background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:6px}
 #editor{font-size:1.05rem;line-height:1.75;margin-top:0}
-.wbside{width:300px;flex:0 0 300px;border-left:1px solid var(--line);background:var(--side);overflow:auto;padding:1.2rem 1rem 5rem;display:flex;flex-direction:column;gap:.7rem}
+.wbside{position:relative;width:var(--ww,300px);flex:0 0 var(--ww,300px);border-left:1px solid var(--line);background:var(--side);overflow:auto;padding:1.2rem 1rem 5rem;display:flex;flex-direction:column;gap:.7rem}
 .wbsh{display:flex;align-items:center;gap:.5rem}.wbsh h2{margin:0;font:600 1rem Inter,sans-serif}.wbsh sl-icon-button{margin-left:auto}
 .wbadd{display:flex;align-items:center;gap:.5rem;border:1px dashed var(--line2);border-radius:8px;padding:0 .7rem;color:var(--mut);height:40px}
 .wbadd input{border:0;background:none;outline:0;flex:1;padding:0;font-size:.88rem;min-width:0}
@@ -446,7 +448,7 @@ body.dragging{user-select:none}
 .wbsh2{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-top:.9rem}
 .wbprod{width:100%;text-align:left;display:flex;flex-direction:column;gap:.1rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.5rem .7rem;font-size:.86rem}.wbprod small{font-size:.7rem;color:var(--mut)}
 .wbside .nfile{padding:.35rem .3rem;font-size:.84rem}.wbside .nfile .meta{display:none}
-@media(max-width:900px){#v-prog{flex-direction:column;overflow:auto}.wbmain{overflow:visible;padding:0 1rem 2rem;flex:none}.wbside{width:auto;flex:none;border-left:0;border-top:1px solid var(--line);overflow:visible}.wbtitle{font-size:1.9rem}}
+@media(max-width:900px){#wbgrip{display:none}#v-prog{flex-direction:column;overflow:auto}.wbmain{overflow:visible;padding:0 1rem 2rem;flex:none}.wbside{width:auto;flex:none;border-left:0;border-top:1px solid var(--line);overflow:visible}.wbtitle{font-size:1.9rem}}
 
 /* Chat schöner */
 #chatwin{border-radius:18px;border:1px solid var(--line);box-shadow:0 18px 50px rgba(20,15,10,.22)}
@@ -614,7 +616,7 @@ body.dragging{user-select:none}
       <h1 class="wbtitle" id="wbtitle" contenteditable="plaintext-only" spellcheck="false"></h1>
       <div id="editor"></div>
     </div></div>
-    <aside class="wbside" id="wbside" aria-label="Aufgaben">
+    <div id="wbgrip" title="Breite ziehen"></div><aside class="wbside" id="wbside" aria-label="Aufgaben">
       <div class="wbsh"><h2>Aufgaben</h2><span class="meta" id="pcount"></span><sl-icon-button name="chevron-right" id="wbhide" label="Aufgaben ausblenden"></sl-icon-button></div>
       <label class="wbadd"><sl-icon name="plus-lg"></sl-icon><input id="tnew" placeholder="Neue Aufgabe, Enter"></label>
       <div id="tasks"></div>
@@ -1386,7 +1388,12 @@ $("#wbtitle").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefa
 $("#wbtitle").addEventListener("focusout",()=>{ const n=$("#wbtitle").textContent.trim()||"Ohne Titel", p=pages.find(x=>x.id===curPage);
   if(p&&n!==p.name) savePages(pages.map(x=>x.id===curPage?{...x,name:n}:x)); else renderTabs(); });
 function sideTog(o){ $("#v-prog").classList.toggle("noside",!o); localStorage.setItem("wbSide",o?"1":"0"); }
-$("#wbhide").addEventListener("click",()=>sideTog(false)); sideTog(localStorage.getItem("wbSide")!=="0");
+$("#wbhide").addEventListener("click",()=>sideTog(false));
+{ const w0=+localStorage.getItem("wbW"); if(w0) $("#wbside").style.setProperty("--ww",w0+"px");
+  $("#wbgrip").addEventListener("pointerdown",e=>{ e.preventDefault(); document.body.classList.add("dragging");
+    const mv=ev=>{ const w=Math.max(240,Math.min(560,innerWidth-ev.clientX)); $("#wbside").style.setProperty("--ww",w+"px"); localStorage.setItem("wbW",w); };
+    const up=()=>{ document.body.classList.remove("dragging"); removeEventListener("pointermove",mv); removeEventListener("pointerup",up); };
+    addEventListener("pointermove",mv); addEventListener("pointerup",up); }); } sideTog(localStorage.getItem("wbSide")!=="0");
 renderTabs();
 const pageData=p=>{ const b=p.b||{}, order=(p.order||[]).filter(id=>b[id]); Object.keys(b).forEach(id=>{ if(!order.includes(id)) order.push(id); }); return {order,b}; };
 const toBlocks=d=>d.order.map(id=>({id,...d.b[id]}));
