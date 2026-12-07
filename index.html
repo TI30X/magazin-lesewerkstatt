@@ -521,6 +521,20 @@ body.dragging{user-select:none}
 
 /* Tiptap-Editor */
 #editor .ProseMirror{outline:0;min-height:300px;padding-bottom:4rem}
+#blockh{position:absolute;display:flex;gap:1px;z-index:5}
+#blockh.hidden{display:none}
+#blockh .bhb{width:24px;height:28px;display:grid;place-items:center;border:0;background:none;color:var(--mut);border-radius:6px;cursor:pointer;padding:0;font-size:1.05rem}
+#blockh .bhb:hover{background:var(--soft);color:var(--ink)}
+#bhgrip{cursor:grab}#bhgrip:active{cursor:grabbing}
+@media (pointer:coarse){#blockh{display:none!important}}
+#editor .ednote{margin:.7rem 0;max-width:600px;user-select:none}
+#editor .ednote .ncwrap{display:flex;flex-direction:column;background:none;padding:0;border:0;border-radius:0;font-size:1rem;cursor:default}
+#editor .ednote .ncard{border-radius:10px 10px 0 0;padding:.7rem .9rem .7rem 1.05rem;gap:.4rem}
+#editor .ednote .ncard q{display:block;-webkit-line-clamp:unset;font-size:.98rem;line-height:1.6}
+#editor .ednote .ncard p{-webkit-line-clamp:unset;font-size:.88rem}
+#editor .ednote .nopen{cursor:pointer;justify-content:flex-start;padding:.4rem .9rem}
+#editor .ednote .nopen:hover{background:var(--soft)}
+#editor .ednote.ProseMirror-selectednode .ncard,#editor .ednote.ProseMirror-selectednode .nopen{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 #editor .ProseMirror p{margin:.2em 0}
 #editor .ProseMirror h2{font:600 1.5rem Inter,system-ui,sans-serif;margin:1rem 0 .3rem}
 #editor .ProseMirror h3{font:600 1.2rem Inter,system-ui,sans-serif;margin:.8rem 0 .2rem}
@@ -768,7 +782,7 @@ au.onAuthStateChanged(auth, u=>{
   $("#login").classList.toggle("hidden", !!user);
   if(!user) return;
   
-  fs.onSnapshot(fs.collection(db,"notes"), s=>{ notes=s.docs.map(d=>({id:d.id,...d.data()})); $("#dot").classList.add("on"); renderNotes(); syncHL(); renderProg(); },
+  fs.onSnapshot(fs.collection(db,"notes"), s=>{ notes=s.docs.map(d=>({id:d.id,...d.data()})); $("#dot").classList.add("on"); renderNotes(); NZ.forEach(f=>f()); syncHL(); renderProg(); },
     e=>{ $("#dot").classList.remove("on"); console.error(e); });
   fs.onSnapshot(fs.doc(db,"progress","gruppe"), d=>{ progress=d.data()||{}; renderProg(); });
   fs.onSnapshot(fs.query(fs.collection(db,"chat"),fs.orderBy("at","desc"),fs.limit(200)), s=>{ chat=s.docs.map(d=>({id:d.id,...d.data()})); renderChat(); }, e=>console.warn("chat",e.code));
@@ -1145,6 +1159,7 @@ let chat=[], refs=[], replyTo=null, editing=null, att=[];
 const QUICK=["👍","❤️","😂","😮","🎉"];
 const shortQ=n=>{ const t=(n.quote||n.note||"").replace(/\s+/g," "); return t.length>42?t.slice(0,42)+"…":t; };
 const cardHTML=(n,x="")=>`<div class="ncard" style="${tc(n.task)}"><div class="nch"><span class="ncat">${esc(catName(n.task))}</span><span class="nwho">${esc(n.person)}${n.page?" · S. "+esc(n.page):""}</span>${x}</div>${n.quote?`<q>${esc(n.quote)}</q>`:""}${n.note?`<p>${esc(n.note)}</p>`:""}</div>`;
+const NZ=new Set(); // offene Notiz-Karten im Arbeitsbereich (neu zeichnen, wenn Notizen ändern)
 const refHTML=id=>{ const n=notes.find(x=>x.id===id); return n?`<div class="nref ncwrap" data-id="${id}">${cardHTML(n)}<span class="nopen"><sl-icon name="book"></sl-icon>Im Buch öffnen</span></div>`:`<div class="ncard gone">Diese Notiz wurde gelöscht.</div>`; };
 const fmtMsg=t=>esc(t).replace(/\[\[n:([\w-]+)\]\]/g,(_,id)=>refHTML(id)).replace(/(^|\s)@(Timothy|Nikolai|Luca)\b/g,'$1<span class="ment">@$2</span>');
 const hhmm=t=>new Date(t).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"});
@@ -1452,11 +1467,20 @@ function oldHTML(v){ v=dec(v); const d=v.data||{};
     case "delimiter": return "<hr>";
     default: return d.text?`<p>${d.text}</p>`:"<p></p>";
   } }
+// Absatz, der nur aus Notiz-Verweisen besteht (alte 📌-Chips) → richtige Notiz-Karten
+const toNotiz=n=>{ if(n.type!=="paragraph"||!n.content) return null; const ids=[];
+  for(const c of n.content){ const h=c.marks?.find(m=>m.type==="link")?.attrs?.href||"";
+    if(h.startsWith("#n:")){ const id=h.slice(3); if(ids[ids.length-1]!==id) ids.push(id); }
+    else if(c.type==="hardBreak"||(c.type==="text"&&!c.text.trim())) continue; else return null; }
+  return ids.length?ids.map(id=>({type:"notiz",attrs:{id}})):null; };
+const afterConv=()=>{ if(normalize.conv){ normalize.conv=false; synced={order:[],b:{}}; saveEd(true).catch(()=>{}); } };
 // Seite aus Firestore → einheitliche Form {order, b:{id:{j}}}
 function normalize(p){ const b=p.b||{}, order=(p.order||[]).filter(id=>b[id]); Object.keys(b).forEach(id=>{ if(!order.includes(id)) order.push(id); });
   const out={order:[],b:{}};
   for(const id of order){ const v=b[id];
-    if(!isOld(v)){ if(typeof v?.j==="string"){ out.order.push(id); out.b[id]={j:v.j}; } continue; }
+    if(!isOld(v)){ if(typeof v?.j==="string"){ const nz=toNotiz(JSON.parse(v.j));
+        if(nz){ normalize.conv=true; nz.forEach((n,i)=>{ const k=i?rid():id; n.attrs.bid=k; out.order.push(k); out.b[k]={j:JSON.stringify(n)}; }); }
+        else { out.order.push(id); out.b[id]={j:v.j}; } } continue; }
     const nodes=(TTm.generateJSON(oldHTML(v),EXT).content||[]); (nodes.length?nodes:[{type:"paragraph"}]).forEach((n,i)=>{ const k=i?rid():id; n.attrs={...(n.attrs||{}),bid:k}; out.order.push(k); out.b[k]={j:JSON.stringify(n)}; }); }
   return out; }
 const hasOld=p=>Object.values(p.b||{}).some(isOld);
@@ -1464,7 +1488,7 @@ const docFrom=d=>({type:"doc",content:d.order.length?d.order.map(id=>{ const n=J
 async function migrateIfOld(){ if(!hasOld(page)) return; const pid=curPage;
   await fs.setDoc(fs.doc(db,"seiten",pid+"_alt"),{...JSON.parse(JSON.stringify(page)),gesichert:Date.now()}).catch(()=>{}); // Sicherung
   if(pid===curPage){ synced={order:[],b:{}}; await saveEd(true); } }
-function loadPage(){ if(!ed) return; synced=normalize(page); setDoc(docFrom(synced)); migrateIfOld(); }
+function loadPage(){ if(!ed) return; normalize.conv=false; synced=normalize(page); setDoc(docFrom(synced)); afterConv(); migrateIfOld(); }
 function setDoc(doc){ applying=true; const sel=ed.state.selection, f=ed.isFocused;
   ed.commands.setContent(doc,false);
   if(f){ const max=ed.state.doc.content.size; try{ ed.commands.setTextSelection({from:Math.min(sel.from,max),to:Math.min(sel.to,max)}); }catch{} }
@@ -1473,16 +1497,24 @@ function initEditor(){
   if(edReady) return edReady;
   edReady=(async()=>{
     TTm=await import("./vendor/tiptap-2.27.3.js");
-    const {Editor,Extension,StarterKit,Table,TableRow,TableCell,TableHeader,TaskList,TaskItem,Placeholder,Link}=TTm;
-    const BID=Extension.create({name:"bid",addGlobalAttributes(){ return [{types:["paragraph","heading","bulletList","orderedList","taskList","table","blockquote","horizontalRule","codeBlock"],attributes:{bid:{default:null,keepOnSplit:false,parseHTML:()=>null,renderHTML:()=>({})}}}]; }});
+    const {Editor,Extension,Node,StarterKit,Table,TableRow,TableCell,TableHeader,TaskList,TaskItem,Placeholder,Link}=TTm;
+    const BID=Extension.create({name:"bid",addGlobalAttributes(){ return [{types:["paragraph","heading","bulletList","orderedList","taskList","table","blockquote","horizontalRule","codeBlock","notiz"],attributes:{bid:{default:null,keepOnSplit:false,parseHTML:()=>null,renderHTML:()=>({})}}}]; }});
+    // Notiz aus dem Buch als Karte (wie im Chat): Aufgabe, Person, Seite, ganzes Zitat, „Im Buch öffnen“
+    const Notiz=Node.create({name:"notiz",group:"block",atom:true,draggable:true,selectable:true,
+      addAttributes(){ return {id:{default:null,parseHTML:el=>el.getAttribute("data-notiz"),renderHTML:a=>({"data-notiz":a.id})}}; },
+      parseHTML(){ return [{tag:"div[data-notiz]"}]; }, renderHTML({HTMLAttributes}){ return ["div",HTMLAttributes]; },
+      addNodeView(){ return ({node})=>{ const dom=document.createElement("div"); dom.className="ednote"; dom.contentEditable="false"; let id=node.attrs.id;
+        const r=()=>{ dom.innerHTML=refHTML(id); }; r(); NZ.add(r);
+        return {dom, update:n=>{ if(n.type.name!=="notiz") return false; if(n.attrs.id!==id){ id=n.attrs.id; r(); } return true; },
+          destroy:()=>NZ.delete(r), stopEvent:e=>!!e.target.closest?.(".nopen")&&e.type!=="dragstart", ignoreMutation:()=>true}; }; } });
     EXT=[StarterKit.configure({heading:{levels:[2,3]}}),Table.configure({resizable:true}),TableRow,TableHeader,TableCell,TaskList,TaskItem.configure({nested:true}),
       Placeholder.configure({placeholder:"Schreib einfach los … „/“ für Überschrift, Liste, Checkliste, Tabelle · „@“ Person · „+“ Notiz verlinken"}),
-      Link.configure({openOnClick:false,autolink:true}),BID];
-    synced=normalize(page);
+      Link.configure({openOnClick:false,autolink:true}),Notiz,BID];
+    normalize.conv=false; synced=normalize(page);
     ed=new Editor({element:$("#editor"),extensions:EXT,content:docFrom(synced),
       onUpdate:()=>{ if(applying) return; lastLocal=Date.now(); clearTimeout(saveT); saveT=setTimeout(saveEd,700); edMenu(); },
-      onSelectionUpdate:()=>{ bars(); if(!applying) edMenu(); }, onBlur:()=>setTimeout(()=>{ amHide(); bars(); },150) });
-    migrateIfOld();
+      onSelectionUpdate:()=>{ bars(); if(!applying) edMenu(); }, onBlur:()=>setTimeout(()=>{ if(!ed.isFocused) amHide(); bars(); },150) });
+    afterConv(); migrateIfOld();
   })().catch(e=>{ console.error(e); $("#editor").innerHTML=`<p class="meta">Editor konnte nicht laden. Seite neu laden.</p>`; edReady=null; });
   return edReady;
 }
@@ -1506,7 +1538,7 @@ function applyRemote(){
   synced=d; setDoc(docFrom(d));
 }
 // „/“ Blöcke, „@“ Person, „+“ Notiz – Menü an der Schreibmarke
-const SLASH=[["Überschrift","type-h2",c=>c.setNode("heading",{level:2})],["Kleine Überschrift","type-h3",c=>c.setNode("heading",{level:3})],["Aufzählung","list-ul",c=>c.toggleBulletList()],["Nummerierte Liste","list-ol",c=>c.toggleOrderedList()],["Checkliste","check2-square",c=>c.toggleTaskList()],["Tabelle","table",c=>c.insertTable({rows:3,cols:3,withHeaderRow:true})],["Zitat","quote",c=>c.toggleBlockquote()],["Trennlinie","dash-lg",c=>c.setHorizontalRule()],["Text","text-paragraph",c=>c.setParagraph()]];
+const SLASH=[["Überschrift","type-h2",c=>c.setNode("heading",{level:2})],["Kleine Überschrift","type-h3",c=>c.setNode("heading",{level:3})],["Aufzählung","list-ul",c=>c.toggleBulletList()],["Nummerierte Liste","list-ol",c=>c.toggleOrderedList()],["Checkliste","check2-square",c=>c.toggleTaskList()],["Tabelle","table",c=>c.insertTable({rows:3,cols:3,withHeaderRow:true})],["Zitat","quote",c=>c.toggleBlockquote()],["Notiz aus dem Buch","pin-angle",c=>c.insertContent("+")],["Trennlinie","dash-lg",c=>c.setHorizontalRule()],["Text","text-paragraph",c=>c.setParagraph()]];
 function edMenu(){
   const s=ed.state.selection; if(!s.empty) return amHide();
   const $f=s.$from, before=$f.parent.textBetween(0,$f.parentOffset,"\n","￼"), pos=s.from, at=ed.view.coordsAtPos(pos), r={left:at.left,top:at.top,bottom:at.bottom,right:at.left};
@@ -1514,10 +1546,15 @@ function edMenu(){
   if(sl){ const q=sl[2].toLowerCase(), len=sl[2].length+1;
     return amShow(r,"Block einfügen",SLASH.filter(x=>x[0].toLowerCase().includes(q)).map(([t,icon,fn])=>({html:`<sl-icon name="${icon}"></sl-icon><span>${t}</span>`,pick:()=>fn(ed.chain().focus().deleteRange({from:pos-len,to:pos})).run()}))); }
   const t=trigger(before); if(!t) return amHide();
-  const put=x=>{ const href=x.kind==="n"?"#n:"+x.n.id:"#p:"+x.p, text=x.kind==="n"?"📌 "+(x.n.quote?"„"+shortQ(x.n)+"“":shortQ(x.n)):"@"+x.p;
+  const put=x=>{ if(x.kind==="n") return putNote(x.n.id,pos-t.len,pos); const href=x.kind==="n"?"#n:"+x.n.id:"#p:"+x.p, text=x.kind==="n"?"📌 "+(x.n.quote?"„"+shortQ(x.n)+"“":shortQ(x.n)):"@"+x.p;
     ed.chain().focus().deleteRange({from:pos-t.len,to:pos}).insertContent([{type:"text",text,marks:[{type:"link",attrs:{href}}]},{type:"text",text:" "}]).unsetMark("link").run(); };
   amShow(r, t.ch==="@"?"Person erwähnen":"Notiz oder Zitat verlinken", t.ch==="@"?personItems(t.q,put):noteItems(t.q,put));
 }
+// Notiz als Karte einfügen: leere Zeile wird ersetzt, sonst kommt die Karte unter den Absatz
+function putNote(id,from,to){ ed.chain().focus().deleteRange({from,to}).run();
+  const $q=ed.state.selection.$from, par=$q.parent, card={type:"notiz",attrs:{id}};
+  if(par.type.name==="paragraph"&&!par.textContent.trim()){ const a=$q.before(); ed.chain().insertContentAt({from:a,to:$q.after()},[card,{type:"paragraph"}]).setTextSelection(a+2).focus().run(); }
+  else { const a=$q.after(); ed.chain().insertContentAt(a,card).focus().run(); } }
 $("#editor").addEventListener("keydown",e=>{ if(am.on&&["ArrowDown","ArrowUp","Enter","Tab","Escape"].includes(e.key)){ amKey(e); e.preventDefault(); e.stopPropagation(); } },true);
 // Kleine Leisten: Tabelle bearbeiten, Text formatieren
 function bars(){
@@ -1542,9 +1579,37 @@ $("#tblbar").addEventListener("mousedown",e=>{ const b=e.target.closest("[data-t
   ({row:()=>c.addRowAfter(),col:()=>c.addColumnAfter(),drow:()=>c.deleteRow(),dcol:()=>c.deleteColumn(),head:()=>c.toggleHeaderRow(),merge:()=>c.mergeOrSplit(),del:()=>c.deleteTable()})[b.dataset.t]().run(); setTimeout(bars,0); });
 $("#fmtbar").addEventListener("mousedown",e=>{ const b=e.target.closest("[data-f]"); if(!b) return; e.preventDefault(); const c=ed.chain().focus();
   ({b:()=>c.toggleBold(),i:()=>c.toggleItalic(),s:()=>c.toggleStrike(),h:()=>c.toggleHeading({level:2})})[b.dataset.f]().run(); setTimeout(bars,0); });
-$("#editor").addEventListener("click",e=>{ const a=e.target.closest('a[href^="#n:"]'); if(!a) return; e.preventDefault();
-  const n=notes.find(x=>x.id===a.getAttribute("href").slice(3)); if(!n) return alert("Diese Notiz gibt es nicht mehr.");
+$("#editor").addEventListener("click",e=>{ const o=e.target.closest(".ednote .nopen"), a=e.target.closest('a[href^="#n:"]');
+  const id=o?o.closest("[data-id]")?.dataset.id:a?a.getAttribute("href").slice(3):null; if(!id) return; e.preventDefault();
+  const n=notes.find(x=>x.id===id); if(!n) return alert("Diese Notiz gibt es nicht mehr.");
   $("#filter").value=""; renderNotes(); show("read"); if(n.cfi) rendition?.display(n.cfi); setTimeout(()=>flashNote(n.id),300); });
+
+// Block-Griffe links (wie Notion): „+“ fügt darunter einen Block ein, „⋮⋮“ zieht den Block an eine andere Stelle
+const bh=document.createElement("div"); bh.id="blockh"; bh.className="hidden";
+bh.innerHTML=`<button class="bhb" id="bhadd" title="Block darunter einfügen" aria-label="Block einfügen"><sl-icon name="plus-lg"></sl-icon></button><button class="bhb" id="bhgrip" draggable="true" title="Ziehen zum Verschieben · Klicken zum Auswählen" aria-label="Block verschieben"><sl-icon name="grip-vertical"></sl-icon></button>`;
+$("#editor").parentElement.appendChild(bh);
+let bhPos=null;
+function blockAt(y){ let hit=null; ed.state.doc.forEach((n,off)=>{ if(hit) return; const d=ed.view.nodeDOM(off); if(!d||d.nodeType!==1) return; const r=d.getBoundingClientRect(); if(y>=r.top-6&&y<=r.bottom+6) hit={off,dom:d,r}; }); return hit; }
+$("#v-prog .wbmain").addEventListener("mousemove",e=>{ if(!ed||e.buttons||e.target.closest("#blockh")) return;
+  const er=$("#editor").getBoundingClientRect(), b=e.clientX>er.left-80&&e.clientX<er.right+20?blockAt(e.clientY):null;
+  if(!b){ bh.classList.add("hidden"); return; } bhPos=b.off;
+  const wr=bh.parentElement.getBoundingClientRect(), cs=getComputedStyle(b.dom), lh=parseFloat(cs.lineHeight)||28, pt=parseFloat(cs.paddingTop)||0;
+  const h=b.dom.classList.contains("tableWrapper")||b.dom.classList.contains("ednote")?34:Math.min(b.r.height,lh);
+  bh.style.top=(b.r.top-wr.top+pt+h/2-14)+"px"; bh.style.left=(er.left-wr.left-54)+"px"; bh.classList.remove("hidden"); });
+$("#v-prog .wbmain").addEventListener("mouseleave",()=>bh.classList.add("hidden"));
+$("#editor").addEventListener("keydown",()=>bh.classList.add("hidden"));
+$("#bhadd").addEventListener("mousedown",e=>e.preventDefault());
+$("#bhadd").addEventListener("click",()=>{ const n=ed.state.doc.nodeAt(bhPos); if(!n) return;
+  if(n.type.name==="paragraph"&&!n.content.size) ed.chain().focus().setTextSelection(bhPos+1).insertContent("/").run();
+  else { const at=bhPos+n.nodeSize; ed.chain().focus().insertContentAt(at,{type:"paragraph"}).setTextSelection(at+1).insertContent("/").run(); }
+  bh.classList.add("hidden"); });
+$("#bhgrip").addEventListener("click",()=>ed.chain().focus().setNodeSelection(bhPos).run());
+$("#bhgrip").addEventListener("dragstart",e=>{ const n=ed.state.doc.nodeAt(bhPos), dom=ed.view.nodeDOM(bhPos); if(!n||!dom) return e.preventDefault();
+  const sel=TTm.NodeSelection.create(ed.state.doc,bhPos); ed.view.dispatch(ed.state.tr.setSelection(sel));
+  ed.view.dragging={slice:sel.content(),move:true};
+  e.dataTransfer.effectAllowed="copyMove"; e.dataTransfer.clearData(); e.dataTransfer.setData("text/html",dom.outerHTML); e.dataTransfer.setData("text/plain",n.textContent||" ");
+  e.dataTransfer.setDragImage(dom,0,0); });
+$("#bhgrip").addEventListener("dragend",()=>{ ed.view.dragging=null; bh.classList.add("hidden"); });
 
 // ---------- Dateien (geschützt in Firestore, in Stücken; nur für die Gruppe lesbar) ----------
 // Das Repo ist öffentlich, Firebase Storage bräuchte eine Kreditkarte. Darum liegen Dateien als
