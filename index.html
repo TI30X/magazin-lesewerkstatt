@@ -195,7 +195,16 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 .ostat{display:inline-flex;align-items:center;gap:.35rem;margin-right:.8rem;font-size:.85rem}
 .ostat .meta{font-size:.78rem}
 .avw{position:relative;display:inline-flex}.avw.on::after{content:"";position:absolute;right:-1px;bottom:-1px;width:8px;height:8px;border-radius:50%;background:#4cc27a;border:2px solid #fff}
-#online{display:inline-flex;gap:.2rem;margin-right:.4rem}#online .avw.on::after{border-color:var(--head)}
+#online{display:inline-flex;gap:.3rem;margin-right:.6rem}
+.ochip{display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#f3efe7;border-radius:99px;padding:.18rem .7rem .18rem .2rem;font-size:.78rem;line-height:1.15;cursor:pointer}
+.ochip:hover{background:rgba(255,255,255,.14)}
+.ochip.off{opacity:.55}.ochip.off .av{filter:grayscale(1)}
+.ochip .otx{display:flex;flex-direction:column;text-align:left;max-width:170px}.ochip .otx b{font-weight:600}
+.ochip small{font-size:.7rem;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ochip .avw.on::after{border-color:var(--head)}
+.avw.off .av{filter:grayscale(1);opacity:.6}
+.odet{padding:.2rem 1rem .5rem;font-size:.85rem;color:#6b6f7a;max-width:280px;white-space:normal}
+@media(max-width:900px){.ochip .otx{display:none}.ochip{padding:.15rem;border:0;background:none}}
 /* Mitglieder + Bemerkungen */
 .nppl{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
 .nppl>div{border:1px solid var(--n-line);border-radius:6px;padding:.6rem .7rem;font-size:.85rem}.nppl b{display:flex;gap:.4rem;align-items:center;margin-bottom:.2rem}
@@ -487,6 +496,7 @@ function onMove(loc){
   if(book.locations.length()){
     const i=book.locations.locationFromCfi(loc.start.cfi), n=book.locations.length();
     $("#pageno").textContent=`Seite ${i+1} von ${n} · ${Math.round(100*loc.start.percentage)} %`;
+    myPos={cfi:loc.start.cfi,seite:i+1}; if($("#v-prog").classList.contains("hidden")) pingSoon();
     if(!sliding) $("#slider").value=Math.round(1000*loc.start.percentage);
   }
 }
@@ -817,17 +827,35 @@ $("#chatwin").classList.toggle("min",!chatOpen);
 
 // ---------- Wer ist online? ----------
 let online={}, where="liest im Buch";
-const isOn=p=>online[p]?.at && Date.now()-online[p].at<120000;
-function ping(){ if(user) fs.setDoc(fs.doc(db,"online",user),{at:Date.now(),wo:where}).catch(()=>{}); }
-function setWhere(w){ if(w===where) return; where=w; ping(); }
+const isOn=p=>online[p]?.at && !online[p].off && Date.now()-online[p].at<120000;
+let myPos=null, pingT=null, lastPing=0;
+function ping(){ if(!user) return; clearTimeout(pingT); lastPing=Date.now();
+  fs.setDoc(fs.doc(db,"online",user),{at:Date.now(),wo:where,off:false,...(myPos&&where.startsWith("liest")?myPos:{cfi:null,seite:null})}).catch(()=>{}); }
+function pingSoon(){ clearTimeout(pingT); pingT=setTimeout(ping,Math.max(0,4000-(Date.now()-lastPing))); } // höchstens alle 4 s
+function setWhere(w){ if(w===where) return; where=w; pingSoon(); }
 setInterval(ping,45000); setInterval(renderOnline,30000);
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ ping(); badge(); } else if(user) fs.setDoc(fs.doc(db,"online",user),{at:0,wo:where}).catch(()=>{}); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ ping(); badge(); } else if(user) fs.setDoc(fs.doc(db,"online",user),{at:Date.now(),wo:where,off:true},{merge:true}).catch(()=>{}); });
+window.addEventListener("pagehide",()=>{ if(user) fs.setDoc(fs.doc(db,"online",user),{at:Date.now(),off:true},{merge:true}); });
+const wo=p=>{ const o=online[p]; if(!o) return "noch nie da"; if(!isOn(p)) return o.at?`offline · zuletzt ${ago(o.at)}`:"offline";
+  return String(o.wo||"online").startsWith("liest")&&o.seite?`liest S. ${o.seite} · ${String(o.wo).replace(/^liest /,"")}`:(o.wo||"online"); };
+const woShort=p=>{ const o=online[p]||{}; return String(o.wo||"").startsWith("liest")?`📖 ${o.seite?"S. "+o.seite+" · ":""}${String(o.wo).replace(/^liest /,"")}`:o.wo==="im Arbeitsbereich"?"🗂️ Arbeitsbereich":"online"; };
 function renderOnline(){
-  const avw=p=>`<span class="avw ${isOn(p)?"on":""}">${ini(p)}</span>`;
+  const avw=p=>`<span class="avw ${isOn(p)?"on":"off"}">${ini(p)}</span>`;
   $("#conline").innerHTML=PEOPLE.filter(p=>p!==user&&isOn(p)).map(p=>`<span title="${p} ist online">${avw(p)}</span>`).join("");
-  $("#online").innerHTML=PEOPLE.filter(p=>p!==user).map(p=>`<span title="${p}: ${isOn(p)?esc(online[p].wo):"offline"}">${avw(p)}</span>`).join("");
-  $("#grp").innerHTML=PEOPLE.map(p=>`<span class="ostat">${avw(p)}<span>${p}${p===user?" (du)":""}</span><span class="meta">${isOn(p)||p===user?esc(p===user?where:online[p].wo):"offline"}</span></span>`).join("");
+  // Kopfzeile: jede Person mit Status, Klick zeigt Details und springt zur Stelle
+  $("#online").innerHTML=PEOPLE.filter(p=>p!==user).map(p=>{ const o=online[p]||{}, on=isOn(p);
+    return `<sl-dropdown hoist placement="bottom-end" class="odd"><button slot="trigger" class="ochip ${on?"on":"off"}">${avw(p)}<span class="otx"><b>${p}</b><small>${esc(on?woShort(p):"offline")}</small></span></button>
+      <sl-menu><sl-menu-label>${p}</sl-menu-label><div class="odet">${esc(wo(p))}</div>
+      ${on&&o.cfi?`<sl-menu-item value="jump" data-p="${p}"><sl-icon slot="prefix" name="geo-alt"></sl-icon>Zu ${p}s Stelle im Buch</sl-menu-item>`:""}
+      ${on&&o.wo==="im Arbeitsbereich"?`<sl-menu-item value="prog"><sl-icon slot="prefix" name="kanban"></sl-icon>Arbeitsbereich öffnen</sl-menu-item>`:""}
+      <sl-menu-item value="chat" data-p="${p}"><sl-icon slot="prefix" name="chat-dots"></sl-icon>Nachricht an ${p}</sl-menu-item></sl-menu></sl-dropdown>`; }).join("");
+  $("#grp").innerHTML=PEOPLE.map(p=>`<span class="ostat">${avw(p)}<span>${p}${p===user?" (du)":""}</span><span class="meta">${esc(p===user?where:wo(p))}</span></span>`).join("");
 }
+$("#online").addEventListener("sl-select",e=>{ const it=e.detail.item, p=it.dataset.p;
+  if(it.value==="jump"){ const c=online[p]?.cfi; show("read"); if(c) rendition?.display(c); }
+  if(it.value==="prog") show("prog");
+  if(it.value==="chat"){ setChat(true); const ta=$("#rnew"); ta.value=`@${p} `+ta.value; ta.focus(); }
+});
 // ---------- Freie Seite (Editor.js): Text, Überschriften, Listen, Checklisten, Tabellen ----------
 // „/“ in einer leeren Zeile öffnet das Block-Menü (eingebaut in Editor.js). „@“ erwähnt, „+“ verlinkt eine Notiz.
 // Gespeichert in Firestore seiten/arbeitsbereich, pro Absatz: Wenn zwei gleichzeitig an verschiedenen Stellen schreiben, bleibt beides erhalten.
