@@ -38,8 +38,11 @@ nav{display:flex;background:#2b3447;border-radius:10px;padding:3px}
 main{flex:1;min-height:0;display:flex}
 .view{flex:1;min-height:0;display:flex}
 #readwrap{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--paper);border-right:1px solid var(--line)}
-.rtool{display:flex;gap:.4rem;align-items:center;padding:.5rem 1rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.rtool input{flex:1 1 200px}
+.rtool{display:flex;gap:.3rem;align-items:center;padding:.45rem 1rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rtool sl-input{width:230px}.rtool .sp{flex:1}.rtool sl-icon-button{font-size:1.15rem}
+#qnav{display:inline-flex;align-items:center}
+#text.only-me mark.hl:not(.mine){background:none;border-bottom-color:transparent}
+#text.off-kontext mark.hl[data-t=kontext],#text.off-sprache mark.hl[data-t=sprache],#text.off-humor mark.hl[data-t=humor],#text.off-wirkung mark.hl[data-t=wirkung],#text.off-material mark.hl[data-t=material],#text.off-allgemein mark.hl[data-t=allgemein]{background:none;border-bottom-color:transparent}
 .rprog{height:3px;background:#ece5d8}.rprog i{display:block;height:100%;width:0;background:var(--acc)}
 #reader{flex:1;overflow:auto;padding:1.5rem 1rem 40vh}
 #text{max-width:44rem;margin:auto;font:var(--fs,1.1rem)/1.85 Literata,Georgia,serif}
@@ -87,20 +90,32 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 #aibox{border-top:1px solid var(--line);padding:.7rem .8rem;background:#fff6e5}#aibox q{font:italic .85rem Literata,serif;display:block;margin:.2rem 0 .4rem;max-height:3.2em;overflow:hidden}#aibox .acts{display:flex;gap:.4rem;margin-top:.4rem;flex-wrap:wrap}
 
 /* Fortschritt */
-#v-prog{overflow:auto;display:block;padding:1.5rem}
-.pwrap{max-width:1000px;margin:auto}
-.pwrap h2{font:700 1.5rem Fraunces,serif;margin:0 0 .3rem}
-.bar{height:12px;background:#e6dfd2;border-radius:6px;overflow:hidden;margin:.6rem 0 1.2rem}.bar i{display:block;height:100%;background:var(--acc)}
-.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.7rem}
-.task{display:flex;gap:.8rem;padding:.9rem 1rem;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;align-items:flex-start}
-.task:hover{border-color:var(--acc)}
-.tick{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid #cfc6b5;display:grid;place-items:center;color:#fff;font-weight:700}
-.task.done{background:#eef7f0;border-color:#9fd0ac}.task.done .tick{background:#2f7d4f;border-color:#2f7d4f}
-.task b{display:block}
-.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem;margin-top:1.5rem}
-.info>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem}
-.info h3{font:700 1.05rem Fraunces,serif;margin:0 0 .4rem}.info ul{margin:0;padding-left:1.1rem}
-
+#v-prog{overflow:auto;display:block;padding:1.2rem 1.5rem 3rem}
+.pwrap{max-width:900px;margin:auto}
+.phead{display:flex;align-items:center;gap:.8rem;margin-bottom:.6rem}
+.phead h2{font:700 1.5rem Fraunces,serif;margin:0}
+.pwrap h3{font:700 1.05rem Fraunces,serif;margin:1.4rem 0 .5rem}
+.steps{display:flex;gap:.5rem;margin-top:1rem}
+.steps div{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;font-size:.85rem;display:flex;gap:.5rem;align-items:center}
+.steps b{background:var(--head);color:#fff;border-radius:6px;padding:.05rem .4rem;font-size:.8rem}
+.tlist{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.trow{display:grid;grid-template-columns:28px 1fr 150px 150px 32px;gap:.8rem;align-items:center;padding:.6rem .9rem;border-top:1px solid var(--line)}
+.trow:first-child{border-top:0}
+.thead{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);background:#faf7f1}
+.tadd{grid-template-columns:28px 1fr auto}
+.trow input[type=date]{padding:.25rem .4rem;font-size:.85rem;width:100%}
+.trow.late input[type=date]{border-color:#c0392b;color:#c0392b;font-weight:600}
+.late-badge{color:#c0392b;font-weight:600}
+.rem{border-top:1px solid var(--line);padding:.6rem 0;display:flex;gap:.6rem;align-items:flex-start}.rem:first-child{border-top:0}.rem .rt{flex:1;white-space:pre-wrap}
+.trow.done .tn{text-decoration:line-through;color:var(--mut)}
+.tn small{display:block;color:var(--mut);font-size:.75rem;text-decoration:none}
+.who{display:flex;gap:.25rem;align-items:center}
+.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:700;color:#fff;background:#9aa1ad}
+.av.Timothy{background:#1f6aa8}.av.Nikolai{background:#2f7d4f}.av.Luca{background:#8a3fa0}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.2rem 1rem 1rem}
+.prow{display:flex;align-items:center;gap:.6rem;padding:.35rem 0}.prow .meta{margin-left:auto}
+@media(max-width:700px){.pgrid,.steps{grid-template-columns:1fr;flex-direction:column}}
 /* Anmeldung */
 #login{position:fixed;inset:0;background:var(--head);display:grid;place-items:center;z-index:100}
 .lcard{background:var(--paper);border-radius:18px;padding:2rem;width:min(380px,92vw);display:flex;flex-direction:column;gap:.75rem}
@@ -151,11 +166,17 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
   <section class="view" id="v-read">
     <div id="readwrap">
       <div class="rtool">
-        <select id="jump"><option value="">Springen …</option></select>
-        <input id="q" type="search" placeholder="🔍 Im Buch suchen">
-        <span id="qinfo" class="meta"></span>
-        <button class="link" id="qprev" title="Vorheriger Treffer">▲</button><button class="link" id="qnext" title="Nächster Treffer">▼</button>
-        <button class="link" id="fminus" title="Schrift kleiner">A−</button><button class="link" id="fplus" title="Schrift grösser">A+</button>
+        <sl-dropdown id="navdd"><sl-button slot="trigger" size="small" caret><sl-icon slot="prefix" name="bookmark"></sl-icon><span id="where">Anfang · 0 %</span></sl-button>
+          <sl-menu id="navmenu"></sl-menu></sl-dropdown>
+        <sl-input id="q" size="small" placeholder="Im Buch suchen" clearable pill><sl-icon name="search" slot="prefix"></sl-icon></sl-input>
+        <span id="qnav" class="hidden"><span id="qinfo" class="meta"></span><sl-icon-button name="chevron-up" label="Vorheriger Treffer" id="qprev"></sl-icon-button><sl-icon-button name="chevron-down" label="Nächster Treffer" id="qnext"></sl-icon-button></span>
+        <span class="sp"></span>
+        <sl-tooltip content="Vorherige Markierung"><sl-icon-button name="arrow-up-circle" label="Vorherige Markierung" id="hprev"></sl-icon-button></sl-tooltip>
+        <sl-tooltip content="Nächste Markierung"><sl-icon-button name="arrow-down-circle" label="Nächste Markierung" id="hnext"></sl-icon-button></sl-tooltip>
+        <sl-dropdown stay-open-on-select><sl-tooltip content="Markierungen anzeigen" slot="trigger"><sl-icon-button name="highlighter" label="Markierungen anzeigen"></sl-icon-button></sl-tooltip>
+          <sl-menu id="hlmenu"></sl-menu></sl-dropdown>
+        <sl-dropdown stay-open-on-select><sl-tooltip content="Schrift" slot="trigger"><sl-icon-button name="fonts" label="Schrift"></sl-icon-button></sl-tooltip>
+          <sl-menu id="fontmenu"><sl-menu-item value="minus">Schrift kleiner</sl-menu-item><sl-menu-item value="plus">Schrift grösser</sl-menu-item><sl-menu-item value="reset">Standardgrösse</sl-menu-item></sl-menu></sl-dropdown>
       </div>
       <div class="rprog"><i id="rbar"></i></div>
       <div id="reader">
@@ -183,15 +204,33 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
   </section>
 
   <section class="view hidden" id="v-prog"><div class="pwrap">
-    <h2>Gruppenfortschritt</h2><sl-button size="small" variant="text" onclick="document.querySelector('#v-read').classList.remove('hidden');document.querySelector('#v-prog').classList.add('hidden')">← Zurück zum Buch</sl-button>
-    <div class="meta">Antippen zum Abhaken. Erledigt gilt für die ganze Gruppe.</div>
-    <div class="bar"><i id="pbar"></i></div>
-    <div class="tasks" id="tasks"></div>
-    <div class="info">
-      <div><h3>Aufteilung (Vorschlag)</h3><ul><li><b>Luca:</b> Kontext, Propaganda, Medien</li><li><b>Nikolai:</b> Sprache, Zugehörigkeit</li><li><b>Timothy:</b> Perspektive, Humor, Wirkung</li></ul></div>
-      <div><h3>Produkt</h3><ul><li>Kulturclub-Diskussion, ca. 10 Min.</li><li>oder Audioformat</li></ul></div>
-      <div><h3>Seitenzahlen</h3><p class="meta" style="margin:0">Der Text hat keine Seitenzahlen. Bei jeder Notiz kannst du die Seite aus dem gedruckten Buch eintragen.</p></div>
+    <div class="phead"><sl-button size="small" variant="text" id="back"><sl-icon slot="prefix" name="arrow-left"></sl-icon>Buch</sl-button>
+      <h2>Gruppenfortschritt</h2><span id="pcount" class="meta"></span></div>
+    <sl-progress-bar id="pbar" value="0" style="--height:10px"></sl-progress-bar>
+
+    <div class="steps">
+      <div><b>L4</b><span>Leitfrage mit Lehrperson besprechen</span></div>
+      <div><b>L6</b><span>Zwischenbesprechung</span></div>
+      <div><b>L10</b><span>Projektende / Präsentation</span></div>
     </div>
+
+    <h3>Aufgaben</h3>
+    <div class="tlist"><div class="trow thead"><span></span><span>Aufgabe</span><span>Zuständig</span><span>Fertig bis</span><span></span></div><div id="tasks"></div>
+      <form class="trow tadd" id="tadd"><sl-icon name="plus-lg"></sl-icon><sl-input size="small" id="tnew" placeholder="Neue Aufgabe …"></sl-input><sl-button size="small" type="submit">Hinzufügen</sl-button></form></div>
+
+    <div class="pgrid">
+      <div class="box"><h3>Produkt</h3>
+        <sl-radio-group id="produkt" name="produkt">
+          <sl-radio value="kulturclub">Kulturclub-Diskussion (ca. 10 Min.)</sl-radio>
+          <sl-radio value="audio">Audioformat / Podcast</sl-radio>
+          <sl-radio value="video">Videoessay</sl-radio>
+          <sl-radio value="eigen">Eigene Idee (mit Lehrperson absprechen)</sl-radio>
+        </sl-radio-group><div class="meta" id="pwho"></div></div>
+      <div class="box"><h3>Wer hat was beigetragen</h3><div id="people"></div></div>
+    </div>
+    <h3>Bemerkungen</h3>
+    <div class="box"><div id="remarks"></div>
+      <form id="radd" style="display:flex;gap:.5rem;margin-top:.8rem"><sl-textarea id="rnew" rows="2" resize="auto" placeholder="Bemerkung für die Gruppe, z.B. „Seitenzahlen aus der Taschenbuch-Ausgabe nehmen“" style="flex:1"></sl-textarea><sl-button type="submit" variant="primary">Posten</sl-button></form></div>
   </div></section>
 </main>
 
@@ -278,15 +317,22 @@ async function fetchBook(){
 function loadBook(raw){
   paras = parseBook(raw);
   $("#text").innerHTML = paras.map((p,i)=>/^Teil [IVX]+$/.test(p)?`<h2 data-i="${i}">${p}</h2>`:`<p data-i="${i}">${esc(p)}</p>`).join("");
-  $("#jump").innerHTML = `<option value="">Springen …</option><option value="0">Anfang</option>`+paras.map((p,i)=>/^Teil [IVX]+$/.test(p)?`<option value="${i}">${p}</option>`:"").join("")+`<option value="end">Schluss</option>`;
+  $("#navmenu").innerHTML = `<sl-menu-item value="mark"><sl-icon slot="prefix" name="bookmark-fill"></sl-icon>Weiterlesen, wo ich war</sl-menu-item><sl-divider></sl-divider><sl-menu-item value="0">Anfang</sl-menu-item>`+paras.map((p,i)=>/^Teil [IVX]+$/.test(p)?`<sl-menu-item value="${i}">${p}</sl-menu-item>`:"").join("")+`<sl-menu-item value="end">Schluss</sl-menu-item>`;
   markNotes();
-  const pos=+localStorage.getItem("readpos")||0; requestAnimationFrame(()=>$("#reader").scrollTop=pos);
+  requestAnimationFrame(()=>{ $("#reader").scrollTop=+localStorage.getItem("readpos-"+user)||0; updWhere(); });
 }
-$("#jump").onchange = e=>{ const v=e.target.value; if(v==="end") $("#reader").scrollTop=1e9; else if(v!=="") goPara(+v,false); e.target.value=""; };
-$("#reader").addEventListener("scroll",()=>{ const r=$("#reader"); localStorage.setItem("readpos",r.scrollTop); $("#rbar").style.width=(100*r.scrollTop/Math.max(1,r.scrollHeight-r.clientHeight))+"%"; hidePop(); });
+$("#navmenu").addEventListener("sl-select",e=>{ const v=e.detail.item.value;
+  if(v==="end") $("#reader").scrollTop=1e9; else if(v==="mark") $("#reader").scrollTop=+localStorage.getItem("readpos-"+user)||0; else goPara(+v,false); });
+// Wo bin ich? (Teil und Prozent) + Lesezeichen pro Person automatisch
+function updWhere(){
+  const r=$("#reader"), pct=Math.round(100*r.scrollTop/Math.max(1,r.scrollHeight-r.clientHeight));
+  let part="Anfang"; document.querySelectorAll("#text h2").forEach(h=>{ if(h.offsetTop<r.scrollTop+120) part=h.textContent; });
+  $("#where").textContent=`${part} · ${pct} %`; $("#rbar").style.width=pct+"%";
+}
+let st; $("#reader").addEventListener("scroll",()=>{ hidePop(); updWhere(); clearTimeout(st); st=setTimeout(()=>{ if($("#reader").scrollTop>50) localStorage.setItem("readpos-"+user,$("#reader").scrollTop); },400); });
 function goPara(i,flash=true){ const el=$(`#text [data-i="${i}"]`); if(!el) return; el.scrollIntoView({behavior:"smooth",block:"center"}); if(flash){ el.style.background="#fff3c4"; setTimeout(()=>el.style.background="",1600);} }
 let fsz=+localStorage.getItem("fsz")||1.1; const setF=()=>{document.documentElement.style.setProperty("--fs",fsz+"rem");localStorage.setItem("fsz",fsz);}; setF();
-$("#fplus").onclick=()=>{fsz=Math.min(1.6,fsz+.08);setF();}; $("#fminus").onclick=()=>{fsz=Math.max(.85,fsz-.08);setF();};
+$("#fontmenu").addEventListener("sl-select",e=>{ const v=e.detail.item.value; fsz= v==="plus"?Math.min(1.6,fsz+.08): v==="minus"?Math.max(.85,fsz-.08):1.1; setF(); });
 if(localStorage.getItem("helpoff")) $("#help").classList.add("hidden");
 $("#helpx").onclick=()=>{ $("#help").classList.add("hidden"); localStorage.setItem("helpoff",1); };
 
@@ -297,21 +343,34 @@ function markNotes(){
   notes.forEach(n=>{
     const el=$(`#text p[data-i="${n.para}"]`); if(!el||!n.quote) return;
     new Mark(el).mark(n.quote,{separateWordSearch:false,acrossElements:true,className:"hl",
-      each:m=>{ m.dataset.note=n.id; m.style.cssText=tc(n.task); m.title=`${n.person} · ${catName(n.task)}${n.note?": "+n.note:""}`; }});
+      each:m=>{ m.dataset.note=n.id; m.dataset.t=n.task; if(n.person===user) m.classList.add("mine"); m.style.cssText=tc(n.task); m.title=`${n.person} · ${catName(n.task)}${n.note?": "+n.note:""}`; }});
   });
 }
 let hits=[], hi=-1;
 function doSearch(){
   const mk=new Mark($("#text")); hits=[]; hi=-1;
   mk.unmark({className:"find",done:()=>{
-    const q=$("#q").value.trim(); if(q.length<2){ $("#qinfo").textContent=""; return; }
-    mk.mark(q,{className:"find",separateWordSearch:false,done:()=>{ hits=[...document.querySelectorAll("#text mark.find")]; $("#qinfo").textContent=hits.length?"":"keine Treffer"; step(1); }});
+    const q=$("#q").value.trim(); $("#qnav").classList.toggle("hidden",q.length<2); if(q.length<2) return;
+    mk.mark(q,{className:"find",separateWordSearch:false,done:()=>{ hits=[...document.querySelectorAll("#text mark.find")]; $("#qinfo").textContent=hits.length?"":"0 Treffer"; step(1); }});
   }});
 }
 function step(d){ if(!hits.length) return; hits[hi]?.classList.remove("cur"); hi=(hi+d+hits.length)%hits.length; hits[hi].classList.add("cur"); hits[hi].scrollIntoView({behavior:"smooth",block:"center"}); $("#qinfo").textContent=`${hi+1} / ${hits.length}`; }
-let qt; $("#q").oninput=()=>{clearTimeout(qt);qt=setTimeout(doSearch,300);};
-$("#q").onkeydown=e=>{ if(e.key==="Enter") step(e.shiftKey?-1:1); };
+let qt; $("#q").addEventListener("sl-input",()=>{clearTimeout(qt);qt=setTimeout(doSearch,300);});
+$("#q").addEventListener("sl-clear",doSearch);
+$("#q").addEventListener("keydown",e=>{ if(e.key==="Enter") step(e.shiftKey?-1:1); });
 $("#qnext").onclick=()=>step(1); $("#qprev").onclick=()=>step(-1);
+
+
+// Markierungen ein-/ausblenden und von Markierung zu Markierung springen
+$("#hlmenu").innerHTML=`<sl-menu-item type="checkbox" value="me">Nur meine</sl-menu-item><sl-divider></sl-divider>`+CATS.map(([id,n])=>`<sl-menu-item type="checkbox" value="${id}" checked><span style="color:var(--c-${id})">●</span> ${n}</sl-menu-item>`).join("");
+$("#hlmenu").addEventListener("sl-select",e=>{ const it=e.detail.item; $("#text").classList.toggle(it.value==="me"?"only-me":"off-"+it.value, it.value==="me"?it.checked:!it.checked); });
+function jumpHL(d){
+  const r=$("#reader"), mid=r.getBoundingClientRect().top+r.clientHeight/2;
+  const ms=[...document.querySelectorAll("#text mark.hl")].filter(m=>getComputedStyle(m).borderBottomColor!=="rgba(0, 0, 0, 0)");
+  const t = d>0 ? ms.find(m=>m.getBoundingClientRect().top>mid+5) : ms.reverse().find(m=>m.getBoundingClientRect().top<mid-5);
+  if(t){ t.scrollIntoView({behavior:"smooth",block:"center"}); t.animate([{outline:"3px solid var(--acc)"},{outline:"3px solid transparent"}],{duration:1200}); }
+}
+$("#hnext").onclick=()=>jumpHL(1); $("#hprev").onclick=()=>jumpHL(-1);
 
 // ---------- Auswahl → Popup → Speichern ----------
 let sel=null, cat=localStorage.getItem("cat")||"kontext";
@@ -418,14 +477,47 @@ function shareAll(a){
 }
 
 // ---------- Fortschritt ----------
+const ini=p=>`<span class="av ${p}" title="${p}">${p[0]}</span>`;
+const ago=t=>{ if(!t) return "noch nichts"; const m=Math.round((Date.now()-t)/60000); return m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:new Date(t).toLocaleDateString("de-CH"); };
+const gref=()=>fs.doc(db,"progress","gruppe");
+const taskList=()=>progress.list||TASKS.map(([id,name])=>({id,name}));
+const today=new Date().toISOString().slice(0,10);
 function renderProg(){
-  const done=TASKS.filter(t=>progress[t[0]]?.done).length;
-  $("#pbar").style.width=(100*done/TASKS.length)+"%";
-  $("#tasks").innerHTML=TASKS.map(([id,name])=>{ const e=progress[id]||{}, cnt=notes.filter(n=>n.task===id).length;
-    return `<div class="task ${e.done?"done":""}" data-t="${id}"><span class="tick">${e.done?"✓":""}</span><span><b>${name}</b><span class="meta">${e.done?`Erledigt von ${esc(e.by)}`:"Offen"}${CATS.some(c=>c[0]===id)?` · ${cnt} Notiz${cnt===1?"":"en"}`:""}</span></span></div>`; }).join("");
+  const L=taskList(), done=L.filter(t=>progress[t.id]?.done).length;
+  $("#pbar").value=L.length?Math.round(100*done/L.length):0; $("#pcount").textContent=`${done} von ${L.length} erledigt`;
+  $("#tasks").innerHTML=L.map(({id,name})=>{
+    const e=progress[id]||{}, cnt=notes.filter(n=>n.task===id).length, isCat=CATS.some(c=>c[0]===id), late=!e.done&&e.due&&e.due<today;
+    return `<div class="trow ${e.done?"done":""} ${late?"late":""}" data-t="${id}">
+      <sl-checkbox class="tdone" ${e.done?"checked":""}></sl-checkbox>
+      <div class="tn">${esc(name)}<small>${e.done?`erledigt von ${esc(e.by)}`:late?`<span class="late-badge">überfällig</span>`:"offen"}${isCat?` · <a href="#" class="tnotes">${cnt} Notiz${cnt===1?"":"en"}</a>`:""}</small></div>
+      <sl-select size="small" class="tas" value="${esc(e.as||"")}" placeholder="Niemand" clearable>${PEOPLE.map(p=>`<sl-option value="${p}">${p}</sl-option>`).join("")}</sl-select>
+      <input type="date" class="tdue" value="${esc(e.due||"")}">
+      <sl-icon-button name="x-lg" label="Aufgabe entfernen" class="tdel"></sl-icon-button>
+    </div>`; }).join("");
+  $("#produkt").value=progress.produkt?.v||""; $("#pwho").textContent=progress.produkt?.by?`gewählt von ${progress.produkt.by}`:"noch nicht gewählt";
+  $("#people").innerHTML=PEOPLE.map(p=>{ const ns=notes.filter(n=>n.person===p), last=Math.max(0,...ns.map(n=>n.created||0)), mine=L.filter(t=>progress[t.id]?.as===p&&!progress[t.id]?.done).length;
+    return `<div class="prow">${ini(p)}<b>${p}</b><span class="meta">${ns.length} Notiz${ns.length===1?"":"en"} · ${mine} offene Aufgabe${mine===1?"":"n"} · ${ago(last)}</span></div>`; }).join("");
+  const R=(progress.remarks||[]).slice().sort((a,b)=>b.at-a.at);
+  $("#remarks").innerHTML=R.length?R.map(r=>`<div class="rem">${ini(r.by)}<div class="rt">${esc(r.text)}<div class="meta">${esc(r.by)} · ${ago(r.at)}</div></div>${r.by===user?`<sl-icon-button name="trash" label="Löschen" data-at="${r.at}" class="rdel"></sl-icon-button>`:""}</div>`).join(""):`<div class="meta" style="padding:.6rem 0">Noch keine Bemerkungen.</div>`;
 }
-$("#tasks").onclick=e=>{ const t=e.target.closest(".task"); if(!t) return; const d=!progress[t.dataset.t]?.done;
-  fs.setDoc(fs.doc(db,"progress","gruppe"),{[t.dataset.t]: d?{done:true,by:user,at:Date.now()}:{done:false}},{merge:true}); };
+const saveTask=(id,patch)=>fs.setDoc(gref(),{[id]:{...(progress[id]||{}),...patch}},{merge:true});
+$("#tasks").addEventListener("sl-change",e=>{ const r=e.target.closest(".trow"); if(!r) return; const id=r.dataset.t;
+  if(e.target.classList.contains("tdone")) saveTask(id, e.target.checked?{done:true,by:user,at:Date.now()}:{done:false,by:null});
+  if(e.target.classList.contains("tas")) saveTask(id,{as:e.target.value||null}); });
+$("#tasks").addEventListener("sl-clear",e=>{ const r=e.target.closest(".trow"); if(r) saveTask(r.dataset.t,{as:null}); });
+$("#tasks").addEventListener("change",e=>{ if(!e.target.classList.contains("tdue")) return; saveTask(e.target.closest(".trow").dataset.t,{due:e.target.value||null}); });
+$("#tasks").addEventListener("click",e=>{ const r=e.target.closest(".trow"); if(!r) return;
+  if(e.target.closest(".tnotes")){ e.preventDefault(); $("#filter").value=r.dataset.t; renderNotes(); show("read"); }
+  if(e.target.closest(".tdel")&&confirm("Aufgabe entfernen?")) fs.setDoc(gref(),{list:taskList().filter(t=>t.id!==r.dataset.t)},{merge:true});
+});
+$("#tadd").addEventListener("submit",e=>{ e.preventDefault(); const n=$("#tnew").value.trim(); if(!n) return;
+  fs.setDoc(gref(),{list:[...taskList(),{id:"t"+Date.now(),name:n}]},{merge:true}); $("#tnew").value=""; });
+$("#radd").addEventListener("submit",e=>{ e.preventDefault(); const t=$("#rnew").value.trim(); if(!t) return;
+  fs.updateDoc(gref(),{remarks:fs.arrayUnion({by:user,text:t,at:Date.now()})}).catch(()=>fs.setDoc(gref(),{remarks:[{by:user,text:t,at:Date.now()}]},{merge:true})); $("#rnew").value=""; });
+$("#remarks").addEventListener("click",e=>{ const b=e.target.closest(".rdel"); if(!b) return; const r=(progress.remarks||[]).find(x=>String(x.at)===b.dataset.at);
+  if(r&&confirm("Bemerkung löschen?")) fs.updateDoc(gref(),{remarks:fs.arrayRemove(r)}); });
+$("#produkt").addEventListener("sl-change",e=>fs.setDoc(gref(),{produkt:{v:e.target.value,by:user}},{merge:true}));
+$("#back").onclick=()=>show("read");
 
 // ---------- Menü (Hamburger) ----------
 $("#lf2").textContent=LEITFRAGE;
