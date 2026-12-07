@@ -447,6 +447,37 @@ body.dragging{user-select:none}
 .wbprod{width:100%;text-align:left;display:flex;flex-direction:column;gap:.1rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.5rem .7rem;font-size:.86rem}.wbprod small{font-size:.7rem;color:var(--mut)}
 .wbside .nfile{padding:.35rem .3rem;font-size:.84rem}.wbside .nfile .meta{display:none}
 @media(max-width:900px){#v-prog{flex-direction:column;overflow:auto}.wbmain{overflow:visible;padding:0 1rem 2rem;flex:none}.wbside{width:auto;flex:none;border-left:0;border-top:1px solid var(--line);overflow:visible}.wbtitle{font-size:1.9rem}}
+
+/* Chat schöner */
+#chatwin{border-radius:18px;border:1px solid var(--line);box-shadow:0 18px 50px rgba(20,15,10,.22)}
+#chatwin.min{border-radius:99px;box-shadow:0 8px 24px rgba(20,15,10,.18)}
+.chead{padding:.7rem .9rem;gap:.6rem;background:var(--card)}
+.cico{width:32px;height:32px;border-radius:10px;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-size:1rem;flex:0 0 auto}
+#chatwin.min .cico{width:26px;height:26px;border-radius:8px;font-size:.85rem}
+.ctt{display:flex;flex-direction:column;line-height:1.2}.ctt b{font-size:.95rem}.ctt small{font-size:.7rem;color:var(--mut)}
+#chatwin.min .ctt small{display:none}
+#chat{background:var(--bg);padding:.4rem .8rem .8rem}
+#chat .day{display:flex;align-items:center;gap:.6rem;font-weight:600}#chat .day::before,#chat .day::after{content:"";flex:1;height:1px;background:var(--line)}
+.bub{background:var(--card);border:1px solid var(--line);box-shadow:none;padding:.45rem .75rem .35rem;font-size:.9rem}
+.msg.me .bub{border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.bw{position:relative;display:flex;align-items:center;gap:.25rem}
+.msg.me .bw{flex-direction:row-reverse}
+.rq{border:0;background:var(--card);color:var(--mut);border-radius:50%;width:28px;height:28px;padding:0;display:grid;place-items:center;font-size:.95rem;opacity:0;transition:opacity .12s;flex:0 0 auto;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.msg:hover .rq,.msg.sel .rq{opacity:1}.rq:hover{color:var(--acc)}
+.reacts button{background:var(--card);border-color:var(--line);color:var(--ink);line-height:1.6rem;padding:0 .5rem}
+.reacts button.mine{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.reacts .radd{display:inline-flex;align-items:center;gap:.1rem;color:var(--mut);opacity:0}.msg:hover .radd,.msg.sel .radd{opacity:1}
+.mact{background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.mact button{font-size:1.05rem}.mact button:hover{transform:scale(1.2)}
+.cempty{display:flex;flex-direction:column;align-items:center;gap:.4rem;text-align:center;padding:2.5rem 1.5rem;color:var(--mut);font-size:.82rem}.cempty sl-icon{font-size:2rem;color:var(--acc)}.cempty b{color:var(--ink);font-size:.95rem}
+#radd{padding:.55rem .6rem .65rem;gap:.35rem;align-items:center;background:var(--card)}
+#radd .cin{background:var(--bg);border:1px solid var(--line);border-radius:20px;transition:border-color .15s,box-shadow .15s}
+#radd .cin:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 15%,transparent)}
+#rsend{width:38px;height:38px;border-radius:50%;background:var(--soft2);color:var(--mut);display:grid;place-items:center;font-size:1rem;transition:background .15s}
+#rsend.ready{background:var(--acc);color:var(--onacc)}
+#rsend::part(base){color:inherit;padding:0}
+.cplus{color:var(--mut)}
+#typing{background:var(--bg)}
 </style>
 </head>
 <body>
@@ -595,7 +626,7 @@ body.dragging{user-select:none}
 </div></sl-popup>
 <div id="chatwin" class="min">
   <div class="cgrip" id="cgrip" title="Grösse ändern"></div>
-  <div class="chead" id="chead"><sl-icon name="chat-dots-fill"></sl-icon><b>Gruppenchat</b><span id="cbadge" class="badge hidden"></span><span id="conline"></span><span class="sp"></span><sl-icon name="chevron-up" id="carrow"></sl-icon></div>
+  <div class="chead" id="chead"><span class="cico"><sl-icon name="chat-dots-fill"></sl-icon></span><span class="ctt"><b>Gruppenchat</b><small id="csub">Timothy, Nikolai, Luca</small></span><span id="cbadge" class="badge hidden"></span><span id="conline"></span><span class="sp"></span><sl-icon name="chevron-up" id="carrow"></sl-icon></div>
   <div class="cbody"><div id="chat"></div>
     <div id="typing"></div>
     <div id="cbar" class="hidden"><sl-icon id="cbarico" name="reply-fill"></sl-icon><div><b id="cbart"></b><span id="cbarq"></span></div><sl-icon-button name="x-lg" label="Abbrechen" id="cbarx"></sl-icon-button></div>
@@ -1053,12 +1084,12 @@ function renderChat(){
     const seenBy=m===lastMine?PEOPLE.filter(p=>p!==user&&(online[p]?.seen||0)>=m.at):[];
     return sep+`<div class="msg ${me?"me":""} ${grp?"grp":""}" data-id="${m.id||""}" data-at="${m.at}" id="m-${m.id||m.at}">
       <span class="mav">${ini(m.by)}</span>
-      <div class="mcol">${me?"":`<span class="mname ${m.by}">${esc(m.by)}</span>`}${body}
-        ${rx.length?`<div class="reacts">${rx.map(([e,v])=>`<button data-react="${e}" class="${v.includes(user)?"mine":""}" title="${esc(v.join(", "))}">${e} ${v.length}</button>`).join("")}</div>`:""}
+      <div class="mcol">${me?"":`<span class="mname ${m.by}">${esc(m.by)}</span>`}<div class="bw">${body}${m.old?"":`<button class="rq" data-act="more" title="Reagieren" aria-label="Reagieren"><sl-icon name="emoji-smile"></sl-icon></button>`}</div>
+        ${rx.length?`<div class="reacts">${rx.map(([e,v])=>`<button data-react="${e}" class="${v.includes(user)?"mine":""}" title="${esc(v.join(", "))}">${e} ${v.length}</button>`).join("")}<button class="radd" data-act="more" title="Reaktion hinzufügen" aria-label="Reaktion hinzufügen"><sl-icon name="emoji-smile"></sl-icon>+</button></div>`:""}
         ${seenBy.length?`<div class="seen">Gesehen ${seenBy.map(ini).join("")}</div>`:""}</div>
       ${m.old?"":`<div class="mact">${QUICK.map(e=>`<button data-react="${e}" title="Reagieren">${e}</button>`).join("")}<button class="ic" data-act="more" title="Weitere Emojis">＋</button><button class="ic" data-act="reply" title="Antworten">↩︎</button>${me&&!m.kind?`<button class="ic" data-act="edit" title="Bearbeiten">✎</button>`:""}${me?`<button class="ic" data-act="del" title="Löschen">🗑</button>`:""}</div>`}
     </div>`; }).join("")
-    :`<div class="meta" style="padding:2rem 1rem;text-align:center">Noch keine Nachrichten.<br>Schreib der Gruppe etwas, starte eine Umfrage 📊 oder schlag einen Termin vor 📅</div>`;
+    :`<div class="cempty"><sl-icon name="chat-heart"></sl-icon><b>Noch keine Nachrichten</b><span>Schreib der Gruppe etwas, starte mit „+“ eine Umfrage oder schlag einen Termin vor. Doppelklick auf eine Nachricht = ❤️</span></div>`;
   if(atEnd||!renderChat.done){ el.scrollTop=el.scrollHeight; renderChat.done=true; }
   badge();
 }
@@ -1068,12 +1099,14 @@ function setBar(kind,m){ replyTo=kind==="reply"?{id:m.id,by:m.by,t:String(m.text
   $("#cbarico").name=kind==="edit"?"pencil-fill":"reply-fill"; $("#cbart").textContent=kind==="edit"?"Nachricht bearbeiten":"Antwort an "+m.by; $("#cbarq").textContent=plain(m.text||m.poll?.q||m.ev?.t);
   if(kind==="edit"){ $("#rnew").value=String(m.text).replace(/\[\[n:([\w-]+)\]\]/g,(_,id)=>{ const n=notes.find(x=>x.id===id); const l=n?`📌„${shortQ(n)}“`:"📌"; refs.push({label:l,id}); return l; }); }
   $("#rnew").focus(); }
-$("#cbarx").onclick=()=>{ if(editing) $("#rnew").value=""; setBar(null); };
+$("#chat").addEventListener("dblclick",e=>{ const b=e.target.closest(".bub"); if(!b) return; const el=b.closest(".msg"); const m=chat.find(x=>(x.id||"")===el.dataset.id); if(m){ getSelection().removeAllRanges(); react(m,"❤️"); } });
+$("#rnew").addEventListener("input",()=>$("#rsend").classList.toggle("ready",!!$("#rnew").value.trim()));
+$("#cbarx").onclick=()=>{ if(editing) $("#rnew").value="",$("#rsend").classList.remove("ready"); setBar(null); };
 const send=()=>{ let t=$("#rnew").value.trim(); if(!t) return;
   for(const r of refs) t=t.split(r.label).join(`[[n:${r.id}]]`);
   if(editing) fs.updateDoc(cref(editing.id),{text:t,edited:true});
   else fs.addDoc(fs.collection(db,"chat"),{by:user,text:t,at:Date.now(),...(replyTo?{re:replyTo}:{})});
-  $("#rnew").value=""; refs=[]; $("#rnew").style.height="auto"; setBar(null); typingPing(true); };
+  $("#rnew").value="",$("#rsend").classList.remove("ready"); refs=[]; $("#rnew").style.height="auto"; setBar(null); typingPing(true); };
 $("#radd").addEventListener("submit",e=>{ e.preventDefault(); send(); });
 async function react(m,e){ const R={...(m.r||{})}, v=new Set(R[e]||[]); v.has(user)?v.delete(user):v.add(user); R[e]=[...v]; if(!R[e].length) delete R[e]; await fs.updateDoc(cref(m.id),{r:R}); }
 $("#chat").addEventListener("click",e=>{
@@ -1204,6 +1237,7 @@ const woShort=p=>{ const o=online[p]||{}; return String(o.wo||"").startsWith("li
 function renderOnline(){
   const avw=p=>`<span class="avw ${isOn(p)?"on":"off"}">${ini(p)}</span>`;
   $("#conline").innerHTML=PEOPLE.filter(p=>p!==user&&isOn(p)).map(p=>`<span title="${p} ist online">${avw(p)}</span>`).join("");
+  { const n=PEOPLE.filter(p=>p!==user&&isOn(p)).length; $("#csub").textContent=n?`${n} online · Timothy, Nikolai, Luca`:"Timothy, Nikolai, Luca"; }
   // Seitenleiste „Gruppe“: jede Person mit Status, Klick zeigt Details und springt zur Stelle
   const st=p=>isOn(p)?`<i class="ost on" title="online"></i>`:`<i class="ost">${online[p]?.at?ago(online[p].at):"noch nie"}</i>`;
   $("#online").innerHTML=`<div class="orow on">${ini(user)}<span class="otx"><b>${user} (du)</b><small>${esc(where||"online")}</small></span><i class="ost on"></i></div>`+PEOPLE.filter(p=>p!==user).map(p=>{ const on=isOn(p);
