@@ -1,6 +1,6 @@
 # Магазин · Lesewerkstatt
 
-Notiz-App für Kapitelmans „Russische Spezialitäten“ (Timothy, Nikolai, Luca).
+Notiz-App für Kapitelmans „Russische Spezialitäten“ (Timothy, Nikolai, Luca). Gebaut mit Shoelace (UI), mark.js (Markieren/Suche) und Firebase (Anmeldung, Daten).
 Das Buch liegt NICHT im Repo. Es wird einmal hochgeladen und liegt geschützt in Firebase. Lesen kann es nur, wer den Gruppen-Code kennt.
 
 ## Einmal einrichten (Timo, ca. 10 Min)
