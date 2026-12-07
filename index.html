@@ -532,6 +532,7 @@ body.dragging{user-select:none}
 
 /* Tiptap-Editor */
 #editor .ProseMirror{outline:0;min-height:300px;padding-bottom:4rem}
+.hlflash rect{animation:hlpulse .65s ease-in-out 4 alternate}@keyframes hlpulse{from{fill-opacity:.15}to{fill-opacity:.7}}
 #newv{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:.8rem;align-items:center;background:var(--ink);color:var(--bg);padding:.55rem .6rem .55rem 1rem;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:.9rem}
 #newv button{border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;padding:.35rem .8rem;cursor:pointer}
 #blockh{position:absolute;display:flex;gap:1px;z-index:5}
@@ -771,7 +772,7 @@ body.dragging{user-select:none}
 <script src="config.js"></script>
 <script type="module">
 // Neue Version? Alte offene Tabs merken das und bieten „Neu laden“ an (alte Fassungen können neue Seiten nicht anzeigen).
-const APP_V="2026-12-07-5";
+const APP_V="2026-12-07-6";
 async function checkV(){ try{ const t=await (await fetch("index.html?v="+Date.now(),{cache:"no-store"})).text(), v=(t.match(/const APP_V="([^"]+)"/)||[])[1];
   if(v&&v!==APP_V&&!document.getElementById("newv")){ const d=document.createElement("div"); d.id="newv"; d.innerHTML='<span>Es gibt eine neue Version der App.</span><button>Neu laden</button>'; d.querySelector("button").onclick=()=>location.reload(); document.body.appendChild(d); } }catch{} }
 setInterval(checkV,180000); document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"&&checkV());
@@ -943,6 +944,17 @@ function syncHL(){
     shown.set(n.id,n.cfi);
   });
 }
+// Zur Stelle springen und sie kurz aufleuchten lassen, damit man sieht, wo das Zitat steht
+let flashCfi=null;
+async function showCfi(cfi){ if(!rendition) return;
+  if(flashCfi){ try{ rendition.annotations.remove(flashCfi,"highlight"); }catch{} }
+  await rendition.display(cfi); flashCfi=cfi;
+  const add=()=>{ try{ rendition.annotations.remove(cfi,"highlight"); }catch{} rendition.annotations.highlight(cfi,{},()=>{},"hlflash",{fill:isDark()?"#F5A524":"#E8A317","fill-opacity":"0.55","mix-blend-mode":"multiply"}); };
+  add();
+  // epub.js landet bei Markierungen manchmal eine Seite zu früh: weiterblättern, bis die Stelle sichtbar ist
+  for(let i=0;i<4;i++){ await new Promise(r=>setTimeout(r,120)); const g=document.querySelector(".hlflash"), v=$("#viewer").getBoundingClientRect(); if(!g) break;
+    const r=g.getBoundingClientRect(); if(r.left<v.right-20&&r.right>v.left+20) break; if(r.left>=v.right-20) await rendition.next(); else await rendition.prev(); add(); }
+  clearTimeout(showCfi.t); showCfi.t=setTimeout(()=>{ try{ rendition.annotations.remove(cfi,"highlight"); }catch{} flashCfi=null; syncHL(); },2600); }
 function flashNote(id){ const c=$(`.note[data-id="${id}"]`); if(!c) return; c.scrollIntoView({behavior:"smooth",block:"center"}); c.classList.add("flash"); setTimeout(()=>c.classList.remove("flash"),1500); }
 $("#hlmenu").innerHTML=`<sl-menu-item type="checkbox" value="me">Nur meine</sl-menu-item><sl-divider></sl-divider>`+CATS.map(([id,n])=>`<sl-menu-item type="checkbox" value="${id}" ${hlOff.has(id)?"":"checked"}><span style="color:${COL[id]}">●</span> ${n}</sl-menu-item>`).join("");
 $("#hlmenu").addEventListener("sl-select",e=>{ const it=e.detail.item;
@@ -1107,7 +1119,7 @@ function renderNotes(){
     </article>`; }).join("") : `<div class="empty">${notes.length?"Keine Notiz passt zur Suche.":"Noch keine Notizen.<br>Markiere eine Stelle im Buch, um zu beginnen."}</div>`;
   document.querySelectorAll("#notes .note").forEach(el=>{
     const n=notes.find(x=>x.id===el.dataset.id), ref=fs.doc(db,"notes",n.id);
-    const go=()=>n.cfi&&rendition?.display(n.cfi);
+    const go=()=>n.cfi&&showCfi(n.cfi);
     const setPg=()=>{ const t=window.prompt("Seite im gedruckten Buch (leer lassen = Seite in der App):",n.page||""); if(t!==null) fs.updateDoc(ref,{page:t.trim()}); };
     el.querySelector("blockquote")?.addEventListener("click",go); el.querySelector(".b-go")?.addEventListener("click",go);
     el.querySelector(".b-pg")?.addEventListener("click",setPg);
@@ -1243,7 +1255,7 @@ const send=()=>{ let t=$("#rnew").value.trim(); if(!t&&!att.length) return;
 $("#radd").addEventListener("submit",e=>{ e.preventDefault(); send(); });
 async function react(m,e){ const R={...(m.r||{})}, v=new Set(R[e]||[]); v.has(user)?v.delete(user):v.add(user); R[e]=[...v]; if(!R[e].length) delete R[e]; await fs.updateDoc(cref(m.id),{r:R}); }
 $("#chat").addEventListener("click",e=>{
-  const r=e.target.closest(".nref"); if(r){ const n=notes.find(x=>x.id===r.dataset.id); if(!n) return; if(innerWidth<700) setChat(false); $("#filter").value=""; renderNotes(); show("read"); if(n.cfi) rendition?.display(n.cfi); setTimeout(()=>flashNote(n.id),300); return; }
+  const r=e.target.closest(".nref"); if(r){ const n=notes.find(x=>x.id===r.dataset.id); if(!n) return; if(innerWidth<700) setChat(false); $("#filter").value=""; renderNotes(); show("read"); if(n.cfi) showCfi(n.cfi); setTimeout(()=>flashNote(n.id),300); return; }
   const el=e.target.closest(".msg"); if(!el) return; const m=chat.find(x=>x.id===el.dataset.id);
   if(!m){ const b=e.target.closest('[data-act="del"]'); if(b&&confirm("Nachricht löschen?")){ const o=(progress.remarks||[]).find(x=>String(x.at)===el.dataset.at); if(o) fs.updateDoc(gref(),{remarks:fs.arrayRemove(o)}); } return; }
   const g=e.target.closest("[data-goto]"); if(g){ const t=$("#m-"+g.dataset.goto); t?.scrollIntoView({block:"center",behavior:"smooth"}); t?.animate([{background:"rgba(35,131,226,.25)"},{background:"transparent"}],1200); return; }
@@ -1614,7 +1626,7 @@ $("#fmtbar").addEventListener("mousedown",e=>{ const b=e.target.closest("[data-f
 $("#editor").addEventListener("click",e=>{ const o=e.target.closest(".ednote .nopen"), a=e.target.closest('a[href^="#n:"]');
   const id=o?o.closest("[data-id]")?.dataset.id:a?a.getAttribute("href").slice(3):null; if(!id) return; e.preventDefault();
   const n=notes.find(x=>x.id===id); if(!n) return alert("Diese Notiz gibt es nicht mehr.");
-  $("#filter").value=""; renderNotes(); show("read"); if(n.cfi) rendition?.display(n.cfi); setTimeout(()=>flashNote(n.id),300); });
+  $("#filter").value=""; renderNotes(); show("read"); if(n.cfi) showCfi(n.cfi); setTimeout(()=>flashNote(n.id),300); });
 
 // Block-Griffe links (wie Notion): „+“ fügt darunter einen Block ein, „⋮⋮“ zieht den Block an eine andere Stelle
 const bh=document.createElement("div"); bh.id="blockh"; bh.className="hidden";
