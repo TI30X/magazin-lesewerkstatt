@@ -83,7 +83,8 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 #pop .chips{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.5rem}
 .chip{border:1.5px solid var(--tc);color:var(--tc);background:#fff;border-radius:99px;padding:.2rem .6rem;font-size:.8rem;font-weight:600}
 .chip.on{background:var(--tc);color:#fff}
-#pop .acts{display:flex;gap:.4rem;margin-top:.5rem;justify-content:flex-end}
+#pop .acts{display:flex;gap:.4rem;margin-top:.5rem;align-items:center}
+#aibox{border-top:1px solid var(--line);padding:.7rem .8rem;background:#fff6e5}#aibox q{font:italic .85rem Literata,serif;display:block;margin:.2rem 0 .4rem;max-height:3.2em;overflow:hidden}#aibox .acts{display:flex;gap:.4rem;margin-top:.4rem;flex-wrap:wrap}
 
 /* Fortschritt */
 #v-prog{overflow:auto;display:block;padding:1.5rem}
@@ -160,11 +161,11 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
       <div id="reader">
         <div class="help" id="help"><div><b>So geht's</b><ol>
           <li>Text im Buch mit der Maus markieren.</li>
-          <li>Aufgabe antippen, wenn du willst einen Gedanken dazuschreiben.</li>
+          <li>Aufgabe antippen und einen Gedanken dazuschreiben, oder „KI schreiben lassen“.</li>
           <li>„Speichern“: Die Stelle ist jetzt für alle markiert und steht rechts.</li></ol></div>
           <button class="link" id="helpx" title="Ausblenden">✕</button></div>
         <div id="text"><div class="gate" id="gate"><h2>Das Buch</h2><p id="gmsg">Wird geladen …</p>
-          <input type="file" id="file" accept=".txt" hidden><button class="pri hidden" id="upl">Buch (.txt) einmal für alle hochladen</button></div></div>
+</div></div>
       </div>
     </div>
     <aside id="side">
@@ -173,6 +174,11 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
         <select id="filter"></select>
       </div>
       <div id="notes"></div>
+      <div id="aibox" class="hidden">
+        <b>KI-Antwort einfügen</b><q id="aiq"></q>
+        <textarea id="aians" rows="4" placeholder="Antwort von ChatGPT/Claude hier einfügen (Strg/Cmd+V)"></textarea>
+        <div class="acts"><button id="aipaste">📋 Aus Zwischenablage</button><button class="pri" id="aisave">Als Notiz speichern</button><button class="link" id="aicancel">Abbrechen</button></div>
+      </div>
     </aside>
   </section>
 
@@ -192,7 +198,7 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 <div id="pop">
   <div class="chips" id="pchips"></div>
   <textarea id="pnote" rows="2" placeholder="Gedanke dazu (optional)"></textarea>
-  <div class="acts"><button class="link" id="pcancel">Abbrechen</button><button class="pri" id="psave">Speichern</button></div>
+  <div class="acts"><sl-dropdown><sl-button slot="trigger" size="small" caret>🤖 KI schreiben lassen</sl-button><sl-menu id="paimenu"><sl-menu-item value="gpt">ChatGPT</sl-menu-item><sl-menu-item value="claude">Claude</sl-menu-item></sl-menu></sl-dropdown><span style="flex:1"></span><button class="link" id="pcancel">Abbrechen</button><button class="pri" id="psave">Speichern</button></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js"></script>
@@ -256,19 +262,19 @@ function parseBook(raw){
   });
   flush(); return out;
 }
+// Das Buch liegt verschlüsselt (AES-GCM) als book.enc im Repo. Den Schlüssel gibt Firebase nur
+// an angemeldete Gruppenmitglieder heraus. Ohne Anmeldung ist book.enc unlesbar.
 async function fetchBook(){
-  try{ const d = await fs.getDoc(fs.doc(db,"buch","main"));
-    if(d.exists()){ try{localStorage.setItem("book",d.data().text);}catch{} loadBook(d.data().text); }
-    else { $("#gmsg").textContent="Das Buch ist noch nicht in der App."; $("#upl").classList.remove("hidden"); }
-  }catch(e){ $("#gmsg").textContent="Konnte das Buch nicht laden ("+e.code+")."; }
+  try{
+    const k = await fs.getDoc(fs.doc(db,"buch","key"));
+    if(!k.exists()){ $("#gmsg").textContent="Das Buch wird gleich freigeschaltet."; return; }
+    const raw = Uint8Array.from(atob(k.data().k),c=>c.charCodeAt(0));
+    const key = await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+    const buf = new Uint8Array(await (await fetch("book.enc")).arrayBuffer());
+    const txt = new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12)));
+    try{localStorage.setItem("book",txt);}catch{} loadBook(txt);
+  }catch(e){ console.error(e); $("#gmsg").textContent="Konnte das Buch nicht laden. Bitte Seite neu laden."; }
 }
-$("#upl").onclick=()=>$("#file").click();
-$("#file").onchange = async e=>{
-  const f=e.target.files[0]; if(!f) return; const t=await f.text();
-  $("#gmsg").textContent="Wird hochgeladen …";
-  await fs.setDoc(fs.doc(db,"buch","main"),{text:t,by:user,at:Date.now()});
-  try{localStorage.setItem("book",t);}catch{} loadBook(t);
-};
 function loadBook(raw){
   paras = parseBook(raw);
   $("#text").innerHTML = paras.map((p,i)=>/^Teil [IVX]+$/.test(p)?`<h2 data-i="${i}">${p}</h2>`:`<p data-i="${i}">${esc(p)}</p>`).join("");
@@ -336,6 +342,39 @@ $("#text").addEventListener("click",e=>{
   c.scrollIntoView({behavior:"smooth",block:"center"}); c.classList.add("flash"); setTimeout(()=>c.classList.remove("flash"),1500);
 });
 
+
+// ---------- KI schreibt die Notiz ----------
+// Auswahl → "KI schreiben lassen" → Chat öffnet sich mit fester Antwortform → Antwort einfügen → fertig.
+let pending=null;
+const askNote=q=>`Ich analysiere den Roman „Russische Spezialitäten“ von Dmitrij Kapitelman für ein Deutschprojekt.
+Leitfrage: ${LEITFRAGE}
+
+Textstelle: „${q}“
+
+Ordne die Stelle genau einer Kategorie zu: ${CATS.map(c=>c[1]).join(", ")}.
+Schreib dann eine kurze Analyse-Notiz (2–3 Sätze, eigene Worte, sprachliche/erzählerische Mittel und Bezug zur Leitfrage).
+Antworte NUR in genau diesem Format, ohne weiteren Text:
+KATEGORIE: <Kategorie>
+NOTIZ: <Notiz>`;
+$("#paimenu").addEventListener("sl-select",e=>{
+  if(!sel) return; pending={...sel}; hidePop(); getSelection().removeAllRanges();
+  $("#aiq").textContent=pending.quote; $("#aians").value=""; $("#aibox").classList.remove("hidden");
+  ai(askNote(pending.quote),e.detail.item.value);
+});
+function parseAI(t){
+  const k=(t.match(/KATEGORIE:\s*(.+)/i)||[])[1]||"", n=(t.match(/NOTIZ:\s*([\s\S]+)/i)||[])[1]||t;
+  const c=CATS.find(([id,name])=>k.toLowerCase().includes(name.toLowerCase().split(" ")[0]))||["allgemein"];
+  return {task:c[0], note:n.trim()};
+}
+$("#aipaste").onclick=async()=>{ try{ $("#aians").value=await navigator.clipboard.readText(); }catch{ $("#aians").focus(); } };
+$("#aicancel").onclick=()=>{ pending=null; $("#aibox").classList.add("hidden"); };
+$("#aisave").onclick=async()=>{
+  if(!pending||!$("#aians").value.trim()) return;
+  const {task,note}=parseAI($("#aians").value);
+  await fs.addDoc(fs.collection(db,"notes"),{quote:pending.quote,para:pending.para,task,note,page:"",person:user,created:Date.now(),ki:true});
+  pending=null; $("#aibox").classList.add("hidden");
+};
+
 // ---------- Notizliste ----------
 $("#filter").innerHTML=`<option value="">Alle</option><option value="me">Nur meine</option>`+CATS.map(([id,n])=>`<option value="${id}">${n}</option>`).join("");
 $("#filter").onchange=()=>renderNotes();
@@ -344,7 +383,7 @@ function renderNotes(){
   const list=visible();
   $("#notes").innerHTML = list.length ? list.map(n=>`
     <div class="note" data-id="${n.id}" style="${tc(n.task)}">
-      <span class="tag">${esc(catName(n.task))}</span>
+      <span class="tag">${esc(catName(n.task))}${n.ki?" · mit KI":""}</span>
       ${n.quote?`<q title="Im Buch zeigen">${esc(n.quote)}</q>`:""}
       ${n.note?`<div class="txt">${esc(n.note)}</div>`:""}
       <div class="row"><span>${esc(n.person)}</span> · S. <input class="pg" value="${esc(n.page)}" placeholder="?">
