@@ -63,6 +63,17 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 .gate{max-width:30rem;margin:4rem auto;text-align:center;font-family:Inter}
 .gate h2{font:700 1.6rem Fraunces,serif}
 
+/* Angeheftetes Menü links (wie Notion) */
+#nav{width:250px;flex:0 0 250px;background:#f7f6f3;border-right:1px solid var(--line);padding:.6rem .7rem;overflow:auto;font-size:.92rem}
+#nav .navhead{display:flex;align-items:center;padding:.1rem .2rem .7rem}
+#nav sl-menu{background:none}
+#nav sl-menu-item::part(base){font-size:.9rem;padding:.1rem 0;border-radius:6px}
+/* Verstellbare Trennlinie (Split.js) */
+#v-read.split #readwrap,#v-read.split #side{flex-grow:0;flex-shrink:0;width:auto;min-width:0}
+#v-read>.gutter{flex:0 0 8px;cursor:col-resize;background:var(--line);position:relative;transition:background .15s}
+#v-read>.gutter::after{content:"";position:absolute;left:3px;top:50%;width:2px;height:36px;margin-top:-18px;border-radius:2px;background:#bbb2a2}
+#v-read>.gutter:hover,#v-read>.gutter:active{background:#d9cfbd}
+body.dragging iframe{pointer-events:none}
 /* Seitenleiste Notizen */
 #side{width:400px;flex:0 0 400px;display:flex;flex-direction:column;min-height:0}
 .shead{display:flex;gap:.4rem;align-items:center;padding:.5rem .8rem;border-bottom:1px solid var(--line)}
@@ -245,6 +256,8 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 </header>
 
 <sl-drawer label="Магазин" placement="start" id="drawer">
+  <sl-tooltip slot="header-actions" content="Menü dauerhaft offen lassen"><sl-icon-button name="pin-angle" id="pin" label="Anheften"></sl-icon-button></sl-tooltip>
+  <div id="navbody">
   <div class="meta" style="margin-bottom:1rem">Angemeldet als <b id="who2"></b></div>
   <sl-menu id="dmenu" style="border:0">
     <sl-menu-item value="read"><sl-icon slot="prefix" name="book"></sl-icon>Buch &amp; Notizen</sl-menu-item>
@@ -258,9 +271,12 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
     <sl-menu-item value="logout"><sl-icon slot="prefix" name="box-arrow-right"></sl-icon>Abmelden</sl-menu-item>
   </sl-menu>
   <div class="meta" style="margin-top:1.5rem"><b>Leitfrage</b><br><span id="lf2"></span></div>
+  </div>
 </sl-drawer>
 
 <main>
+  <aside id="nav" class="hidden"><div class="navhead"><span class="brand" style="font-size:1.1rem">Магазин</span><span style="flex:1"></span>
+    <sl-tooltip content="Nicht mehr anheften"><sl-icon-button name="pin-angle-fill" id="unpin" label="Loslösen"></sl-icon-button></sl-tooltip></div></aside>
   <section class="view" id="v-read">
     <div id="readwrap">
       <div class="rtool">
@@ -373,6 +389,7 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/split.js@1.6.5/dist/split.min.js"></script>
 <script src="config.js"></script>
 <script type="module">
 const LEITFRAGE = "Wie erzählt Kapitelman den Krieg als Konflikt innerhalb einer Familie, und wie prägen Sprache und Humor dabei die Frage, wo man hingehört?";
@@ -440,7 +457,7 @@ async function fetchBook(){
 // Feste Seitengrösse: Bei 100 % sieht jede/r genau gleich viel Text pro Seite, egal welcher Bildschirm.
 // Die Seite wird nur skaliert (nicht neu umbrochen). Zoom ≠ 100 % ändert die Schrift und bricht neu um.
 const PW=480, PH=720, GAP=48;
-let fsz=+localStorage.getItem("fsz3")||100, scale=1;
+let fsz=+localStorage.getItem("fsz3")||100, scale=1, lastCfi=null, fitting=false;
 function fit(){
   const r=$("#reader"), aw=r.clientWidth-112, ah=r.clientHeight-36, v=$("#viewer");
   const two = aw >= 1.15*ah && aw > 700; let w = two ? 2*PW : PW, h=PH;
@@ -449,7 +466,7 @@ function fit(){
     scale=1; w=r.clientWidth-60; h=r.clientHeight-24; }
   v.style.width=w+"px"; v.style.height=h+"px"; v.style.transform=`scale(${scale})`;
   v.style.left=Math.round((r.clientWidth-w*scale)/2)+"px"; v.style.top=Math.round((r.clientHeight-h*scale)/2)+"px";
-  if(rendition && rendition._w!==w+"x"+h){ rendition._w=w+"x"+h; rendition.resize(); }
+  if(rendition && rendition._w!==w+"x"+h){ rendition._w=w+"x"+h; fitting=true; rendition.resize(); clearTimeout(fit.t); fit.t=setTimeout(()=>{ (lastCfi?rendition.display(lastCfi):Promise.resolve()).finally(()=>setTimeout(()=>fitting=false,100)); },80); } // nach Grössenänderung an derselben Stelle bleiben (sonst evtl. leere Seite)
 }
 new ResizeObserver(()=>fit()).observe($("#reader"));
 function setZoom(z){ fsz=Math.max(70,Math.min(200,z)); localStorage.setItem("fsz3",fsz); $("#zval").textContent=fsz+" %"; rendition?.themes.fontSize(fsz+"%"); }
@@ -489,7 +506,7 @@ document.addEventListener("keydown",keyNav);
 $("#prevp").onclick=()=>rendition?.prev(); $("#nextp").onclick=()=>rendition?.next();
 function onMove(loc){
   if(!loc?.start) return; hidePop();
-  localStorage.setItem("cfi-"+user, loc.start.cfi);
+  if(fitting) return; localStorage.setItem("cfi-"+user, loc.start.cfi); lastCfi=loc.start.cfi;
   const href=loc.start.href, t=toc.find(t=>href.endsWith(t.href.split("#")[0]));
   $("#chap").textContent = t ? t.label.trim() : "";
   if($("#v-prog").classList.contains("hidden")) setWhere(t?`liest „${t.label.trim().slice(0,40)}“`:"liest im Buch");
@@ -980,10 +997,34 @@ $("#back").onclick=()=>show("read");
 
 // ---------- Menü (Hamburger) ----------
 $("#lf2").textContent=LEITFRAGE;
-$("#burger").onclick=()=>$("#drawer").show();
+// Menü: als Schublade, oder angeheftet links (bleibt offen, wie in Notion)
+const navPinned=()=>localStorage.getItem("navPin")==="1"&&innerWidth>700;
+function applyNav(){
+  const pin=navPinned(), body=$("#navbody");
+  if(pin){ $("#nav").append(body); $("#drawer").hide(); } else $("#drawer").append(body);
+  $("#nav").classList.toggle("hidden",!pin||localStorage.getItem("navHide")==="1");
+}
+$("#pin").onclick=()=>{ localStorage.setItem("navPin","1"); localStorage.removeItem("navHide"); applyNav(); };
+$("#unpin").onclick=()=>{ localStorage.setItem("navPin","0"); applyNav(); };
+$("#burger").onclick=()=>{ if(navPinned()){ const h=!$("#nav").classList.contains("hidden"); localStorage.setItem("navHide",h?"1":"0"); $("#nav").classList.toggle("hidden",h); } else $("#drawer").show(); };
+applyNav();
+// Trennlinie zwischen Buch und Notizen verschieben (Split.js); Breite wird pro Gerät gemerkt
+let split=null;
+function setupSplit(){
+  const wide=innerWidth>900;
+  if(wide&&!split){
+    const W=$("#v-read").clientWidth||innerWidth, sz=JSON.parse(localStorage.getItem("split")||"null")||[100-Math.round(40000/W),Math.round(40000/W)];
+    $("#v-read").classList.add("split");
+    split=Split(["#readwrap","#side"],{sizes:sz,minSize:[360,260],gutterSize:8,snapOffset:0,
+      elementStyle:(d,size,g)=>({"flex-basis":`calc(${size}% - ${g}px)`}),gutterStyle:(d,g)=>({"flex-basis":g+"px"}),
+      onDragStart:()=>document.body.classList.add("dragging"),
+      onDragEnd:s=>{ document.body.classList.remove("dragging"); localStorage.setItem("split",JSON.stringify(s)); }});
+  } else if(!wide&&split){ split.destroy(); split=null; $("#v-read").classList.remove("split"); }
+}
+setupSplit(); let rsT; addEventListener("resize",()=>{ clearTimeout(rsT); rsT=setTimeout(()=>{ setupSplit(); applyNav(); },150); });
 function show(v){ $("#v-read").classList.toggle("hidden",v!=="read"); $("#v-prog").classList.toggle("hidden",v!=="prog"); if(v==="prog"){ $("#v-prog").scrollTop=0; setWhere("im Arbeitsbereich"); initEditor(); } else setWhere($("#chap").textContent?`liest „${$("#chap").textContent.slice(0,40)}“`:"liest im Buch"); }
 $("#dmenu").addEventListener("sl-select",e=>{
-  const v=e.detail.item.value; $("#drawer").hide();
+  const v=e.detail.item.value; if(!navPinned()) $("#drawer").hide();
   if(v==="read"||v==="prog") show(v);
   else if(v==="help"){ show("read"); localStorage.removeItem("helpoff"); $("#help").classList.remove("hidden"); $("#reader").scrollTop=0; }
   else if(v==="logout"){ au.signOut(auth); location.reload(); }
