@@ -63,11 +63,50 @@ mark.find{background:#ffe08a}mark.find.cur{background:#ffb347}
 .gate{max-width:30rem;margin:4rem auto;text-align:center;font-family:Inter}
 .gate h2{font:700 1.6rem Fraunces,serif}
 
-/* Angeheftetes Menü links (wie Notion) */
-#nav{width:250px;flex:0 0 250px;background:#f7f6f3;border-right:1px solid var(--line);padding:.6rem .7rem;overflow:auto;font-size:.92rem}
-#nav .navhead{display:flex;align-items:center;padding:.1rem .2rem .7rem}
-#nav sl-menu{background:none}
-#nav sl-menu-item::part(base){font-size:.9rem;padding:.1rem 0;border-radius:6px}
+/* Seitenleiste (angeheftet links oder als Schublade) */
+#nav{width:248px;flex:0 0 248px;background:#f7f6f3;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;transition:width .18s,flex-basis .18s}
+#navbody{display:flex;flex-direction:column;height:100%;min-height:0;font:14px/1.4 Inter,system-ui,sans-serif;color:#37352f}
+#drawer::part(body){padding:.6rem}#drawer::part(header){display:none}
+.nvuser{display:flex;align-items:center;gap:.55rem;padding:.75rem .7rem .6rem}
+.nvuser .av{width:30px;height:30px;font-size:.85rem;border-radius:8px}.nvt{flex:1;min-width:0;display:flex;flex-direction:column}.nvt small{font-size:.72rem;color:#8a877f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nvlist{flex:1;overflow:auto;padding:0 .45rem}
+.nvsec{font-size:.68rem;font-weight:600;color:#9b9890;text-transform:uppercase;letter-spacing:.06em;padding:.9rem .55rem .3rem;white-space:nowrap}
+.nvi{display:flex;align-items:center;gap:.6rem;width:100%;border:0;background:none;border-radius:6px;padding:.42rem .55rem;text-align:left;color:#37352f;font-size:.88rem;white-space:nowrap;position:relative}
+.nvi sl-icon{font-size:1.05rem;flex:0 0 auto;color:#6f6c66}.nvi span{overflow:hidden;text-overflow:ellipsis}
+.nvi:hover{background:rgba(55,53,47,.07)}.nvi.on{background:rgba(55,53,47,.09);font-weight:600}.nvi.on sl-icon{color:#b5532a}
+.nvbadge{margin-left:auto;background:#e03e3e;color:#fff;border-radius:99px;font-size:.66rem;font-style:normal;font-weight:700;padding:0 .4rem;line-height:1.15rem;min-width:1.15rem;text-align:center}
+.nvlf{margin:.5rem .9rem;padding:.6rem .7rem;background:#fff;border:1px solid rgba(55,53,47,.1);border-radius:8px;font:italic .78rem/1.45 Literata,serif;color:#55534e}
+.nvlf b{display:block;font:600 .66rem Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#9b9890;margin-bottom:.2rem;font-style:normal}
+.nvcol{border-top:1px solid rgba(55,53,47,.09);border-radius:0;padding:.65rem 1rem;color:#6f6c66}
+#drawer .nvcol{display:none}
+#nav.col{width:58px;flex-basis:58px}
+#nav.col .nvt,#nav.col .nvi span,#nav.col .nvsec,#nav.col .nvlf,#nav.col .nvuser sl-tooltip{display:none}
+#nav.col .nvuser{justify-content:center;padding:.75rem 0 .6rem}#nav.col .nvi{justify-content:center;padding:.5rem 0}#nav.col .nvsec+.nvi{margin-top:.6rem}
+#nav.col .nvcol sl-icon{transform:rotate(180deg)}
+#nav.col .nvbadge{position:absolute;top:2px;right:6px}
+/* Handy: Tab-Leiste unten */
+#tabbar{display:none}
+@media(max-width:700px){
+  .nprops{grid-template-columns:1fr}.nprops>.k{padding-bottom:0}.nprops>.v{flex-wrap:wrap;min-width:0}.nbar{flex:1 1 100px}.ostat{margin-right:.5rem}
+  #tabbar{display:flex;flex:0 0 auto;background:#fff;border-top:1px solid var(--line);padding:.2rem 0 calc(.2rem + env(safe-area-inset-bottom))}
+  #tabbar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:.1rem;font-size:.68rem;color:#8a877f;padding:.35rem 0;position:relative}
+  #tabbar sl-icon{font-size:1.3rem}#tabbar button.on{color:#b5532a;font-weight:600}
+  #tabbar .nvbadge{position:absolute;top:2px;left:calc(50% + 6px)}
+  header{padding:.4rem .6rem;gap:.5rem}.brand{font-size:1.15rem}#who,.user .dot{display:none}
+  main .view{flex-direction:column}
+  #v-read #side{display:none}#v-read.mnotes #readwrap{display:none}#v-read.mnotes #side{display:flex;flex:1;width:auto;border:0}
+  .rtool{padding:.35rem .5rem;gap:.15rem}.rtool sl-input{width:auto;flex:1 1 120px;min-width:0}.rtool .sp{display:none}
+  .zoom{margin-left:0}.zoom button{min-width:2.8em}
+  #viewer{}.parrow{width:34px;font-size:2rem}.parrow.l{left:0}.parrow.r{right:0}
+  .rfoot{padding:.3rem .7rem;gap:.6rem}#chap{display:none}
+  #chatwin.min{display:none}
+  #chatwin:not(.min){left:0;right:0;top:0;bottom:calc(58px + env(safe-area-inset-bottom));width:auto!important;height:auto!important;border-radius:0}
+  .cgrip{display:none}
+  #pp::part(popup){left:0!important;right:0!important;top:auto!important;bottom:calc(60px + env(safe-area-inset-bottom))!important;transform:none!important;padding:0 .5rem}
+  #pop{width:auto;box-shadow:0 -6px 30px rgba(0,0,0,.2)}
+  #v-prog{padding:0 1rem 4rem}.ntitle{font-size:1.9rem}.nicon{font-size:2.4rem}
+  .msg .mact{top:auto;bottom:100%}
+}
 /* Verstellbare Trennlinie (Split.js) */
 #v-read.split #readwrap,#v-read.split #side{flex-grow:0;flex-shrink:0;width:auto;min-width:0}
 #v-read>.gutter{flex:0 0 8px;cursor:col-resize;background:var(--line);position:relative;transition:background .15s}
@@ -175,12 +214,61 @@ body.dragging iframe{pointer-events:none}
 .badge{background:#e03e3e;color:#fff;border-radius:99px;font-size:.7rem;font-weight:700;padding:0 .45rem;line-height:1.35rem;min-width:1.35rem;text-align:center}
 #conline{display:inline-flex;gap:.15rem}
 .cbody{flex:1;min-height:0;display:flex;flex-direction:column}
-#chat{flex:1;overflow:auto;padding:.2rem .5rem}
-#chat .day{font-size:.72rem;color:var(--n-mut);text-align:center;margin:.6rem 0 .2rem}
-#chat .rem{padding:.4rem .3rem}
-#radd{display:flex;align-items:flex-end;gap:.3rem;padding:.5rem .6rem;border-top:1px solid var(--n-line)}
-#radd textarea{flex:1;border:1px solid var(--n-line);border-radius:10px;padding:.45rem .6rem;resize:none;max-height:140px;font-size:.9rem;outline:0}
-#radd sl-icon-button{font-size:1.2rem;color:#2383e2}
+#chat{flex:1;overflow:auto;padding:.4rem .7rem .6rem;background:#f7f6f3}
+#chat .day{font-size:.7rem;color:var(--n-mut);text-align:center;margin:.8rem 0 .4rem;text-transform:uppercase;letter-spacing:.04em}
+.msg{display:flex;gap:.45rem;align-items:flex-end;margin-top:.55rem;position:relative}
+.msg.grp{margin-top:.12rem}.msg.grp .mav{visibility:hidden}.msg.grp .mname{display:none}
+.msg .mav{flex:0 0 24px}.msg .mav .av{width:24px;height:24px;font-size:.7rem}
+.mcol{display:flex;flex-direction:column;max-width:78%;min-width:0}
+.mname{font-size:.72rem;font-weight:600;margin:0 0 .15rem .6rem}
+.mname.Timothy{color:#1f6aa8}.mname.Nikolai{color:#2f7d4f}.mname.Luca{color:#8a3fa0}
+.bub{background:#fff;border-radius:16px 16px 16px 5px;padding:.4rem .7rem .3rem;box-shadow:0 1px 1px rgba(0,0,0,.06);white-space:pre-wrap;word-wrap:break-word;line-height:1.4;font-size:.9rem;cursor:default}
+.msg.grp .bub{border-radius:5px 16px 16px 5px}
+.msg.me{flex-direction:row-reverse}.msg.me .mav{display:none}.msg.me .mcol{align-items:flex-end}
+.msg.me .bub{background:#2383e2;color:#fff;border-radius:16px 16px 5px 16px}.msg.me.grp .bub{border-radius:16px 5px 5px 16px}
+.msg.me .bub .ment{background:rgba(255,255,255,.2);color:#fff}
+.bub .mt{font-size:.66rem;opacity:.55;margin-left:.5rem;float:right;margin-top:.35rem;white-space:nowrap}
+.bub .re{display:block;border-left:3px solid #2383e2;background:rgba(35,131,226,.08);border-radius:4px;padding:.2rem .45rem;margin:.1rem 0 .3rem;font-size:.8rem;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.msg.me .bub .re{border-color:#fff;background:rgba(255,255,255,.18)}
+.bub .nref{display:flex;flex-direction:column;gap:.1rem;background:#fff;color:#37352f;border:1px solid rgba(55,53,47,.12);border-left:4px solid var(--tc);border-radius:8px;padding:.35rem .55rem;margin:.25rem 0;white-space:normal;font-size:.82rem;text-decoration:none}
+.bub .nref small{font-size:.66rem;font-weight:700;color:var(--tc);text-transform:uppercase;letter-spacing:.04em}
+.bub .nref i{font-family:Literata,serif}
+.reacts{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.2rem}
+.reacts button{border:1px solid rgba(55,53,47,.12);background:#fff;border-radius:99px;padding:0 .45rem;font-size:.78rem;line-height:1.5rem}
+.reacts button.mine{border-color:#2383e2;background:rgba(35,131,226,.1)}
+.mact{position:absolute;top:-1.6rem;display:none;gap:.05rem;background:#fff;border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.15);padding:.1rem .25rem;z-index:3}
+.msg:not(.me) .mact{left:2.2rem}.msg.me .mact{right:0}
+.msg:hover .mact,.msg.sel .mact{display:flex}
+.mact button{border:0;background:none;padding:.1rem .25rem;font-size:1rem;border-radius:6px;line-height:1.2}.mact button:hover{background:rgba(55,53,47,.08)}
+.mact .ic{font-size:.85rem;color:#6b6f7a}
+.seen{display:flex;justify-content:flex-end;gap:.15rem;align-items:center;font-size:.66rem;color:var(--n-mut);margin-top:.2rem}.seen .av{width:14px;height:14px;font-size:.5rem}
+#typing{font-size:.72rem;color:var(--n-mut);padding:0 .9rem;height:1.1rem;background:#f7f6f3}
+#typing:not(:empty)::after{content:" ●●●";letter-spacing:-.1em;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.3}}
+#cbar{display:flex;align-items:center;gap:.5rem;padding:.35rem .7rem;border-top:1px solid var(--n-line);font-size:.8rem;background:#fff}
+#cbar>div{flex:1;min-width:0;display:flex;flex-direction:column}#cbar b{font-size:.72rem;color:#2383e2}#cbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--n-mut)}
+#radd{display:flex;align-items:flex-end;gap:.2rem;padding:.45rem .5rem;border-top:1px solid var(--n-line);background:#fff}
+#radd .cin{flex:1;display:flex;align-items:flex-end;background:#f1f1ef;border-radius:18px;padding:0 .2rem 0 .75rem}
+#radd textarea{flex:1;border:0;background:none;padding:.5rem 0;resize:none;max-height:140px;font-size:.9rem;outline:0;line-height:1.35}
+#radd sl-icon-button{font-size:1.2rem}#rsend{color:#2383e2}.cplus{color:#6b6f7a}
+.cgrip{position:absolute;left:0;top:0;width:16px;height:16px;cursor:nwse-resize;z-index:2}
+.cgrip::before{content:"";position:absolute;left:5px;top:5px;width:7px;height:7px;border-left:2px solid #c9c6bf;border-top:2px solid #c9c6bf;border-radius:2px 0 0 0}
+#chatwin.min .cgrip{display:none}
+/* Umfrage + Termin */
+.card{background:#fff;color:#37352f;border-radius:12px;padding:.65rem .75rem;min-width:230px;box-shadow:0 1px 2px rgba(0,0,0,.08);white-space:normal}
+.msg.me .card{border:2px solid #2383e2}
+.card h4{margin:0 0 .45rem;font-size:.92rem}.card .kind{font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:#6b6f7a;font-weight:600}
+.opt{position:relative;display:flex;align-items:center;gap:.45rem;border:1px solid rgba(55,53,47,.14);border-radius:8px;padding:.35rem .5rem;margin-top:.3rem;cursor:pointer;overflow:hidden;font-size:.85rem}
+.opt i{position:absolute;inset:0 auto 0 0;background:rgba(35,131,226,.12);z-index:0;transition:width .3s}
+.opt>*:not(i){position:relative;z-index:1}.opt .on{color:#2383e2}.opt .ot{flex:1}.opt .ov{display:flex;gap:.1rem}.opt .ov .av{width:16px;height:16px;font-size:.55rem}
+.opt.mine{border-color:#2383e2}
+.card .evm{display:flex;gap:.6rem;align-items:center;margin-bottom:.5rem}
+.card .cal{width:44px;border-radius:8px;overflow:hidden;text-align:center;border:1px solid rgba(55,53,47,.14);flex:0 0 auto}
+.card .cal b{display:block;background:#e03e3e;color:#fff;font-size:.6rem;padding:.05rem 0;text-transform:uppercase}.card .cal span{display:block;font-size:1.15rem;font-weight:700;padding:.05rem 0}
+.card .evb{display:flex;gap:.35rem}.card .evb button{flex:1;border:1px solid rgba(55,53,47,.14);background:#fff;border-radius:8px;padding:.3rem;font-size:.8rem}
+.card .evb button.on.ja{background:#dbeddb;border-color:#2f7d4f}.card .evb button.on.nein{background:#ffe2dd;border-color:#c0392b}
+.card .evp{font-size:.74rem;color:#6b6f7a;margin-top:.35rem}
+#epick{position:fixed;z-index:70;box-shadow:0 10px 30px rgba(0,0,0,.2);border-radius:10px;overflow:hidden}
 .ment{background:rgba(35,131,226,.1);color:#2383e2;border-radius:3px;padding:0 .2rem;font-weight:500;text-decoration:none}
 @media(max-width:600px){#chatwin:not(.min){right:0;bottom:0;width:100vw;height:75vh;border-radius:14px 14px 0 0}}
 /* Menü für „+“ / „@“ */
@@ -222,8 +310,6 @@ body.dragging iframe{pointer-events:none}
 .rem{display:flex;gap:.6rem;align-items:flex-start;padding:.5rem .4rem;border-radius:4px}.rem:hover{background:#fbfbfa}.rem .rt{flex:1;white-space:pre-wrap;font-size:.92rem}
 .rem .rt b{font-weight:600;margin-right:.4rem}.rem .rt .meta{display:inline}
 .rem sl-icon-button{opacity:0}.rem:hover sl-icon-button{opacity:1}
-#radd{display:flex;gap:.6rem;align-items:flex-start;padding:.5rem .4rem;border-top:1px solid var(--n-line);margin-top:.3rem}
-#radd textarea{border:0;outline:0;flex:1;resize:none;padding:.1rem 0;font-size:.92rem;background:none}
 @media(max-width:700px){.nrow{grid-template-columns:30px minmax(0,1fr) 44px 80px 30px}.nrow .cstat{display:none}.nrow .cwho .pname{display:none}.nppl{grid-template-columns:1fr}.nprops{grid-template-columns:110px 1fr}}
 /* Anmeldung */
 #login{position:fixed;inset:0;background:var(--head);display:grid;place-items:center;z-index:100}
@@ -255,28 +341,30 @@ body.dragging iframe{pointer-events:none}
   <span class="user"><span id="online"></span><span class="dot" id="dot" title="Verbindung"></span><span id="who"></span></span>
 </header>
 
-<sl-drawer label="Магазин" placement="start" id="drawer">
-  <sl-tooltip slot="header-actions" content="Menü dauerhaft offen lassen"><sl-icon-button name="pin-angle" id="pin" label="Anheften"></sl-icon-button></sl-tooltip>
+<sl-drawer label="Магазин" placement="start" id="drawer" style="--size:280px">
   <div id="navbody">
-  <div class="meta" style="margin-bottom:1rem">Angemeldet als <b id="who2"></b></div>
-  <sl-menu id="dmenu" style="border:0">
-    <sl-menu-item value="read"><sl-icon slot="prefix" name="book"></sl-icon>Buch &amp; Notizen</sl-menu-item>
-    <sl-menu-item value="prog"><sl-icon slot="prefix" name="kanban"></sl-icon>Arbeitsbereich</sl-menu-item>
-    <sl-divider></sl-divider>
-    <sl-menu-item value="gpt"><sl-icon slot="prefix" name="chat-dots"></sl-icon>Alle Notizen mit ChatGPT besprechen</sl-menu-item>
-    <sl-menu-item value="claude"><sl-icon slot="prefix" name="chat-dots"></sl-icon>Alle Notizen mit Claude besprechen</sl-menu-item>
-    <sl-menu-item value="copy"><sl-icon slot="prefix" name="clipboard"></sl-icon>Alle Notizen kopieren</sl-menu-item>
-    <sl-divider></sl-divider>
-    <sl-menu-item value="help"><sl-icon slot="prefix" name="question-circle"></sl-icon>Kurzanleitung zeigen</sl-menu-item>
-    <sl-menu-item value="logout"><sl-icon slot="prefix" name="box-arrow-right"></sl-icon>Abmelden</sl-menu-item>
-  </sl-menu>
-  <div class="meta" style="margin-top:1.5rem"><b>Leitfrage</b><br><span id="lf2"></span></div>
+    <div class="nvuser"><span id="nvav"></span><div class="nvt"><b id="who2"></b><small>Lesewerkstatt · Kapitelman</small></div>
+      <sl-tooltip content="Seitenleiste anheften / lösen"><sl-icon-button name="pin-angle" id="pintog" label="Anheften"></sl-icon-button></sl-tooltip></div>
+    <div class="nvlist" id="dmenu">
+      <div class="nvsec">Arbeiten</div>
+      <button class="nvi" data-v="read" title="Buch & Notizen"><sl-icon name="book"></sl-icon><span>Buch &amp; Notizen</span></button>
+      <button class="nvi" data-v="prog" title="Arbeitsbereich"><sl-icon name="kanban"></sl-icon><span>Arbeitsbereich</span></button>
+      <button class="nvi" data-v="chat" title="Gruppenchat"><sl-icon name="chat-dots"></sl-icon><span>Gruppenchat</span><i class="nvbadge hidden" id="nvbadge"></i></button>
+      <div class="nvsec">Mit KI besprechen</div>
+      <button class="nvi" data-v="gpt" title="Alle Notizen mit ChatGPT besprechen"><sl-icon name="stars"></sl-icon><span>Alle Notizen → ChatGPT</span></button>
+      <button class="nvi" data-v="claude" title="Alle Notizen mit Claude besprechen"><sl-icon name="stars"></sl-icon><span>Alle Notizen → Claude</span></button>
+      <button class="nvi" data-v="copy" title="Alle Notizen kopieren"><sl-icon name="clipboard"></sl-icon><span>Alle Notizen kopieren</span></button>
+      <div class="nvsec">Hilfe</div>
+      <button class="nvi" data-v="help" title="Kurzanleitung"><sl-icon name="question-circle"></sl-icon><span>Kurzanleitung</span></button>
+      <button class="nvi" data-v="logout" title="Abmelden"><sl-icon name="box-arrow-right"></sl-icon><span>Abmelden</span></button>
+    </div>
+    <div class="nvlf"><b>Leitfrage</b><span id="lf2"></span></div>
+    <button class="nvi nvcol" id="nvcol" title="Seitenleiste ein-/ausklappen"><sl-icon name="chevron-double-left"></sl-icon><span>Einklappen</span></button>
   </div>
 </sl-drawer>
 
 <main>
-  <aside id="nav" class="hidden"><div class="navhead"><span class="brand" style="font-size:1.1rem">Магазин</span><span style="flex:1"></span>
-    <sl-tooltip content="Nicht mehr anheften"><sl-icon-button name="pin-angle-fill" id="unpin" label="Loslösen"></sl-icon-button></sl-tooltip></div></aside>
+  <aside id="nav" class="hidden"></aside>
   <section class="view" id="v-read">
     <div id="readwrap">
       <div class="rtool">
@@ -357,6 +445,12 @@ body.dragging iframe{pointer-events:none}
 
   </div></section>
 </main>
+<nav id="tabbar">
+  <button data-tab="read"><sl-icon name="book"></sl-icon><span>Buch</span></button>
+  <button data-tab="notes"><sl-icon name="sticky"></sl-icon><span>Notizen</span></button>
+  <button data-tab="prog"><sl-icon name="kanban"></sl-icon><span>Arbeit</span></button>
+  <button data-tab="chat"><sl-icon name="chat-dots"></sl-icon><span>Chat</span><i class="nvbadge hidden" id="tbbadge"></i></button>
+</nav>
 
 <sl-dialog id="dlgNote" label="Neue Notiz">
   <div class="chips" id="nchips"></div>
@@ -379,10 +473,31 @@ body.dragging iframe{pointer-events:none}
   <div class="acts"><sl-dropdown hoist placement="bottom-start"><sl-button slot="trigger" size="small" caret>🤖 KI</sl-button><sl-menu id="paimenu"><sl-menu-item value="gpt">ChatGPT schreiben lassen</sl-menu-item><sl-menu-item value="claude">Claude schreiben lassen</sl-menu-item></sl-menu></sl-dropdown><span class="sp"></span><sl-button size="small" variant="text" id="pcancel">Abbrechen</sl-button><sl-button size="small" variant="primary" id="psave">Speichern</sl-button></div>
 </div></sl-popup>
 <div id="chatwin" class="min">
+  <div class="cgrip" id="cgrip" title="Grösse ändern"></div>
   <div class="chead" id="chead"><sl-icon name="chat-dots-fill"></sl-icon><b>Gruppenchat</b><span id="cbadge" class="badge hidden"></span><span id="conline"></span><span class="sp"></span><sl-icon name="chevron-up" id="carrow"></sl-icon></div>
   <div class="cbody"><div id="chat"></div>
-    <form id="radd"><textarea id="rnew" rows="1" placeholder="Nachricht … (+ Notiz, @ Person)"></textarea><sl-icon-button name="send-fill" label="Senden" id="rsend"></sl-icon-button></form></div>
+    <div id="typing"></div>
+    <div id="cbar" class="hidden"><sl-icon id="cbarico" name="reply-fill"></sl-icon><div><b id="cbart"></b><span id="cbarq"></span></div><sl-icon-button name="x-lg" label="Abbrechen" id="cbarx"></sl-icon-button></div>
+    <form id="radd">
+      <sl-dropdown placement="top-start" hoist><sl-icon-button slot="trigger" name="plus-circle" label="Mehr" class="cplus"></sl-icon-button>
+        <sl-menu id="cmore"><sl-menu-item value="poll"><sl-icon slot="prefix" name="bar-chart-line"></sl-icon>Umfrage</sl-menu-item><sl-menu-item value="ev"><sl-icon slot="prefix" name="calendar-event"></sl-icon>Termin vorschlagen</sl-menu-item><sl-menu-item value="note"><sl-icon slot="prefix" name="pin-angle"></sl-icon>Notiz verlinken</sl-menu-item></sl-menu></sl-dropdown>
+      <div class="cin"><textarea id="rnew" rows="1" placeholder="Nachricht …"></textarea><sl-icon-button name="emoji-smile" label="Emoji" id="cemo"></sl-icon-button></div>
+      <sl-icon-button name="send-fill" label="Senden" id="rsend"></sl-icon-button></form></div>
 </div>
+<div id="epick" class="hidden"></div>
+<sl-dialog id="dlgPoll" label="Umfrage erstellen">
+  <sl-input id="pq" label="Frage" placeholder="z.B. Welches Produkt machen wir?"></sl-input>
+  <div id="popts" style="margin-top:.8rem;display:flex;flex-direction:column;gap:.4rem"></div>
+  <sl-button size="small" variant="text" id="paddopt" style="margin-top:.3rem"><sl-icon slot="prefix" name="plus-lg"></sl-icon>Option hinzufügen</sl-button>
+  <sl-checkbox id="pmulti" style="display:block;margin-top:.6rem">Mehrere Antworten erlauben</sl-checkbox>
+  <sl-button slot="footer" variant="primary" id="psend">Umfrage senden</sl-button>
+</sl-dialog>
+<sl-dialog id="dlgEv" label="Termin vorschlagen">
+  <sl-input id="evt" label="Was?" placeholder="z.B. Treffen für die Präsentation"></sl-input>
+  <div style="display:flex;gap:.6rem;margin-top:.6rem;flex-wrap:wrap"><sl-input id="evd" type="date" label="Datum" style="flex:1;min-width:140px"></sl-input><sl-input id="evh" type="time" label="Zeit" style="width:130px"></sl-input></div>
+  <sl-input id="evw" label="Wo? (optional)" placeholder="z.B. Mediothek oder Discord" style="margin-top:.6rem"></sl-input>
+  <sl-button slot="footer" variant="primary" id="evsend">Termin senden</sl-button>
+</sl-dialog>
 <div id="amenu" class="hidden"></div>
 <sl-dialog id="fview" label="Datei"><div id="fbody"></div></sl-dialog>
 <input type="file" id="fpick" class="hidden" accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg,.gif,.webp" multiple>
@@ -416,12 +531,12 @@ au.onAuthStateChanged(auth, u=>{
   user = u ? PEOPLE.find(p=>EMAIL(p)===u.email) : null;
   $("#login").classList.toggle("hidden", !!user);
   if(!user) return;
-  $("#who").textContent = user; $("#who2").textContent = user;
+  $("#who").textContent = user; $("#who2").textContent = user; $("#nvav").innerHTML=`<span class="av ${user}">${user[0]}</span>`;
   fs.onSnapshot(fs.collection(db,"notes"), s=>{ notes=s.docs.map(d=>({id:d.id,...d.data()})); $("#dot").classList.add("on"); renderNotes(); syncHL(); renderProg(); },
     e=>{ $("#dot").classList.remove("on"); console.error(e); });
   fs.onSnapshot(fs.doc(db,"progress","gruppe"), d=>{ progress=d.data()||{}; renderProg(); });
   fs.onSnapshot(fs.query(fs.collection(db,"chat"),fs.orderBy("at","desc"),fs.limit(200)), s=>{ chat=s.docs.map(d=>({id:d.id,...d.data()})); renderChat(); }, e=>console.warn("chat",e.code));
-  fs.onSnapshot(fs.collection(db,"online"), s=>{ online={}; s.docs.forEach(d=>online[d.id]=d.data()); renderOnline(); }, e=>console.warn("online",e.code));
+  fs.onSnapshot(fs.collection(db,"online"), s=>{ const prevSeen=JSON.stringify(PEOPLE.map(p=>online[p]?.seen)); online={}; s.docs.forEach(d=>online[d.id]=d.data()); renderOnline(); renderTyping(); if(prevSeen!==JSON.stringify(PEOPLE.map(p=>online[p]?.seen))) renderChat(); }, e=>console.warn("online",e.code));
   fs.onSnapshot(pref(), d=>{ page=d.data()||{}; applyRemote(); }, e=>console.warn("seite",e.code));
   ping();
   fs.onSnapshot(fs.collection(db,"dateien"), s=>{ files=s.docs.map(d=>({id:d.id,...d.data()})); renderFiles(); }, e=>console.warn("dateien",e.code));
@@ -767,31 +882,111 @@ $("#tasks").addEventListener("focusout",e=>{ if(!e.target.isContentEditable) ret
 $("#tnew").addEventListener("keydown",e=>{ if(e.key!=="Enter") return; const n=$("#tnew").value.trim(); if(!n) return;
   fs.setDoc(gref(),{list:[...taskList(),{id:"t"+Date.now(),name:n}]},{merge:true}); $("#tnew").value=""; });
 $("#prodmenu").addEventListener("sl-select",e=>fs.setDoc(gref(),{produkt:{v:e.detail.item.value,by:user}},{merge:true}));
-// ---------- Gruppenchat mit verlinkten Notizen ----------
-let chat=[], refs=[];
+// ---------- Gruppenchat: Bubbles, Reaktionen, Antworten, Umfragen, Termine ----------
+let chat=[], refs=[], replyTo=null, editing=null;
+const QUICK=["👍","❤️","😂","😮","🎉"];
 const shortQ=n=>{ const t=(n.quote||n.note||"").replace(/\s+/g," "); return t.length>42?t.slice(0,42)+"…":t; };
-const refHTML=id=>{ const n=notes.find(x=>x.id===id); return n?`<a class="nref" data-id="${id}" style="${tc(n.task)}" title="Im Buch zeigen">📌 ${esc(n.quote?"„"+shortQ(n)+"“":shortQ(n))}</a>`:`<span class="meta">(gelöschte Notiz)</span>`; };
+const refHTML=id=>{ const n=notes.find(x=>x.id===id); return n?`<a class="nref" data-id="${id}" style="${tc(n.task)}" title="Im Buch zeigen"><small>📌 ${esc(catName(n.task))} · ${esc(n.person)}</small><i>${esc(n.quote?"„"+shortQ(n)+"“":shortQ(n))}</i></a>`:`<span class="meta">(gelöschte Notiz)</span>`; };
 const fmtMsg=t=>esc(t).replace(/\[\[n:([\w-]+)\]\]/g,(_,id)=>refHTML(id)).replace(/(^|\s)@(Timothy|Nikolai|Luca)\b/g,'$1<span class="ment">@$2</span>');
+const hhmm=t=>new Date(t).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"});
+const plain=t=>String(t||"").replace(/\[\[n:[\w-]+\]\]/g,"📌 Notiz");
+function pollHTML(m){ const P=m.poll, tot=new Set(P.opts.flatMap(o=>o.v||[])).size||0;
+  return `<div class="card"><div class="kind">📊 Umfrage${P.multi?" · mehrere Antworten":""}</div><h4>${esc(P.q)}</h4>${P.opts.map((o,i)=>{ const v=o.v||[], mine=v.includes(user), pc=tot?Math.round(100*v.length/tot):0;
+    return `<div class="opt ${mine?"mine":""}" data-vote="${i}"><i style="width:${pc}%"></i><span class="on">${mine?"●":"○"}</span><span class="ot">${esc(o.t)}</span><span class="ov">${v.map(ini).join("")}</span><span class="meta">${v.length}</span></div>`; }).join("")}
+    <div class="evp">${tot} von 3 haben abgestimmt</div></div>`; }
+function evHTML(m){ const E=m.ev, d=E.d?new Date(E.d+"T"+(E.h||"12:00")):null, ja=E.ja||[], nein=E.nein||[];
+  return `<div class="card"><div class="kind">📅 Termin</div><div class="evm">${d?`<div class="cal"><b>${d.toLocaleDateString("de-CH",{month:"short"})}</b><span>${d.getDate()}</span></div>`:""}<div><h4 style="margin:0">${esc(E.t)}</h4>
+    <div class="meta">${d?d.toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"long"}):""}${E.h?" · "+esc(E.h)+" Uhr":""}${E.w?"<br>📍 "+esc(E.w):""}</div></div></div>
+    <div class="evb"><button class="ja ${ja.includes(user)?"on":""}" data-ev="ja">✅ Dabei</button><button class="nein ${nein.includes(user)?"on":""}" data-ev="nein">❌ Kann nicht</button></div>
+    <div class="evp">${ja.length?"Dabei: "+ja.join(", "):""}${ja.length&&nein.length?" · ":""}${nein.length?"Kann nicht: "+nein.join(", "):""}${!ja.length&&!nein.length?"Noch keine Antworten":""}</div></div>`; }
 function renderChat(){
   const old=(progress.remarks||[]).map(r=>({...r,old:true})), M=[...old,...chat].sort((a,b)=>a.at-b.at);
-  const el=$("#chat"), atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<40; let lastDay="";
-  el.innerHTML=M.length?M.map(m=>{ const d=new Date(m.at).toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"long"}); const sep=d!==lastDay?`<div class="day">${d}</div>`:""; lastDay=d;
-    return sep+`<div class="rem">${ini(m.by)}<div class="rt"><b>${esc(m.by)}</b><span class="meta">${new Date(m.at).toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})}</span><br>${fmtMsg(m.text)}</div>${m.by===user?`<sl-icon-button name="trash" label="Löschen" class="rdel" data-id="${m.id||""}" data-at="${m.at}"></sl-icon-button>`:""}</div>`; }).join("")
-    :`<div class="meta" style="padding:.8rem .4rem">Noch keine Nachrichten. Schreib der Gruppe etwas!</div>`;
+  const el=$("#chat"), atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<60; let lastDay="", prev=null;
+  const lastMine=[...M].reverse().find(m=>m.by===user);
+  el.innerHTML=M.length?M.map(m=>{ const d=new Date(m.at).toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"long"}); const sep=d!==lastDay?`<div class="day">${d}</div>`:""; if(sep) prev=null; lastDay=d;
+    const me=m.by===user, grp=prev&&prev.by===m.by&&m.at-prev.at<5*60000&&!m.kind&&!prev.kind; prev=m;
+    const R=m.r||{}, rx=Object.entries(R).filter(([,v])=>v?.length);
+    const body=m.kind==="poll"?pollHTML(m):m.kind==="ev"?evHTML(m):`<div class="bub">${m.re?`<span class="re" data-goto="${m.re.id}"><b>${esc(m.re.by)}</b> ${esc(plain(m.re.t))}</span>`:""}${fmtMsg(m.text)}<span class="mt">${m.edited?"bearbeitet · ":""}${hhmm(m.at)}</span></div>`;
+    const seenBy=m===lastMine?PEOPLE.filter(p=>p!==user&&(online[p]?.seen||0)>=m.at):[];
+    return sep+`<div class="msg ${me?"me":""} ${grp?"grp":""}" data-id="${m.id||""}" data-at="${m.at}" id="m-${m.id||m.at}">
+      <span class="mav">${ini(m.by)}</span>
+      <div class="mcol">${me?"":`<span class="mname ${m.by}">${esc(m.by)}</span>`}${body}
+        ${rx.length?`<div class="reacts">${rx.map(([e,v])=>`<button data-react="${e}" class="${v.includes(user)?"mine":""}" title="${esc(v.join(", "))}">${e} ${v.length}</button>`).join("")}</div>`:""}
+        ${seenBy.length?`<div class="seen">Gesehen ${seenBy.map(ini).join("")}</div>`:""}</div>
+      ${m.old?"":`<div class="mact">${QUICK.map(e=>`<button data-react="${e}" title="Reagieren">${e}</button>`).join("")}<button class="ic" data-act="more" title="Weitere Emojis">＋</button><button class="ic" data-act="reply" title="Antworten">↩︎</button>${me&&!m.kind?`<button class="ic" data-act="edit" title="Bearbeiten">✎</button>`:""}${me?`<button class="ic" data-act="del" title="Löschen">🗑</button>`:""}</div>`}
+    </div>`; }).join("")
+    :`<div class="meta" style="padding:2rem 1rem;text-align:center">Noch keine Nachrichten.<br>Schreib der Gruppe etwas, starte eine Umfrage 📊 oder schlag einen Termin vor 📅</div>`;
   if(atEnd||!renderChat.done){ el.scrollTop=el.scrollHeight; renderChat.done=true; }
   badge();
 }
+const cref=id=>fs.doc(db,"chat",id);
+function setBar(kind,m){ replyTo=kind==="reply"?{id:m.id,by:m.by,t:String(m.text||m.poll?.q||m.ev?.t||"").slice(0,80)}:null; editing=kind==="edit"?m:null;
+  $("#cbar").classList.toggle("hidden",!kind); if(!kind) return;
+  $("#cbarico").name=kind==="edit"?"pencil-fill":"reply-fill"; $("#cbart").textContent=kind==="edit"?"Nachricht bearbeiten":"Antwort an "+m.by; $("#cbarq").textContent=plain(m.text||m.poll?.q||m.ev?.t);
+  if(kind==="edit"){ $("#rnew").value=String(m.text).replace(/\[\[n:([\w-]+)\]\]/g,(_,id)=>{ const n=notes.find(x=>x.id===id); const l=n?`📌„${shortQ(n)}“`:"📌"; refs.push({label:l,id}); return l; }); }
+  $("#rnew").focus(); }
+$("#cbarx").onclick=()=>{ if(editing) $("#rnew").value=""; setBar(null); };
 const send=()=>{ let t=$("#rnew").value.trim(); if(!t) return;
   for(const r of refs) t=t.split(r.label).join(`[[n:${r.id}]]`);
-  fs.addDoc(fs.collection(db,"chat"),{by:user,text:t,at:Date.now()}); $("#rnew").value=""; refs=[]; $("#rnew").style.height="auto"; };
+  if(editing) fs.updateDoc(cref(editing.id),{text:t,edited:true});
+  else fs.addDoc(fs.collection(db,"chat"),{by:user,text:t,at:Date.now(),...(replyTo?{re:replyTo}:{})});
+  $("#rnew").value=""; refs=[]; $("#rnew").style.height="auto"; setBar(null); typingPing(true); };
 $("#radd").addEventListener("submit",e=>{ e.preventDefault(); send(); });
-$("#chat").addEventListener("click",e=>{ if(e.target.closest(".nref")&&innerWidth<600) setChat(false); },true);
+async function react(m,e){ const R={...(m.r||{})}, v=new Set(R[e]||[]); v.has(user)?v.delete(user):v.add(user); R[e]=[...v]; if(!R[e].length) delete R[e]; await fs.updateDoc(cref(m.id),{r:R}); }
 $("#chat").addEventListener("click",e=>{
-  const r=e.target.closest(".nref"); if(r){ const n=notes.find(x=>x.id===r.dataset.id); if(!n) return; $("#filter").value=""; renderNotes(); show("read"); if(n.cfi) rendition?.display(n.cfi); setTimeout(()=>flashNote(n.id),300); return; }
-  const b=e.target.closest(".rdel"); if(!b||!confirm("Nachricht löschen?")) return;
-  if(b.dataset.id) fs.deleteDoc(fs.doc(db,"chat",b.dataset.id));
-  else { const o=(progress.remarks||[]).find(x=>String(x.at)===b.dataset.at); if(o) fs.updateDoc(gref(),{remarks:fs.arrayRemove(o)}); }
+  const r=e.target.closest(".nref"); if(r){ const n=notes.find(x=>x.id===r.dataset.id); if(!n) return; if(innerWidth<700) setChat(false); $("#filter").value=""; renderNotes(); show("read"); if(n.cfi) rendition?.display(n.cfi); setTimeout(()=>flashNote(n.id),300); return; }
+  const el=e.target.closest(".msg"); if(!el) return; const m=chat.find(x=>x.id===el.dataset.id);
+  if(!m){ const b=e.target.closest('[data-act="del"]'); if(b&&confirm("Nachricht löschen?")){ const o=(progress.remarks||[]).find(x=>String(x.at)===el.dataset.at); if(o) fs.updateDoc(gref(),{remarks:fs.arrayRemove(o)}); } return; }
+  const g=e.target.closest("[data-goto]"); if(g){ const t=$("#m-"+g.dataset.goto); t?.scrollIntoView({block:"center",behavior:"smooth"}); t?.animate([{background:"rgba(35,131,226,.25)"},{background:"transparent"}],1200); return; }
+  const rb=e.target.closest("[data-react]"); if(rb) return react(m,rb.dataset.react);
+  const v=e.target.closest("[data-vote]"); if(v){ const i=+v.dataset.vote, P=structuredClone(m.poll);
+    P.opts.forEach((o,j)=>{ o.v=o.v||[]; const has=o.v.includes(user); if(j===i) o.v=has?o.v.filter(x=>x!==user):[...o.v,user]; else if(!P.multi) o.v=o.v.filter(x=>x!==user); });
+    return fs.updateDoc(cref(m.id),{poll:P}); }
+  const ev=e.target.closest("[data-ev]"); if(ev){ const k=ev.dataset.ev, o=k==="ja"?"nein":"ja", E={...m.ev}; E[k]=(E[k]||[]).includes(user)?E[k].filter(x=>x!==user):[...(E[k]||[]),user]; E[o]=(E[o]||[]).filter(x=>x!==user); return fs.updateDoc(cref(m.id),{ev:E}); }
+  const act=e.target.closest("[data-act]")?.dataset.act;
+  if(act==="reply") return setBar("reply",m);
+  if(act==="edit") return setBar("edit",m);
+  if(act==="del"){ if(confirm("Nachricht löschen?")) fs.deleteDoc(cref(m.id)); return; }
+  if(act==="more") return picker(e.target.getBoundingClientRect(),em=>react(m,em));
+  // Handy: Antippen zeigt die Aktionen
+  document.querySelectorAll(".msg.sel").forEach(x=>x!==el&&x.classList.remove("sel")); el.classList.toggle("sel");
 });
+// Emoji-Auswahl: fertige Komponente emoji-picker-element (deutsch)
+async function picker(rect,cb){
+  const box=$("#epick");
+  if(!box.firstChild){ await import("https://cdn.jsdelivr.net/npm/emoji-picker-element@1.30.0/index.js"); const de=(await import("https://cdn.jsdelivr.net/npm/emoji-picker-element@1.30.0/i18n/de.js")).default;
+    const p=document.createElement("emoji-picker"); p.locale="de"; p.i18n=de; p.dataSource="https://cdn.jsdelivr.net/npm/emoji-picker-element-data@1/de/cldr/data.json"; box.append(p);
+    p.addEventListener("emoji-click",e=>{ box.classList.add("hidden"); picker.cb?.(e.detail.unicode); }); }
+  picker.cb=cb; box.classList.remove("hidden");
+  const w=Math.min(340,innerWidth-16), h=Math.min(400,innerHeight-16); box.firstChild.style.width=w+"px"; box.firstChild.style.height=h+"px";
+  box.style.left=Math.max(8,Math.min(innerWidth-w-8,rect.left-w/2))+"px"; box.style.top=Math.max(8,rect.top-h-8)+"px";
+}
+document.addEventListener("mousedown",e=>{ if(!$("#epick").classList.contains("hidden")&&!e.target.closest("#epick")&&!e.target.closest("#cemo")&&!e.target.closest('[data-act="more"]')) $("#epick").classList.add("hidden"); });
+$("#cemo").onclick=e=>picker(e.target.getBoundingClientRect(),em=>{ const ta=$("#rnew"), p=ta.selectionStart??ta.value.length; ta.value=ta.value.slice(0,p)+em+ta.value.slice(p); ta.focus(); ta.setSelectionRange(p+em.length,p+em.length); });
+// Umfrage + Termin
+const optRow=v=>`<sl-input size="small" class="popt" placeholder="Option" value="${esc(v||"")}"></sl-input>`;
+$("#cmore").addEventListener("sl-select",e=>{ const v=e.detail.item.value;
+  if(v==="poll"){ $("#pq").value=""; $("#pmulti").checked=false; $("#popts").innerHTML=optRow()+optRow(); $("#dlgPoll").show(); }
+  if(v==="ev"){ ["#evt","#evd","#evh","#evw"].forEach(x=>$(x).value=""); $("#dlgEv").show(); }
+  if(v==="note"){ const ta=$("#rnew"); ta.value+=(ta.value&&!/\s$/.test(ta.value)?" ":"")+"+"; ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); chatMenu(); } });
+$("#paddopt").onclick=()=>$("#popts").insertAdjacentHTML("beforeend",optRow());
+$("#psend").onclick=()=>{ const q=$("#pq").value.trim(), opts=[...document.querySelectorAll(".popt")].map(x=>x.value.trim()).filter(Boolean);
+  if(!q||opts.length<2) return alert("Bitte eine Frage und mindestens zwei Optionen eingeben.");
+  fs.addDoc(fs.collection(db,"chat"),{by:user,at:Date.now(),kind:"poll",text:"📊 "+q,poll:{q,multi:$("#pmulti").checked,opts:opts.map(t=>({t,v:[]}))}}); $("#dlgPoll").hide(); };
+$("#evsend").onclick=()=>{ const t=$("#evt").value.trim(); if(!t||!$("#evd").value) return alert("Bitte Titel und Datum eingeben.");
+  fs.addDoc(fs.collection(db,"chat"),{by:user,at:Date.now(),kind:"ev",text:"📅 "+t,ev:{t,d:$("#evd").value,h:$("#evh").value,w:$("#evw").value.trim(),ja:[user],nein:[]}}); $("#dlgEv").hide(); };
+// „schreibt gerade …“
+let lastTyping=0;
+function typingPing(stop){ if(!user) return; const now=Date.now(); if(!stop&&now-lastTyping<3000) return; lastTyping=stop?0:now;
+  fs.setDoc(fs.doc(db,"online",user),{tippt:stop?0:now},{merge:true}).catch(()=>{}); }
+function renderTyping(){ const t=PEOPLE.filter(p=>p!==user&&Date.now()-(online[p]?.tippt||0)<6000); $("#typing").textContent=t.length?`${t.join(" und ")} ${t.length>1?"schreiben":"schreibt"}`:""; }
+setInterval(renderTyping,2000);
+// Fenstergrösse ändern (Griff oben links)
+(()=>{ const w=$("#chatwin"), sz=JSON.parse(localStorage.getItem("chatSize")||"null"); if(sz){ w.style.width=sz[0]+"px"; w.style.height=sz[1]+"px"; }
+  $("#cgrip").addEventListener("pointerdown",e=>{ e.preventDefault(); const r=w.getBoundingClientRect(), x0=e.clientX, y0=e.clientY; document.body.classList.add("dragging");
+    const mv=ev=>{ w.style.width=Math.max(300,Math.min(innerWidth-30,r.width+x0-ev.clientX))+"px"; w.style.height=Math.max(320,Math.min(innerHeight-30,r.height+y0-ev.clientY))+"px"; };
+    const up=()=>{ removeEventListener("pointermove",mv); removeEventListener("pointerup",up); document.body.classList.remove("dragging"); localStorage.setItem("chatSize",JSON.stringify([w.offsetWidth,w.offsetHeight])); };
+    addEventListener("pointermove",mv); addEventListener("pointerup",up); }); })();
 // ---------- Auswahlmenü für „+“ (Notiz/Zitat verlinken) und „@“ (Person erwähnen) ----------
 // Gemeinsam für Chat und Editor. items: [{html, pick()}]
 const am={on:false,i:0,items:[]};
@@ -825,20 +1020,20 @@ function chatMenu(){
   amShow({left:r.left,top:r.top,bottom:r.top-9999}, t.ch==="@"?"Person erwähnen":"Notiz oder Zitat verlinken", t.ch==="@"?personItems(t.q,put):noteItems(t.q,put));
   const m=$("#amenu"); m.style.top=Math.max(10,r.top-m.offsetHeight-6)+"px";
 }
-$("#rnew").addEventListener("input",e=>{ e.target.style.height="auto"; e.target.style.height=e.target.scrollHeight+"px"; chatMenu(); });
-$("#rnew").addEventListener("keydown",e=>{ if(amKey(e)) return; if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send(); } });
+$("#rnew").addEventListener("input",e=>{ e.target.style.height="auto"; e.target.style.height=e.target.scrollHeight+"px"; chatMenu(); if(e.target.value) typingPing(); });
+$("#rnew").addEventListener("keydown",e=>{ if(amKey(e)) return; if(e.key==="Escape"&&!$("#cbar").classList.contains("hidden")){ $("#cbarx").click(); return; } if(e.key==="Enter"&&!e.shiftKey&&innerWidth>700){ e.preventDefault(); send(); } });
 $("#rnew").addEventListener("blur",()=>setTimeout(amHide,150));
 $("#rsend").onclick=()=>send();
 
 // Chat-Fenster: einklappbar, merkt sich den Zustand, zählt Ungelesenes
-let chatOpen=localStorage.getItem("chatOpen")==="1";
+let chatOpen=localStorage.getItem("chatOpen")==="1"&&innerWidth>700;
 const seenKey=()=>"chatSeen-"+user;
-function setChat(o){ chatOpen=o; localStorage.setItem("chatOpen",o?"1":"0"); $("#chatwin").classList.toggle("min",!o); if(o){ renderChat.done=false; renderChat(); setTimeout(()=>$("#rnew").focus(),50); } badge(); }
+function setChat(o){ chatOpen=o; localStorage.setItem("chatOpen",o?"1":"0"); $("#chatwin").classList.toggle("min",!o); if(typeof tabs==="function") tabs(); if(o){ renderChat.done=false; renderChat(); setTimeout(()=>$("#rnew").focus(),50); } badge(); }
 $("#chead").onclick=()=>setChat(!chatOpen);
 function badge(){
-  if(!user) return; if(chatOpen&&document.visibilityState==="visible") localStorage.setItem(seenKey(),Date.now());
+  if(!user) return; if(chatOpen&&document.visibilityState==="visible"){ localStorage.setItem(seenKey(),Date.now()); const last=Math.max(0,...chat.map(m=>m.at)); if(last>(badge.sent||0)){ badge.sent=last; fs.setDoc(fs.doc(db,"online",user),{seen:Date.now()},{merge:true}).catch(()=>{}); } }
   const seen=+localStorage.getItem(seenKey())||0, n=chat.filter(m=>m.by!==user&&m.at>seen).length;
-  $("#cbadge").textContent=n; $("#cbadge").classList.toggle("hidden",!n);
+  for(const id of ["#cbadge","#nvbadge","#tbbadge"]){ $(id).textContent=n; $(id).classList.toggle("hidden",!n); }
 }
 $("#chatwin").classList.toggle("min",!chatOpen);
 
@@ -997,16 +1192,18 @@ $("#back").onclick=()=>show("read");
 
 // ---------- Menü (Hamburger) ----------
 $("#lf2").textContent=LEITFRAGE;
-// Menü: als Schublade, oder angeheftet links (bleibt offen, wie in Notion)
-const navPinned=()=>localStorage.getItem("navPin")==="1"&&innerWidth>700;
+// Seitenleiste: standardmässig angeheftet (wie Notion), Pfeil unten klappt sie ein; auf dem Handy als Schublade
+const navPinned=()=>localStorage.getItem("navPin")!=="0"&&innerWidth>700;
 function applyNav(){
   const pin=navPinned(), body=$("#navbody");
   if(pin){ $("#nav").append(body); $("#drawer").hide(); } else $("#drawer").append(body);
-  $("#nav").classList.toggle("hidden",!pin||localStorage.getItem("navHide")==="1");
+  $("#nav").classList.toggle("hidden",!pin); $("#nav").classList.toggle("col",localStorage.getItem("navCol")==="1");
+  $("#pintog").name=pin?"pin-angle-fill":"pin-angle";
 }
-$("#pin").onclick=()=>{ localStorage.setItem("navPin","1"); localStorage.removeItem("navHide"); applyNav(); };
-$("#unpin").onclick=()=>{ localStorage.setItem("navPin","0"); applyNav(); };
-$("#burger").onclick=()=>{ if(navPinned()){ const h=!$("#nav").classList.contains("hidden"); localStorage.setItem("navHide",h?"1":"0"); $("#nav").classList.toggle("hidden",h); } else $("#drawer").show(); };
+$("#pintog").onclick=()=>{ localStorage.setItem("navPin",navPinned()?"0":"1"); applyNav(); };
+const toggleCol=()=>{ const c=!$("#nav").classList.contains("col"); localStorage.setItem("navCol",c?"1":"0"); $("#nav").classList.toggle("col",c); };
+$("#nvcol").onclick=toggleCol;
+$("#burger").onclick=()=>{ if(navPinned()) toggleCol(); else $("#drawer").show(); };
 applyNav();
 // Trennlinie zwischen Buch und Notizen verschieben (Split.js); Breite wird pro Gerät gemerkt
 let split=null;
@@ -1022,14 +1219,29 @@ function setupSplit(){
   } else if(!wide&&split){ split.destroy(); split=null; $("#v-read").classList.remove("split"); }
 }
 setupSplit(); let rsT; addEventListener("resize",()=>{ clearTimeout(rsT); rsT=setTimeout(()=>{ setupSplit(); applyNav(); },150); });
-function show(v){ $("#v-read").classList.toggle("hidden",v!=="read"); $("#v-prog").classList.toggle("hidden",v!=="prog"); if(v==="prog"){ $("#v-prog").scrollTop=0; setWhere("im Arbeitsbereich"); initEditor(); } else setWhere($("#chap").textContent?`liest „${$("#chap").textContent.slice(0,40)}“`:"liest im Buch"); }
-$("#dmenu").addEventListener("sl-select",e=>{
-  const v=e.detail.item.value; if(!navPinned()) $("#drawer").hide();
-  if(v==="read"||v==="prog") show(v);
-  else if(v==="help"){ show("read"); localStorage.removeItem("helpoff"); $("#help").classList.remove("hidden"); $("#reader").scrollTop=0; }
+let view="read";
+function show(v){
+  view=v; $("#v-read").classList.toggle("hidden",v!=="read"); $("#v-prog").classList.toggle("hidden",v!=="prog");
+  document.querySelectorAll("#dmenu .nvi").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  tabs();
+  if(v==="prog"){ $("#v-prog").scrollTop=0; setWhere("im Arbeitsbereich"); initEditor(); } else setWhere($("#chap").textContent?`liest „${$("#chap").textContent.slice(0,40)}“`:"liest im Buch");
+}
+$("#dmenu").addEventListener("click",e=>{
+  const v=e.target.closest(".nvi")?.dataset.v; if(!v) return; if(!navPinned()) $("#drawer").hide();
+  if(v==="read"||v==="prog"){ $("#v-read").classList.remove("mnotes"); show(v); }
+  else if(v==="chat") setChat(!chatOpen||innerWidth<=700);
+  else if(v==="help"){ show("read"); localStorage.removeItem("helpoff"); $("#help").classList.remove("hidden"); }
   else if(v==="logout"){ au.signOut(auth); location.reload(); }
   else shareAll(v);
 });
+// Handy: Tab-Leiste unten
+function tabs(){ const t=chatOpen&&innerWidth<=700?"chat":view==="prog"?"prog":$("#v-read").classList.contains("mnotes")?"notes":"read";
+  document.querySelectorAll("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t)); }
+$("#tabbar").addEventListener("click",e=>{ const t=e.target.closest("button")?.dataset.tab; if(!t) return;
+  if(t==="chat"){ setChat(true); return; }
+  if(chatOpen) setChat(false);
+  $("#v-read").classList.toggle("mnotes",t==="notes"); show(t==="prog"?"prog":"read"); });
+show("read");
 </script>
 </body>
 </html>
