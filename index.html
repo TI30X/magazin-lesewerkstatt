@@ -491,6 +491,25 @@ body.dragging{user-select:none}
 .sdel{border:0;background:none;color:var(--mut);cursor:pointer;padding:0 .15rem;font-size:.85rem;line-height:1}.sdel:hover{color:#c0392b}
 .sadd{display:flex;align-items:center;gap:.4rem;padding:.2rem .2rem;color:var(--mut);font-size:.8rem}
 .sadd input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;color:var(--ink);padding:0}
+.tadd{display:flex;flex-direction:column}
+.taddbtn{display:flex;align-items:center;gap:.55rem;border:0;background:none;padding:.35rem .2rem;color:var(--mut);font-size:.86rem;cursor:pointer;border-radius:8px}
+.taddbtn:hover{color:var(--acc)}.tplus{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--acc);font-size:.8rem}
+.taddbtn:hover .tplus{background:var(--acc);color:#fff}
+.taddbtn[hidden]{display:none}
+.tdlg::part(panel){max-width:460px}.tdlg::part(body){display:flex;flex-direction:column;gap:.9rem}
+.tdrow{display:flex;gap:.8rem;align-items:flex-end;flex-wrap:wrap}.tdrow sl-input{flex:1;min-width:150px}
+.tdf{display:flex;flex-direction:column;gap:.35rem}.tdl{font-size:var(--sl-input-label-font-size-medium,.875rem);color:var(--ink)}
+.tdseg{display:flex;background:var(--soft);border-radius:8px;padding:3px;gap:2px;height:40px;box-sizing:border-box}
+.tdseg button{border:0;background:none;border-radius:6px;padding:0 .8rem;font-size:.82rem;font-weight:500;color:var(--mut);cursor:pointer}
+.tdseg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.tdpp{display:flex;gap:.4rem;flex-wrap:wrap}
+.tdpp button{display:flex;align-items:center;gap:.4rem;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:.2rem .7rem .2rem .25rem;font-size:.82rem;color:var(--ink);cursor:pointer}
+.tdpp button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--card));font-weight:600}
+.tdpp .av{width:22px;height:22px;font-size:.62rem}
+#tdSubs .tds{display:flex;align-items:center;gap:.5rem;padding:.25rem .3rem;border-radius:6px;font-size:.86rem}#tdSubs .tds:hover{background:var(--soft)}
+#tdSubs .tds span{flex:1}#tdSubs .tds i{width:13px;height:13px;border:1.5px solid var(--line2);border-radius:50%}
+.tdsadd{border:1px dashed var(--line2);border-radius:8px;padding:.35rem .6rem}
+.wbn .tdesc{font-size:.76rem;color:var(--mut);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tempty{font-size:.82rem;color:var(--mut);padding:.8rem .2rem;text-align:center;line-height:1.5}
 .fdrop{display:flex;align-items:center;justify-content:center;gap:.45rem;width:100%;min-height:42px;border:1.5px dashed var(--line2);border-radius:10px;background:none;color:var(--mut);font-size:.8rem;font-weight:500;cursor:pointer;flex-wrap:wrap;padding:.4rem}
 .fdrop:hover,#v-prog.dropping .fdrop{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
@@ -722,7 +741,9 @@ body.dragging{user-select:none}
       <div class="wbsh"><h2>Aufgaben</h2><span class="meta" id="pcount"></span><sl-icon-button name="chevron-right" id="wbhide" label="Aufgaben ausblenden"></sl-icon-button></div>
       <div class="tbar" aria-hidden="true"><i id="tbari"></i></div>
       <div class="tseg" role="tablist"><button role="tab" data-tv="alle">Alle</button><button role="tab" data-tv="meine">Meine</button><button role="tab" data-tv="done">Erledigt</button></div>
-      <label class="wbadd"><sl-icon name="plus-lg"></sl-icon><input id="tnew" placeholder="Neue Aufgabe, Enter"></label>
+      <div class="tadd" id="tadd">
+        <button class="taddbtn" id="taddbtn"><span class="tplus"><sl-icon name="plus-lg"></sl-icon></span>Aufgabe hinzufügen</button>
+      </div>
       <div id="tasks"></div>
       <div class="wbsh2">Ablage</div>
       <sl-dropdown id="proddd" placement="bottom-start" hoist><button slot="trigger" class="wbprod" id="prodv"></button><sl-menu id="prodmenu"></sl-menu></sl-dropdown>
@@ -738,6 +759,18 @@ body.dragging{user-select:none}
   <button data-tab="chat"><sl-icon name="chat-dots"></sl-icon><span>Chat</span><i class="nvbadge hidden" id="tbbadge"></i></button>
 </nav>
 
+<sl-dialog id="dlgTask" label="Neue Aufgabe" class="tdlg">
+  <sl-input id="tdT" label="Was ist zu tun?" placeholder="z. B. Folien für den Kulturclub" autocomplete="off"></sl-input>
+  <sl-textarea id="tdD" label="Beschreibung (optional)" rows="2" resize="auto" placeholder="Details, Links, worauf achten …"></sl-textarea>
+  <div class="tdrow">
+    <sl-input id="tdDue" type="date" label="Fertig bis"></sl-input>
+    <div class="tdf"><span class="tdl">Status</span><div class="tdseg" id="tdSt"><button type="button" data-v="open" class="on">Offen</button><button type="button" data-v="doing">In Arbeit</button></div></div>
+  </div>
+  <div class="tdf"><span class="tdl">Wer macht das?</span><div class="tdpp" id="tdP"></div></div>
+  <div class="tdf"><span class="tdl">Unteraufgaben</span><div id="tdSubs"></div><label class="sadd tdsadd"><sl-icon name="plus-lg"></sl-icon><input id="tdSn" placeholder="Schritt hinzufügen, Enter"></label></div>
+  <sl-button slot="footer" variant="text" id="tdCancel">Abbrechen</sl-button>
+  <sl-button slot="footer" variant="primary" id="tdOk">Aufgabe erstellen</sl-button>
+</sl-dialog>
 <sl-dialog id="dlgNote" label="Neue Notiz">
   <div class="chlab">Thema</div><div class="chips" id="nchips"></div>
   <sl-textarea id="nquote" label="Zitat aus dem Buch (optional)" rows="2" resize="auto"></sl-textarea>
@@ -816,7 +849,7 @@ body.dragging{user-select:none}
 <script src="config.js"></script>
 <script type="module">
 // Neue Version? Alte offene Tabs merken das und bieten „Neu laden“ an (alte Fassungen können neue Seiten nicht anzeigen).
-const APP_V="2026-12-08-4";
+const APP_V="2026-12-08-6";
 async function checkV(){ try{ const t=await (await fetch("index.html?v="+Date.now(),{cache:"no-store"})).text(), v=(t.match(/const APP_V="([^"]+)"/)||[])[1];
   if(v&&v!==APP_V&&!document.getElementById("newv")){ const d=document.createElement("div"); d.id="newv"; d.innerHTML='<span>Es gibt eine neue Version der App.</span><button>Neu laden</button>'; d.querySelector("button").onclick=()=>location.reload(); document.body.appendChild(d); } }catch{} }
 setInterval(checkV,180000); document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"&&checkV());
@@ -1229,9 +1262,10 @@ function renderProg(){
       +(subs.length?`<button class="tm sub ${op?"open":""}" data-a="subs" title="Unteraufgaben zeigen"><sl-icon name="chevron-right"></sl-icon>${sd}/${subs.length} Schritte</button>`:"")
       +(isCat&&cnt?`<a href="#" class="tm ncnt" title="Notizen zu diesem Thema zeigen"><sl-icon name="sticky"></sl-icon>${cnt}</a>`:"")+(st==="done"&&e.by?`<span>erledigt von ${esc(e.by)}</span>`:"");
     return `<div class="wbt ${st}" data-t="${id}"><button class="ncheck ${e.done?"on":""}" aria-label="${e.done?"Wieder öffnen":"Erledigt"}" title="${e.done?"Wieder öffnen":"Abhaken"}">${e.done?"✓":""}</button>
-      <span class="wbn"><span contenteditable="plaintext-only" spellcheck="false" title="Klicken zum Umbenennen">${esc(name)}</span><span class="tmeta">${meta}</span></span>
+      <span class="wbn"><span contenteditable="plaintext-only" spellcheck="false" title="Klicken zum Umbenennen">${esc(name)}</span>${e.desc&&st!=="done"?`<span class="tdesc">${esc(e.desc)}</span>`:""}<span class="tmeta">${meta}</span></span>
       ${who(e.as)}
       <sl-dropdown hoist placement="bottom-end" class="wbm"><sl-icon-button slot="trigger" name="three-dots" label="Mehr"></sl-icon-button><sl-menu>
+        <sl-menu-item value="edit"><sl-icon slot="prefix" name="pencil"></sl-icon>Bearbeiten</sl-menu-item>
         ${st!=="done"?`<sl-menu-item value="${st==="doing"?"open":"doing"}"><sl-icon slot="prefix" name="${st==="doing"?"pause-circle":"play-circle"}"></sl-icon>${st==="doing"?"Nicht mehr in Arbeit":"In Arbeit setzen"}</sl-menu-item>`:""}
         <sl-menu-item value="due"><sl-icon slot="prefix" name="calendar3"></sl-icon>${e.due?"Datum ändern":"Datum setzen"}</sl-menu-item>
         ${e.due?`<sl-menu-item value="nodue"><sl-icon slot="prefix" name="calendar-x"></sl-icon>Datum entfernen</sl-menu-item>`:""}
@@ -1286,6 +1320,7 @@ $("#tasks").addEventListener("sl-select",e=>{ const id=rowId(e); if(!id) return;
   else if(v==="doing"||v==="open") saveTask(id,{st:v});
   else if(v==="due") setTimeout(()=>pickDate(document.querySelector(`.wbt[data-t="${id}"] .tdue`)),50);
   else if(v==="nodue") saveTask(id,{due:null});
+  else if(v==="edit") taskDlg(id);
   else if(v==="sub"){ openSubs(id,true); renderProg(); setTimeout(()=>document.querySelector(`.sadd[data-t="${id}"] input`)?.focus(),60); }
 });
 $("#tasks").addEventListener("change",e=>{ if(!e.target.classList.contains("tdue")) return; const id=rowId(e), sid=subId(e), v=e.target.value||null; sid?saveSub(id,sid,{due:v}):saveTask(id,{due:v}); });
@@ -1299,8 +1334,26 @@ $("#tasks").addEventListener("focusout",e=>{ if(!e.target.isContentEditable) ret
   if(sid){ const x=subsOf(id).find(x=>x.id===sid); if(x&&n&&n!==x.name) saveSub(id,sid,{name:n}); else renderProg(); return; }
   const L=taskList(), t=L.find(x=>x.id===id); if(!t||!n||n===t.name){ renderProg(); return; }
   fs.setDoc(gref(),{list:L.map(x=>x.id===id?{...x,name:n}:x)},{merge:true}); });
-$("#tnew").addEventListener("keydown",e=>{ if(e.key!=="Enter") return; const n=$("#tnew").value.trim(); if(!n) return;
-  fs.setDoc(gref(),{list:[...taskList(),{id:"t"+Date.now(),name:n}]},{merge:true}); $("#tnew").value=""; });
+// Aufgabe anlegen/bearbeiten im Dialog: Titel, Beschreibung, Datum, Status, Person, Unteraufgaben
+let td={id:null,as:null,st:"open",subs:[]};
+const tdDraw=()=>{ $("#tdP").innerHTML=PEOPLE.map(p=>`<button type="button" data-p="${p}" class="${td.as===p?"on":""}" aria-pressed="${td.as===p}">${ini(p)}${p}${p===user?" (ich)":""}</button>`).join("");
+  $("#tdSubs").innerHTML=td.subs.map((x,i)=>`<div class="tds"><i></i><span>${esc(x.name)}</span><sl-icon-button name="x-lg" label="Entfernen" data-i="${i}"></sl-icon-button></div>`).join("");
+  document.querySelectorAll("#tdSt [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===td.st)); };
+function taskDlg(id){ const L=taskList(), t=id&&L.find(x=>x.id===id), e=id?progress[id]||{}:{};
+  td={id:t?id:null,as:e.as||null,st:e.st==="doing"?"doing":"open",subs:(e.subs||[]).map(x=>({...x}))};
+  $("#dlgTask").label=t?"Aufgabe bearbeiten":"Neue Aufgabe"; $("#tdOk").textContent=t?"Speichern":"Aufgabe erstellen";
+  $("#tdT").value=t?.name||""; $("#tdD").value=e.desc||""; $("#tdDue").value=e.due||""; $("#tdSn").value=""; tdDraw();
+  $("#dlgTask").show(); setTimeout(()=>$("#tdT").focus(),120); }
+function tdSave(){ const n=$("#tdT").value.trim(); if(!n){ $("#tdT").focus(); return; }
+  const id=td.id||"t"+Date.now(), L=taskList(), sn=$("#tdSn").value.trim(); if(sn) td.subs.push({id:"s"+Date.now().toString(36),name:sn,done:false});
+  const data={...(progress[id]||{}),desc:$("#tdD").value.trim()||null,due:$("#tdDue").value||null,as:td.as,st:td.st,subs:td.subs};
+  fs.setDoc(gref(),{list:td.id?L.map(x=>x.id===id?{...x,name:n}:x):[...L,{id,name:n}],[id]:data},{merge:true}); $("#dlgTask").hide(); }
+$("#taddbtn").onclick=()=>taskDlg(null); $("#tdCancel").onclick=()=>$("#dlgTask").hide(); $("#tdOk").onclick=tdSave;
+$("#tdT").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); tdSave(); } });
+$("#tdP").addEventListener("click",e=>{ const b=e.target.closest("[data-p]"); if(!b) return; td.as=td.as===b.dataset.p?null:b.dataset.p; tdDraw(); });
+$("#tdSt").addEventListener("click",e=>{ const b=e.target.closest("[data-v]"); if(!b) return; td.st=b.dataset.v; tdDraw(); });
+$("#tdSubs").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(!b) return; td.subs.splice(+b.dataset.i,1); tdDraw(); });
+$("#tdSn").addEventListener("keydown",e=>{ if(e.key!=="Enter") return; e.preventDefault(); const n=e.target.value.trim(); if(!n) return; td.subs.push({id:"s"+Date.now().toString(36)+td.subs.length,name:n,done:false}); e.target.value=""; tdDraw(); });
 $("#prodmenu").addEventListener("sl-select",e=>fs.setDoc(gref(),{produkt:{v:e.detail.item.value,by:user}},{merge:true}));
 // ---------- Gruppenchat: Bubbles, Reaktionen, Antworten, Umfragen, Termine ----------
 let chat=[], refs=[], replyTo=null, editing=null, att=[];
