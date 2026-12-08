@@ -481,7 +481,10 @@ body.dragging{user-select:none}
 .tas .noone{width:20px;height:20px;border:1.5px dashed var(--line2);border-radius:50%;display:grid;place-items:center;color:var(--mut);font-size:.7rem}
 .wbs .tas .noone{width:16px;height:16px;font-size:.6rem}
 .tas:hover .noone{border-color:var(--acc);color:var(--acc)}
-.wbt .wbm{margin-left:-.2rem}.wbm sl-icon-button{font-size:.95rem;margin-top:-.15rem}
+.wbt .wbm{margin-left:-.2rem}.wbt{padding-left:1.25rem}
+.topen{position:absolute;left:.1rem;top:.5rem;width:16px;height:22px;border:0;background:none;padding:0;border-radius:4px;color:var(--mut);display:grid;place-items:center;cursor:pointer;opacity:0;font-size:.85rem}
+.wbt:hover .topen,.topen:focus-visible{opacity:1}.topen:hover{background:var(--soft);color:var(--ink)}
+@media (pointer:coarse){.topen{opacity:.6}}
 .wbt .wbm{opacity:0}.wbt:hover .wbm,.wbm[open]{opacity:1}@media (pointer:coarse){.wbt .wbm{opacity:.6}}
 .tsubs{margin:-.4rem 0 .4rem 1.1rem;padding:.35rem 0 .1rem .7rem;border-left:2px solid var(--line)}
 .wbs{position:relative;display:flex;align-items:flex-start;gap:.5rem;padding:.25rem .2rem;font-size:.82rem;border-radius:6px}
@@ -507,7 +510,12 @@ body.dragging{user-select:none}
 .tdpp button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--card));font-weight:600}
 .tdpp .av{width:22px;height:22px;font-size:.62rem}
 #tdSubs .tds{display:flex;align-items:center;gap:.5rem;padding:.25rem .3rem;border-radius:6px;font-size:.86rem}#tdSubs .tds:hover{background:var(--soft)}
-#tdSubs .tds span{flex:1}#tdSubs .tds i{width:13px;height:13px;border:1.5px solid var(--line2);border-radius:50%}
+#tdSubs .tds span{flex:1}#tdSubs .tds .ncheck{width:15px;height:15px;border-radius:50%;font-size:9px}#tdSubs .tds.done span{text-decoration:line-through;color:var(--mut)}
+#tdNotes{display:flex;flex-direction:column;gap:.5rem}#tdNotes .ncwrap{display:flex;flex-direction:column;cursor:pointer;position:relative}#tdNotes .ncwrap .ncard{border-radius:10px 10px 0 0}
+#tdNotes .nopen{position:relative}#tdNotes .nunl{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mut);font-size:.74rem;cursor:pointer;padding:.1rem .3rem;border-radius:4px}#tdNotes .nunl:hover{color:#c0392b;background:var(--soft)}
+.tdnadd{width:100%;cursor:pointer;font-family:inherit;background:none}
+#tdNmenu{max-height:300px;overflow:auto;max-width:400px}
+.tddel{margin-right:auto}.tddel::part(base){color:#c0392b}.tdlg::part(footer){display:flex;gap:.3rem}
 .tdsadd{border:1px dashed var(--line2);border-radius:8px;padding:.35rem .6rem}
 .wbn .tdesc{font-size:.76rem;color:var(--mut);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tempty{font-size:.82rem;color:var(--mut);padding:.8rem .2rem;text-align:center;line-height:1.5}
@@ -764,10 +772,13 @@ body.dragging{user-select:none}
   <sl-textarea id="tdD" label="Beschreibung (optional)" rows="2" resize="auto" placeholder="Details, Links, worauf achten …"></sl-textarea>
   <div class="tdrow">
     <sl-input id="tdDue" type="date" label="Fertig bis"></sl-input>
-    <div class="tdf"><span class="tdl">Status</span><div class="tdseg" id="tdSt"><button type="button" data-v="open" class="on">Offen</button><button type="button" data-v="doing">In Arbeit</button></div></div>
+    <div class="tdf"><span class="tdl">Status</span><div class="tdseg" id="tdSt"><button type="button" data-v="open" class="on">Offen</button><button type="button" data-v="doing">In Arbeit</button><button type="button" data-v="done">Erledigt</button></div></div>
   </div>
   <div class="tdf"><span class="tdl">Wer macht das?</span><div class="tdpp" id="tdP"></div></div>
   <div class="tdf"><span class="tdl">Unteraufgaben</span><div id="tdSubs"></div><label class="sadd tdsadd"><sl-icon name="plus-lg"></sl-icon><input id="tdSn" placeholder="Schritt hinzufügen, Enter"></label></div>
+  <div class="tdf" id="tdNf"><span class="tdl">Notizen</span><div id="tdNotes"></div>
+    <sl-dropdown hoist placement="bottom-start" id="tdNdd"><button slot="trigger" type="button" class="sadd tdsadd tdnadd"><sl-icon name="sticky"></sl-icon>Notiz aus dem Buch verknüpfen</button><sl-menu id="tdNmenu"></sl-menu></sl-dropdown></div>
+  <sl-button slot="footer" variant="text" id="tdDel" class="tddel">Löschen</sl-button>
   <sl-button slot="footer" variant="text" id="tdCancel">Abbrechen</sl-button>
   <sl-button slot="footer" variant="primary" id="tdOk">Aufgabe erstellen</sl-button>
 </sl-dialog>
@@ -849,7 +860,7 @@ body.dragging{user-select:none}
 <script src="config.js"></script>
 <script type="module">
 // Neue Version? Alte offene Tabs merken das und bieten „Neu laden“ an (alte Fassungen können neue Seiten nicht anzeigen).
-const APP_V="2026-12-08-6";
+const APP_V="2026-12-08-7";
 async function checkV(){ try{ const t=await (await fetch("index.html?v="+Date.now(),{cache:"no-store"})).text(), v=(t.match(/const APP_V="([^"]+)"/)||[])[1];
   if(v&&v!==APP_V&&!document.getElementById("newv")){ const d=document.createElement("div"); d.id="newv"; d.innerHTML='<span>Es gibt eine neue Version der App.</span><button>Neu laden</button>'; d.querySelector("button").onclick=()=>location.reload(); document.body.appendChild(d); } }catch{} }
 setInterval(checkV,180000); document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"&&checkV());
@@ -1257,20 +1268,13 @@ function renderProg(){
       <span class="sn"><span contenteditable="plaintext-only" spellcheck="false">${esc(x.name)}</span></span>
       ${x.due?dueM(x.due,x.done):`<button class="tm add" data-a="due" title="Datum setzen"><sl-icon name="calendar-plus"></sl-icon></button>`}${who(x.as)}
       <button class="sdel" title="Unteraufgabe löschen" aria-label="Unteraufgabe löschen">×</button><input type="date" class="tdue" value="${esc(x.due||"")}" tabindex="-1" aria-hidden="true"></div>`;
-  const row=({id,name})=>{ const e=progress[id]||{}, st=stOf(id), cnt=notes.filter(n=>n.task===id).length, isCat=CATS.some(c=>c[0]===id), subs=e.subs||[], sd=subs.filter(x=>x.done).length, op=opn.has(id);
+  const row=({id,name})=>{ const e=progress[id]||{}, st=stOf(id), cnt=tNotes(id).length, isCat=true, subs=e.subs||[], sd=subs.filter(x=>x.done).length, op=opn.has(id);
     const meta=(st==="doing"?`<button class="tm doing" data-a="st" title="Zurück auf offen">In Arbeit</button>`:"")+dueM(e.due,e.done)
       +(subs.length?`<button class="tm sub ${op?"open":""}" data-a="subs" title="Unteraufgaben zeigen"><sl-icon name="chevron-right"></sl-icon>${sd}/${subs.length} Schritte</button>`:"")
-      +(isCat&&cnt?`<a href="#" class="tm ncnt" title="Notizen zu diesem Thema zeigen"><sl-icon name="sticky"></sl-icon>${cnt}</a>`:"")+(st==="done"&&e.by?`<span>erledigt von ${esc(e.by)}</span>`:"");
-    return `<div class="wbt ${st}" data-t="${id}"><button class="ncheck ${e.done?"on":""}" aria-label="${e.done?"Wieder öffnen":"Erledigt"}" title="${e.done?"Wieder öffnen":"Abhaken"}">${e.done?"✓":""}</button>
+      +(cnt?`<a href="#" class="tm ncnt" title="Notizen dieser Aufgabe"><sl-icon name="sticky"></sl-icon>${cnt}</a>`:"")+(st==="done"&&e.by?`<span>erledigt von ${esc(e.by)}</span>`:"");
+    return `<div class="wbt ${st}" data-t="${id}"><button class="topen" title="Aufgabe öffnen" aria-label="Aufgabe öffnen"><sl-icon name="three-dots-vertical"></sl-icon></button><button class="ncheck ${e.done?"on":""}" aria-label="${e.done?"Wieder öffnen":"Erledigt"}" title="${e.done?"Wieder öffnen":"Abhaken"}">${e.done?"✓":""}</button>
       <span class="wbn"><span contenteditable="plaintext-only" spellcheck="false" title="Klicken zum Umbenennen">${esc(name)}</span>${e.desc&&st!=="done"?`<span class="tdesc">${esc(e.desc)}</span>`:""}<span class="tmeta">${meta}</span></span>
       ${who(e.as)}
-      <sl-dropdown hoist placement="bottom-end" class="wbm"><sl-icon-button slot="trigger" name="three-dots" label="Mehr"></sl-icon-button><sl-menu>
-        <sl-menu-item value="edit"><sl-icon slot="prefix" name="pencil"></sl-icon>Bearbeiten</sl-menu-item>
-        ${st!=="done"?`<sl-menu-item value="${st==="doing"?"open":"doing"}"><sl-icon slot="prefix" name="${st==="doing"?"pause-circle":"play-circle"}"></sl-icon>${st==="doing"?"Nicht mehr in Arbeit":"In Arbeit setzen"}</sl-menu-item>`:""}
-        <sl-menu-item value="due"><sl-icon slot="prefix" name="calendar3"></sl-icon>${e.due?"Datum ändern":"Datum setzen"}</sl-menu-item>
-        ${e.due?`<sl-menu-item value="nodue"><sl-icon slot="prefix" name="calendar-x"></sl-icon>Datum entfernen</sl-menu-item>`:""}
-        <sl-menu-item value="sub"><sl-icon slot="prefix" name="list-check"></sl-icon>Unteraufgabe hinzufügen</sl-menu-item>
-        <sl-divider></sl-divider><sl-menu-item value="del"><sl-icon slot="prefix" name="trash"></sl-icon>Aufgabe löschen</sl-menu-item></sl-menu></sl-dropdown>
       <input type="date" class="tdue" value="${esc(e.due||"")}" tabindex="-1" aria-hidden="true"></div>
       ${op?`<div class="tsubs">${subs.map(x=>subRow(id,x)).join("")}<label class="sadd" data-t="${id}"><sl-icon name="plus-lg"></sl-icon><input class="snew" placeholder="Unteraufgabe, Enter"></label></div>`:""}`; };
   const mine=id=>{ const e=progress[id]||{}; return e.as===user||(e.subs||[]).some(x=>x.as===user&&!x.done); };
@@ -1312,7 +1316,7 @@ $("#tasks").addEventListener("click",e=>{
   if(e.target.closest(".ncheck")){
     if(sid){ const x=subsOf(id).find(x=>x.id===sid); saveSub(id,sid,{done:!x?.done}); return; }
     const d=!progress[id]?.done; saveTask(id, d?{done:true,by:user,at:Date.now()}:{done:false,by:null}); }
-  if(e.target.closest(".ncnt")){ e.preventDefault(); $("#filter").value=id; renderNotes(); show("read"); }
+  if(e.target.closest(".ncnt")||e.target.closest(".topen")){ e.preventDefault(); taskDlg(id); }
 });
 $("#tasks").addEventListener("sl-select",e=>{ const id=rowId(e); if(!id) return; const sid=subId(e), v=e.detail.item.value;
   if(v.startsWith("as:")){ const p=v.slice(3); if(sid){ const x=subsOf(id).find(x=>x.id===sid); saveSub(id,sid,{as:x?.as===p?null:p}); } else saveTask(id,{as:progress[id]?.as===p?null:p}); return; }
@@ -1335,24 +1339,35 @@ $("#tasks").addEventListener("focusout",e=>{ if(!e.target.isContentEditable) ret
   const L=taskList(), t=L.find(x=>x.id===id); if(!t||!n||n===t.name){ renderProg(); return; }
   fs.setDoc(gref(),{list:L.map(x=>x.id===id?{...x,name:n}:x)},{merge:true}); });
 // Aufgabe anlegen/bearbeiten im Dialog: Titel, Beschreibung, Datum, Status, Person, Unteraufgaben
-let td={id:null,as:null,st:"open",subs:[]};
+let td={id:null,as:null,st:"open",subs:[],notes:[]};
+// Notizen einer Aufgabe: Notizen mit gleichem Thema + selbst verknüpfte
+const tNotes=(id,linked)=>{ const L=linked||progress[id]?.notes||[]; return notes.filter(n=>n.task===id||L.includes(n.id)); };
 const tdDraw=()=>{ $("#tdP").innerHTML=PEOPLE.map(p=>`<button type="button" data-p="${p}" class="${td.as===p?"on":""}" aria-pressed="${td.as===p}">${ini(p)}${p}${p===user?" (ich)":""}</button>`).join("");
-  $("#tdSubs").innerHTML=td.subs.map((x,i)=>`<div class="tds"><i></i><span>${esc(x.name)}</span><sl-icon-button name="x-lg" label="Entfernen" data-i="${i}"></sl-icon-button></div>`).join("");
+  $("#tdSubs").innerHTML=td.subs.map((x,i)=>`<div class="tds ${x.done?"done":""}"><button type="button" class="ncheck ${x.done?"on":""}" data-c="${i}" aria-label="Erledigt">${x.done?"✓":""}</button><span>${esc(x.name)}</span>${x.as?ini(x.as):""}<sl-icon-button name="x-lg" label="Entfernen" data-i="${i}"></sl-icon-button></div>`).join("");
+  const tn=td.id?notes.filter(n=>n.task===td.id||td.notes.includes(n.id)):notes.filter(n=>td.notes.includes(n.id));
+  $("#tdNotes").innerHTML=tn.map(n=>`<div class="ncwrap" data-id="${n.id}">${cardHTML(n)}<span class="nopen"><sl-icon name="book"></sl-icon>Im Buch öffnen${td.notes.includes(n.id)?`<button type="button" class="nunl" data-un="${n.id}" title="Notiz von dieser Aufgabe lösen">Lösen</button>`:""}</span></div>`).join("");
+  $("#tdNmenu").innerHTML=notes.filter(n=>!tn.includes(n)).map(n=>`<sl-menu-item value="${n.id}"><span style="color:${COL[n.task]||COL.allgemein}">●</span> ${esc(shortQ(n))}</sl-menu-item>`).join("")||`<sl-menu-item disabled>Keine weiteren Notizen</sl-menu-item>`;
   document.querySelectorAll("#tdSt [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===td.st)); };
 function taskDlg(id){ const L=taskList(), t=id&&L.find(x=>x.id===id), e=id?progress[id]||{}:{};
-  td={id:t?id:null,as:e.as||null,st:e.st==="doing"?"doing":"open",subs:(e.subs||[]).map(x=>({...x}))};
+  td={id:t?id:null,as:e.as||null,st:e.done?"done":e.st==="doing"?"doing":"open",subs:(e.subs||[]).map(x=>({...x})),notes:(e.notes||[]).slice()};
+  $("#tdDel").hidden=!t;
   $("#dlgTask").label=t?"Aufgabe bearbeiten":"Neue Aufgabe"; $("#tdOk").textContent=t?"Speichern":"Aufgabe erstellen";
   $("#tdT").value=t?.name||""; $("#tdD").value=e.desc||""; $("#tdDue").value=e.due||""; $("#tdSn").value=""; tdDraw();
   $("#dlgTask").show(); setTimeout(()=>$("#tdT").focus(),120); }
 function tdSave(){ const n=$("#tdT").value.trim(); if(!n){ $("#tdT").focus(); return; }
   const id=td.id||"t"+Date.now(), L=taskList(), sn=$("#tdSn").value.trim(); if(sn) td.subs.push({id:"s"+Date.now().toString(36),name:sn,done:false});
-  const data={...(progress[id]||{}),desc:$("#tdD").value.trim()||null,due:$("#tdDue").value||null,as:td.as,st:td.st,subs:td.subs};
+  const old=progress[id]||{}, done=td.st==="done";
+  const data={...old,desc:$("#tdD").value.trim()||null,due:$("#tdDue").value||null,as:td.as,st:done?"open":td.st,done,by:done?(old.done?old.by:user):null,subs:td.subs,notes:td.notes};
   fs.setDoc(gref(),{list:td.id?L.map(x=>x.id===id?{...x,name:n}:x):[...L,{id,name:n}],[id]:data},{merge:true}); $("#dlgTask").hide(); }
 $("#taddbtn").onclick=()=>taskDlg(null); $("#tdCancel").onclick=()=>$("#dlgTask").hide(); $("#tdOk").onclick=tdSave;
 $("#tdT").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); tdSave(); } });
 $("#tdP").addEventListener("click",e=>{ const b=e.target.closest("[data-p]"); if(!b) return; td.as=td.as===b.dataset.p?null:b.dataset.p; tdDraw(); });
 $("#tdSt").addEventListener("click",e=>{ const b=e.target.closest("[data-v]"); if(!b) return; td.st=b.dataset.v; tdDraw(); });
-$("#tdSubs").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"); if(!b) return; td.subs.splice(+b.dataset.i,1); tdDraw(); });
+$("#tdSubs").addEventListener("click",e=>{ const c=e.target.closest("[data-c]"); if(c){ const x=td.subs[+c.dataset.c]; x.done=!x.done; tdDraw(); return; } const b=e.target.closest("[data-i]"); if(!b) return; td.subs.splice(+b.dataset.i,1); tdDraw(); });
+$("#tdNmenu").addEventListener("sl-select",e=>{ const v=e.detail.item.value; if(v&&!td.notes.includes(v)) td.notes.push(v); tdDraw(); });
+$("#tdNotes").addEventListener("click",e=>{ const u=e.target.closest("[data-un]"); if(u){ td.notes=td.notes.filter(x=>x!==u.dataset.un); tdDraw(); return; }
+  const w=e.target.closest(".ncwrap"); if(!w) return; const n=notes.find(x=>x.id===w.dataset.id); if(!n) return; $("#dlgTask").hide(); $("#filter").value=""; renderNotes(); show("read"); if(n.cfi) showCfi(n.cfi); setTimeout(()=>flashNote(n.id),300); });
+$("#tdDel").onclick=()=>{ if(!td.id||!confirm("Aufgabe löschen?")) return; fs.setDoc(gref(),{list:taskList().filter(t=>t.id!==td.id)},{merge:true}); $("#dlgTask").hide(); };
 $("#tdSn").addEventListener("keydown",e=>{ if(e.key!=="Enter") return; e.preventDefault(); const n=e.target.value.trim(); if(!n) return; td.subs.push({id:"s"+Date.now().toString(36)+td.subs.length,name:n,done:false}); e.target.value=""; tdDraw(); });
 $("#prodmenu").addEventListener("sl-select",e=>fs.setDoc(gref(),{produkt:{v:e.detail.item.value,by:user}},{merge:true}));
 // ---------- Gruppenchat: Bubbles, Reaktionen, Antworten, Umfragen, Termine ----------
