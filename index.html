@@ -816,7 +816,7 @@ body.dragging{user-select:none}
 <script src="config.js"></script>
 <script type="module">
 // Neue Version? Alte offene Tabs merken das und bieten „Neu laden“ an (alte Fassungen können neue Seiten nicht anzeigen).
-const APP_V="2026-12-08-2";
+const APP_V="2026-12-08-3";
 async function checkV(){ try{ const t=await (await fetch("index.html?v="+Date.now(),{cache:"no-store"})).text(), v=(t.match(/const APP_V="([^"]+)"/)||[])[1];
   if(v&&v!==APP_V&&!document.getElementById("newv")){ const d=document.createElement("div"); d.id="newv"; d.innerHTML='<span>Es gibt eine neue Version der App.</span><button>Neu laden</button>'; d.querySelector("button").onclick=()=>location.reload(); document.body.appendChild(d); } }catch{} }
 setInterval(checkV,180000); document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"&&checkV());
@@ -908,7 +908,7 @@ function setTheme(t){
 function themeBtn(){ const b=document.querySelector('.nvi[data-v="theme"]'); if(!b) return; b.querySelector("sl-icon").name=isDark()?"sun":"moon-stars"; b.querySelector("span").textContent=isDark()?"Heller Modus":"Dunkler Modus"; }
 // Nach Schriftgrösse/Grösse neu umbrechen: an derselben Stelle bleiben und die Markierungen neu setzen (sonst stehen sie am alten Platz)
 function relayout(){ if(!rendition) return; clearTimeout(relayout.t); fitting=true;
-  relayout.t=setTimeout(()=>{ (lastCfi?rendition.display(lastCfi):Promise.resolve()).finally(()=>{ syncHL(); setTimeout(()=>fitting=false,100); }); },120); }
+  relayout.t=setTimeout(()=>{ (lastCfi?rendition.display(lastCfi):Promise.resolve()).finally(()=>{ syncHL(); setTimeout(refreshMarks,200); setTimeout(()=>fitting=false,100); }); },120); }
 function setZoom(z){ fsz=Math.max(70,Math.min(200,z)); localStorage.setItem("fsz3",fsz); $("#zval").textContent=fsz+" %"; if(rendition){ rendition.themes.fontSize(fsz+"%"); relayout(); } }
 $("#zminus").onclick=()=>setZoom(fsz-10); $("#zplus").onclick=()=>setZoom(fsz+10); $("#zval").onclick=()=>setZoom(100);
 $("#zval").textContent=fsz+" %";
@@ -938,6 +938,9 @@ async function openBook(data){
   readerTheme();
   rendition.hooks.content.register(c=>{
     c.addStylesheet("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Literata:ital,opsz@0,7..72;1,7..72&display=swap");
+    // Die Buchschrift lädt nach und verschiebt die Zeilen: danach Markierungen neu ausrichten
+    c.document.fonts?.ready.then(()=>{ refreshMarks(); setTimeout(refreshMarks,300); });
+    c.document.fonts?.addEventListener?.("loadingdone",()=>setTimeout(refreshMarks,50));
     c.document.addEventListener("keydown",keyNav);
     c.document.addEventListener("wheel",wheelNav,{passive:false});
     c.document.addEventListener("mousemove",e=>{ const fr=c.window.frameElement?.getBoundingClientRect(); if(fr) ptrMove("read",fr.left+e.clientX*scale,fr.top+e.clientY*scale); });
@@ -957,7 +960,7 @@ function keyNav(e){ if(e.target.closest?.("input,textarea,sl-input,sl-textarea")
 document.addEventListener("keydown",keyNav);
 $("#prevp").onclick=()=>rendition?.prev(); $("#nextp").onclick=()=>rendition?.next();
 function onMove(loc){
-  if(!loc?.start) return; hidePop();
+  if(!loc?.start) return; hidePop(); setTimeout(refreshMarks,30);
   if(fitting) return; localStorage.setItem("cfi-"+user, loc.start.cfi); lastCfi=loc.start.cfi;
   const href=loc.start.href, t=toc.find(t=>href.endsWith(t.href.split("#")[0]));
   $("#chap").textContent = t ? t.label.trim() : "";
@@ -980,6 +983,8 @@ $("#helpx").onclick=()=>{ $("#help").classList.add("hidden"); localStorage.setIt
 const COL={kontext:"#c0392b",sprache:"#2f7d4f",humor:"#1f6aa8",wirkung:"#8a3fa0",material:"#b7791f",allgemein:"#6b6f7a"};
 let shown=new Map(), hlOff=new Set(JSON.parse(localStorage.getItem("hloff")||"[]")), onlyMe=false;
 const hlVisible=n=>n.cfi && !hlOff.has(n.task) && (!onlyMe||n.person===user);
+// Markierungen an die aktuelle Textlage anpassen (nach Schrift-Nachladen, Zoom, Umblättern)
+function refreshMarks(){ try{ rendition?.views().forEach(v=>v.pane?.render()); }catch{} }
 function syncHL(){
   if(!rendition) return;
   shown.forEach((cfi,id)=>{ rendition.annotations.remove(cfi,"highlight"); }); shown.clear();
