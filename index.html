@@ -138,9 +138,14 @@ html.dark .note .pill{background:color-mix(in srgb,var(--tc) 22%,transparent);co
 .note .nfoot .sp{flex:1}.note .nfoot sl-icon-button{font-size:.95rem;color:var(--mut)}
 .note .kibadge{font-size:.68rem;color:var(--mut)}
 #ncount{font:500 .8rem Inter,system-ui,sans-serif;color:var(--mut);margin-left:.3rem}
-.nsearch{flex:1 0 100%;display:flex;align-items:center;gap:.45rem;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 .3rem 0 .65rem;color:var(--mut);margin-top:.35rem}
+.nsearch{flex:1 1 100%;box-sizing:border-box;min-width:0;display:flex;align-items:center;gap:.45rem;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 .3rem 0 .65rem;color:var(--mut);margin-top:.35rem}
 .nsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:.85rem;color:var(--ink);padding:0}
-.nsearch select{border:0;background:transparent;font-size:.78rem;font-weight:500;color:var(--ink);max-width:150px;padding:.2rem}
+.nfilt{flex:1 1 100%;min-width:0;display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none;padding:.15rem 0 .1rem;margin:0 -.9rem;padding-left:.9rem;padding-right:.9rem}
+.nfilt::-webkit-scrollbar{display:none}
+.nfb{flex:none;display:flex;align-items:center;gap:.35rem;height:28px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:.76rem;font-weight:500;padding:0 .65rem;cursor:pointer;white-space:nowrap}
+.nfb i{width:8px;height:8px;border-radius:50%;background:var(--tc)}.nfb b{font-weight:500;color:var(--mut)}
+.nfb:hover{border-color:var(--line2)}.nfb.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.nfb.on b{color:inherit;opacity:.7}
+.chlab{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 .3rem}
 .nsearch:focus-within{border-color:var(--acc)}
 .note.flash{box-shadow:0 0 0 3px var(--acc)}
 
@@ -658,7 +663,8 @@ body.dragging{user-select:none}
         <h3>Notizen <span id="ncount"></span></h3>
         <sl-tooltip content="KI-Antwort oder beliebigen Text einfügen und in Notizen umwandeln"><sl-icon-button name="clipboard-plus" id="importbtn" label="Text einfügen"></sl-icon-button></sl-tooltip>
         <sl-button size="small" variant="primary" id="addnote"><sl-icon slot="prefix" name="plus-lg"></sl-icon>Notiz</sl-button>
-        <label class="nsearch"><sl-icon name="search"></sl-icon><input id="nq" type="search" placeholder="Notizen durchsuchen" aria-label="Notizen durchsuchen"><select id="filter" aria-label="Filter"></select></label>
+        <label class="nsearch"><sl-icon name="search"></sl-icon><input id="nq" type="search" placeholder="Zitate und Gedanken durchsuchen" aria-label="Notizen durchsuchen"></label>
+        <div class="nfilt" id="nfilt" aria-label="Nach Thema filtern"></div><select id="filter" hidden></select>
       </div>
       <div id="notes"></div>
       <div id="aibox" class="hidden">
@@ -695,7 +701,7 @@ body.dragging{user-select:none}
 </nav>
 
 <sl-dialog id="dlgNote" label="Neue Notiz">
-  <div class="chips" id="nchips"></div>
+  <div class="chlab">Thema</div><div class="chips" id="nchips"></div>
   <sl-textarea id="nquote" label="Zitat aus dem Buch (optional)" rows="2" resize="auto"></sl-textarea>
   <sl-textarea id="ntext" label="Dein Gedanke" rows="3" resize="auto" style="margin-top:.6rem"></sl-textarea>
   <sl-input id="npage" label="Seite im Buch (optional)" style="margin-top:.6rem;width:160px"></sl-input>
@@ -723,7 +729,7 @@ body.dragging{user-select:none}
 </sl-dialog>
 <sl-popup id="pp" placement="bottom-start" strategy="fixed" distance="10" flip shift shift-padding="10" flip-padding="10">
 <div id="pop">
-  <div class="chips" id="pchips"></div>
+  <div class="chlab">Thema</div><div class="chips" id="pchips"></div>
   <textarea id="pnote" rows="2" placeholder="Gedanke dazu (optional)"></textarea>
   <div class="acts"><sl-dropdown hoist placement="bottom-start"><sl-button slot="trigger" size="small" caret>🤖 KI</sl-button><sl-menu id="paimenu"><sl-menu-item value="gpt">ChatGPT schreiben lassen</sl-menu-item><sl-menu-item value="claude">Claude schreiben lassen</sl-menu-item></sl-menu></sl-dropdown><span class="sp"></span><sl-button size="small" variant="text" id="pcancel">Abbrechen</sl-button><sl-button size="small" variant="primary" id="psave">Speichern</sl-button></div>
 </div></sl-popup>
@@ -772,7 +778,7 @@ body.dragging{user-select:none}
 <script src="config.js"></script>
 <script type="module">
 // Neue Version? Alte offene Tabs merken das und bieten „Neu laden“ an (alte Fassungen können neue Seiten nicht anzeigen).
-const APP_V="2026-12-07-6";
+const APP_V="2026-12-08-1";
 async function checkV(){ try{ const t=await (await fetch("index.html?v="+Date.now(),{cache:"no-store"})).text(), v=(t.match(/const APP_V="([^"]+)"/)||[])[1];
   if(v&&v!==APP_V&&!document.getElementById("newv")){ const d=document.createElement("div"); d.id="newv"; d.innerHTML='<span>Es gibt eine neue Version der App.</span><button>Neu laden</button>'; d.querySelector("button").onclick=()=>location.reload(); document.body.appendChild(d); } }catch{} }
 setInterval(checkV,180000); document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"&&checkV());
@@ -1093,14 +1099,19 @@ $("#impsave").onclick=async()=>{
 };
 
 // ---------- Notizliste ----------
-$("#filter").innerHTML=`<option value="">Alle Aufgaben</option><option value="me">Nur meine</option>`+CATS.map(([id,n])=>`<option value="${id}">${n}</option>`).join("");
+$("#filter").innerHTML=`<option value="">Alle</option><option value="me">Nur meine</option>`+CATS.map(([id,n])=>`<option value="${id}">${n}</option>`).join("");
 $("#filter").onchange=()=>renderNotes();
 $("#nq").addEventListener("input",()=>renderNotes());
 const visible=()=>{ const f=$("#filter").value, q=($("#nq")?.value||"").trim().toLowerCase(); return notes.filter(n=>(!f||(f==="me"?n.person===user:n.task===f))&&(!q||(n.quote+" "+n.note+" "+n.person).toLowerCase().includes(q))).sort((a,b)=>a.cfi&&b.cfi?cfiCmp(a.cfi,b.cfi):0); };
 // Seite: selbst eingetragene Buchseite, sonst automatisch die Seite in der App (wie unten im Leser „Seite X von Y“)
+// Ablage: jede Notiz gehört zu einem Thema (Farbe). Filter als Knöpfe mit Anzahl.
+function drawFilt(){ const f=$("#filter").value, c=id=>notes.filter(n=>n.task===id).length;
+  const it=[["","Alle",notes.length,""],["me","Meine",notes.filter(n=>n.person===user).length,""],...CATS.filter(([id])=>c(id)||f===id).map(([id,nm])=>[id,nm.split(" & ")[0],c(id),tc(id)])];
+  $("#nfilt").innerHTML=it.map(([id,nm,k,st])=>`<button class="nfb ${f===id?"on":""}" data-f="${id}" style="${st}" title="${id&&id!=="me"?esc(catName(id)):""}">${st?"<i></i>":""}${esc(nm)}<b>${k}</b></button>`).join(""); }
+$("#nfilt").addEventListener("click",e=>{ const b=e.target.closest("[data-f]"); if(!b) return; $("#filter").value=b.dataset.f; renderNotes(); });
 const pgOf=n=>n.page?String(n.page):(n.cfi&&typeof book!=="undefined"&&book?.locations?.length()?String(book.locations.locationFromCfi(n.cfi)+1):"");
 function renderNotes(){
-  const list=visible(); $("#ncount").textContent=notes.length||"";
+  const list=visible(); $("#ncount").textContent=notes.length||""; drawFilt();
   $("#notes").innerHTML = list.length ? list.map(n=>{ const pg=pgOf(n), mine=n.person===user; return `
     <article class="note" data-id="${n.id}" style="${tc(n.task)}">
       <div class="ntop"><span class="pill">${esc(catName(n.task))}</span>${n.ki?`<span class="kibadge">mit KI</span>`:""}
